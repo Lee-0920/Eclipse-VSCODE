@@ -1,6 +1,0 @@
-tool: IAR_ARM
-fileName: 'DriveControllerBoot-PT72-COD.map'
-elfName: 'DriveControllerBoot-PT72-COD.elf'
-compilerName: 'IAR ANSI C/C++ Compiler'
-compilerFullName: 'IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM'
-compilerPath: 'c:\Program Files (x86)\IAR Systems\Embedded Workbench 8.1\arm\bin\iccarm.exe'

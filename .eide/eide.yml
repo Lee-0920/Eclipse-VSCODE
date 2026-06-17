@@ -1,21 +1,21 @@
 version: "4.1"
 name: DriveControllerBoot-PT72-COD
 type: ARM
-deviceName: STM32F427VITx
-packDir: .pack/Keil/STM32F4xx_DFP.2.14.0
+deviceName: null
+packDir: null
 srcDirs:
   - eCek
   - FreeRTOS
   - settings
   - Src
-  - ../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/src
+  - ../../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/src
 virtualFolder:
   name: <virtual_root>
   files:
     - path: startup_stm32f427x.s
   folders: []
 dependenceList: []
-outDir: build
+outDir: .
 miscInfo:
   uid: ea4eb3e2e8c71b7117cb07aaa02b36fd
 targets:
@@ -30,9 +30,9 @@ targets:
         - STM32F427xx
       incList:
         - .
-        - ../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
-        - ../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
-        - ../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+        - ../../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+        - ../../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+        - ../../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
         - c:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc
         - c:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc/c
         - FreeRTOS/include
@@ -47,7 +47,7 @@ targets:
         - Src/LuipApi
       libList: []
     excludeList:
-      - ../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_fsmc.c
+      - ../../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_fsmc.c
     settings: {}
     toolchain: IAR_ARM
     toolchainConfigMap:
@@ -124,7 +124,7 @@ targets:
         baseAddr: ""
         bin: ""
         cpuInfo:
-          cpuName: "GD32F450VI"
+          cpuName: GD32F450VI
           vendor: "null"
         otherCmds: ""
         proType: 1
