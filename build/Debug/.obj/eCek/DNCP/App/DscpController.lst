@@ -1,0 +1,689 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:14
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\eCek\DNCP\App\DscpController.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\eCek\DNCP\App\DscpController.lst
+#        --dependencies=m + -o
+#        .\build\Debug\.obj\eCek\DNCP\App\DscpController.o
+#        .\eCek\DNCP\App\DscpController.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\eCek\DNCP\App\DscpController.lst
+#    Object file  =  .\build\Debug\.obj\eCek\DNCP\App\DscpController.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\eCek\DNCP\App\DscpController.c
+      1          /**
+      2           * @addtogroup module_DNCP
+      3           * @{
+      4           */
+      5          
+      6          /**
+      7           * @file
+      8           * @brief 设备简单控制协议（控制器端）。
+      9           * @details 
+     10           * @version 1.0.0
+     11           * @author kim.xiejinqiang
+     12           * @date 2013-3-4
+     13           */
+     14          
+     15          #include <string.h>
+     16          #include "DscpSysDefine.h"
+     17          #include "DscpController.h"
+     18          #include "Driver/system.h"
+     19          #include "Common/Utils.h"
+     20          #include "Common/System.h"
+     21          
+     22          
+     23          // DSCP 包的偏移量（路由通道）。LL层2字节，TRP层5字节
+     24          #define DSCP_PACK_OFFSET        (2 + 5)
+     25          
+     26          // 超时参数设置值，单们为毫秒
+     27          #define DSCP_SEND_TIME_OUT      1000
+     28          #define DSCP_RECV_TIME_OUT      1000
+     29          
+     30          // 挂起睡眠间隔，单位为毫秒
+     31          #define DSCP_SLEEP_INTERVAL     10
+     32          
+     33          // 发送状态
+     34          #define SEND_STATUS_SENDING              1      // 正在发送中
+     35          #define SEND_STATUS_SENDOUT              2      // 成功发送完
+     36          #define SEND_STATUS_SENDFAULT            3      // 网络层发送错误
+     37          
+     38          
+     39          //*******************************************************************
+     40          // ILaiHandle 接口声明
+     41          
+     42          static void DscpController_OnReceived(DscpController* self, Frame* frame, NetAddress addr);
+     43          static void DscpController_OnSendReport(DscpController* self, Bool isSendout);
+     44          
+     45          
+     46          //*******************************************************************
+     47          // DscpController 实现相关
+     48          
+     49          /**
+     50           * @brief DscpController 协议实体初始化。
+     51           * @param[in] self 自身对象。
+     52           */
+
+   \                                 In section .text, align 2, keep-with-next
+     53          void DscpController_Init(DscpController* self)
+     54          {
+   \                     DscpController_Init: (+1)
+   \        0x0   0xB5F8             PUSH     {R3-R7,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+     55              memset(self, 0, sizeof(DscpController));
+   \        0x4   0x25AC             MOVS     R5,#+172
+   \        0x6   0x2600             MOVS     R6,#+0
+   \        0x8   0x0027             MOVS     R7,R4
+   \        0xA   0x0032             MOVS     R2,R6
+   \        0xC   0x0029             MOVS     R1,R5
+   \        0xE   0x0038             MOVS     R0,R7
+   \       0x10   0x.... 0x....      BL       __aeabi_memset
+     56          
+     57              // 初始化各接口
+     58              self->netHandle.OnReceived = (IfNetOnReceived) DscpController_OnReceived;
+   \       0x14   0x.... 0x....      ADR.W    R0,DscpController_OnReceived
+   \       0x18   0x6020             STR      R0,[R4, #+0]
+     59              self->netHandle.OnSendReport = (IfNetOnSendReport) DscpController_OnSendReport;
+   \       0x1A   0x.... 0x....      ADR.W    R0,DscpController_OnSendReport
+   \       0x1E   0x6060             STR      R0,[R4, #+4]
+     60          
+     61              // 队列初始化
+     62              Queue_Init(&self->recvQueue, (void**)self->recvFrames, sizeof(self->recvFrames)/sizeof(Frame*));
+   \       0x20   0x2220             MOVS     R2,#+32
+   \       0x22   0xF114 0x011C      ADDS     R1,R4,#+28
+   \       0x26   0xF114 0x000C      ADDS     R0,R4,#+12
+   \       0x2A   0x.... 0x....      BL       Queue_Init
+     63          }
+   \       0x2E   0xBDF1             POP      {R0,R4-R7,PC}    ;; return
+     64          
+     65          /**
+     66           * @brief DscpController 配置。
+     67           * @param[in] self 自身对象。
+     68           * @param[in] netToUse 使用的Net实体，请确保已经初始化（Init()调用）。
+     69           */
+
+   \                                 In section .text, align 2, keep-with-next
+     70          void DscpController_Setup(DscpController* self, Net* netToUse)
+     71          {
+     72              self->net = netToUse;
+   \                     DscpController_Setup: (+1)
+   \        0x0   0x6081             STR      R1,[R0, #+8]
+     73          }
+   \        0x2   0x4770             BX       LR               ;; return
+     74          
+     75          /**
+     76           * @brief DscpController 协议实体结束化，释放相关资源。
+     77           */
+
+   \                                 In section .text, align 2, keep-with-next
+     78          void DscpController_Uninit(DscpController* self)
+     79          {
+     80          }
+   \                     DscpController_Uninit: (+1)
+   \        0x0   0x4770             BX       LR               ;; return
+     81          
+     82          /**
+     83           * @brief 向DSCP设备发送命令。
+     84           * @details 阻塞调用，发送成功或失败后才返回。
+     85           * @param[in] self Dscp 实体对象。
+     86           * @param[in] addr 目标设备的网络地址。
+     87           * @param[in] cmd 要发送的命令应码。
+     88           * @param[in] data 命令的参数数据。
+     89           * @param[in] len 命令的参数长度。
+     90           * @return 命令是否成功发送。
+     91           *  <p> 该返回值只是指示命令是否成功被目标设备接收，而不指示该命令的执行情况（回应）。
+     92           */
+
+   \                                 In section .text, align 2, keep-with-next
+     93          Bool DscpController_SendCmd(DscpController* self, NetAddress addr, CmdCode cmd, void* data, Uint16 len)
+     94          {
+   \                     DscpController_SendCmd: (+1)
+   \        0x0   0xE92D 0x4FF7      PUSH     {R0-R2,R4-R11,LR}
+   \        0x4   0x0006             MOVS     R6,R0
+   \        0x6   0x001F             MOVS     R7,R3
+   \        0x8   0x9D0C             LDR      R5,[SP, #+48]
+     95              Bool ret = FALSE;
+   \        0xA   0xF05F 0x0800      MOVS     R8,#+0
+     96              INetComm* comm = self->net->comm;
+   \        0xE   0x68B0             LDR      R0,[R6, #+8]
+   \       0x10   0x6880             LDR      R0,[R0, #+8]
+   \       0x12   0x9000             STR      R0,[SP, #+0]
+     97              Frame* frame;
+     98              Byte* frameData;
+     99              Byte* p;
+    100              int timeOutCount = DSCP_SEND_TIME_OUT / DSCP_SLEEP_INTERVAL;
+   \       0x14   0xF05F 0x0B64      MOVS     R11,#+100
+    101          
+    102              self->dscpStat.sendCmds++;
+   \       0x18   0xF8D6 0x00A0      LDR      R0,[R6, #+160]
+   \       0x1C   0x1C40             ADDS     R0,R0,#+1
+   \       0x1E   0xF8C6 0x00A0      STR      R0,[R6, #+160]
+    103          
+    104              // 分配数据包内存
+    105              frame = Frame_NewPack(DSCP_PACK_OFFSET, (Uint8)len + 3);
+   \       0x22   0x1CE9             ADDS     R1,R5,#+3
+   \       0x24   0xB2C9             UXTB     R1,R1            ;; ZeroExt  R1,R1,#+24,#+24
+   \       0x26   0x2007             MOVS     R0,#+7
+   \       0x28   0x.... 0x....      BL       Frame_NewPack
+   \       0x2C   0x0004             MOVS     R4,R0
+    106              if (frame)
+   \       0x2E   0x2C00             CMP      R4,#+0
+   \       0x30   0xD058             BEQ.N    ??DscpController_SendCmd_0
+    107              {
+    108                  // 建立包头
+    109                  frameData = Frame_GetPackData(frame);
+   \       0x32   0x0020             MOVS     R0,R4
+   \       0x34   0x.... 0x....      BL       Frame_GetPackData
+    110                  // 拷贝控制字
+    111                  *frameData = 0;
+   \       0x38   0x2100             MOVS     R1,#+0
+   \       0x3A   0x7001             STRB     R1,[R0, #+0]
+    112                  ((DscpCtrlWord*) frameData)->type = DSCP_TYPE_CMD;
+   \       0x3C   0x7801             LDRB     R1,[R0, #+0]
+   \       0x3E   0xF011 0x01FC      ANDS     R1,R1,#0xFC
+   \       0x42   0x7001             STRB     R1,[R0, #+0]
+    113                  // 拷贝码值
+    114                  p = (Byte*) &cmd;
+   \       0x44   0xA902             ADD      R1,SP,#+8
+    115                  ++frameData;
+   \       0x46   0x1C40             ADDS     R0,R0,#+1
+    116                  *frameData++ = *p++;
+   \       0x48   0x780A             LDRB     R2,[R1, #+0]
+   \       0x4A   0x7002             STRB     R2,[R0, #+0]
+   \       0x4C   0x1C49             ADDS     R1,R1,#+1
+   \       0x4E   0x1C40             ADDS     R0,R0,#+1
+    117                  *frameData++ = *p;
+   \       0x50   0x780A             LDRB     R2,[R1, #+0]
+   \       0x52   0x7002             STRB     R2,[R0, #+0]
+   \       0x54   0x1C40             ADDS     R0,R0,#+1
+   \       0x56   0x4682             MOV      R10,R0
+    118                  // 拷贝参数
+    119                  p = data;
+   \       0x58   0x46B9             MOV      R9,R7
+    120                  while (len--)
+   \                     ??DscpController_SendCmd_1: (+1)
+   \       0x5A   0x0028             MOVS     R0,R5
+   \       0x5C   0x1E45             SUBS     R5,R0,#+1
+   \       0x5E   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x60   0x2800             CMP      R0,#+0
+   \       0x62   0xD008             BEQ.N    ??DscpController_SendCmd_2
+    121                  {
+    122                      *frameData++ = *p++;
+   \       0x64   0xF899 0x0000      LDRB     R0,[R9, #+0]
+   \       0x68   0xF88A 0x0000      STRB     R0,[R10, #+0]
+   \       0x6C   0xF119 0x0901      ADDS     R9,R9,#+1
+   \       0x70   0xF11A 0x0A01      ADDS     R10,R10,#+1
+   \       0x74   0xE7F1             B.N      ??DscpController_SendCmd_1
+    123                  }
+    124          
+    125                  // 一直尝试发送，直到超时
+    126                  while (timeOutCount--)
+   \                     ??DscpController_SendCmd_2: (+1)
+   \       0x76   0x4658             MOV      R0,R11
+   \       0x78   0xF1B0 0x0B01      SUBS     R11,R0,#+1
+   \       0x7C   0x2800             CMP      R0,#+0
+   \       0x7E   0xD016             BEQ.N    ??DscpController_SendCmd_3
+    127                  {
+    128                      if (comm->IsSendable(self->net))
+   \       0x80   0x68B0             LDR      R0,[R6, #+8]
+   \       0x82   0x9900             LDR      R1,[SP, #+0]
+   \       0x84   0x6809             LDR      R1,[R1, #+0]
+   \       0x86   0x4788             BLX      R1
+   \       0x88   0x2800             CMP      R0,#+0
+   \       0x8A   0xD00C             BEQ.N    ??DscpController_SendCmd_4
+    129                      {
+    130                          self->sendStatus = SEND_STATUS_SENDING;
+   \       0x8C   0x2001             MOVS     R0,#+1
+   \       0x8E   0xF886 0x009C      STRB     R0,[R6, #+156]
+    131                          comm->Send(self->net, APP_PROTOCAL_DSCP, addr, frame);
+   \       0x92   0x0023             MOVS     R3,R4
+   \       0x94   0x9A01             LDR      R2,[SP, #+4]
+   \       0x96   0x2100             MOVS     R1,#+0
+   \       0x98   0x68B0             LDR      R0,[R6, #+8]
+   \       0x9A   0xF8DD 0xC000      LDR      R12,[SP, #+0]
+   \       0x9E   0xF8DC 0xC004      LDR      R12,[R12, #+4]
+   \       0xA2   0x47E0             BLX      R12
+    132                          break;
+   \       0xA4   0xE003             B.N      ??DscpController_SendCmd_3
+    133                      }
+    134                      System_Sleep(DSCP_SLEEP_INTERVAL);
+   \                     ??DscpController_SendCmd_4: (+1)
+   \       0xA6   0x200A             MOVS     R0,#+10
+   \       0xA8   0x.... 0x....      BL       System_Sleep
+   \       0xAC   0xE7E3             B.N      ??DscpController_SendCmd_2
+    135                  }
+    136          
+    137                  // 未超时
+    138                  if (timeOutCount > 0)
+   \                     ??DscpController_SendCmd_3: (+1)
+   \       0xAE   0xF1BB 0x0F01      CMP      R11,#+1
+   \       0xB2   0xDB13             BLT.N    ??DscpController_SendCmd_5
+    139                  {
+    140                      // 已交由网络层发送中，等待发送报告
+    141                      while (timeOutCount--)
+   \                     ??DscpController_SendCmd_6: (+1)
+   \       0xB4   0x4658             MOV      R0,R11
+   \       0xB6   0xF1B0 0x0B01      SUBS     R11,R0,#+1
+   \       0xBA   0x2800             CMP      R0,#+0
+   \       0xBC   0xD017             BEQ.N    ??DscpController_SendCmd_7
+    142                      {
+    143                          if (self->sendStatus != SEND_STATUS_SENDING)
+   \       0xBE   0xF896 0x009C      LDRB     R0,[R6, #+156]
+   \       0xC2   0x2801             CMP      R0,#+1
+   \       0xC4   0xD006             BEQ.N    ??DscpController_SendCmd_8
+    144                          {
+    145                              if (self->sendStatus== SEND_STATUS_SENDOUT)
+   \       0xC6   0xF896 0x009C      LDRB     R0,[R6, #+156]
+   \       0xCA   0x2802             CMP      R0,#+2
+   \       0xCC   0xD101             BNE.N    ??DscpController_SendCmd_9
+    146                              {
+    147                                  // 成功发送出去
+    148                                  ret = TRUE;
+   \       0xCE   0x2001             MOVS     R0,#+1
+   \       0xD0   0x4680             MOV      R8,R0
+    149                              }
+    150                              break;
+   \                     ??DscpController_SendCmd_9: (+1)
+   \       0xD2   0xE00C             B.N      ??DscpController_SendCmd_7
+    151                          }
+    152                          System_Sleep(DSCP_SLEEP_INTERVAL);
+   \                     ??DscpController_SendCmd_8: (+1)
+   \       0xD4   0x200A             MOVS     R0,#+10
+   \       0xD6   0x.... 0x....      BL       System_Sleep
+   \       0xDA   0xE7EB             B.N      ??DscpController_SendCmd_6
+    153                      }
+    154                  }
+    155                  else
+    156                  {
+    157                      // 发送超时
+    158                      Frame_Delete(frame);
+   \                     ??DscpController_SendCmd_5: (+1)
+   \       0xDC   0x0020             MOVS     R0,R4
+   \       0xDE   0x.... 0x....      BL       Frame_Delete
+   \       0xE2   0xE004             B.N      ??DscpController_SendCmd_7
+    159                  }
+    160              }
+    161              else
+    162              {
+    163                  self->dscpStat.outOfRamError++;
+   \                     ??DscpController_SendCmd_0: (+1)
+   \       0xE4   0xF896 0x00A9      LDRB     R0,[R6, #+169]
+   \       0xE8   0x1C40             ADDS     R0,R0,#+1
+   \       0xEA   0xF886 0x00A9      STRB     R0,[R6, #+169]
+    164              }
+    165          
+    166              if (ret == FALSE)
+   \                     ??DscpController_SendCmd_7: (+1)
+   \       0xEE   0x4640             MOV      R0,R8
+   \       0xF0   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0xF2   0x2800             CMP      R0,#+0
+   \       0xF4   0xD104             BNE.N    ??DscpController_SendCmd_10
+    167              {
+    168                  self->dscpStat.sendFailures++;
+   \       0xF6   0xF8B6 0x00AA      LDRH     R0,[R6, #+170]
+   \       0xFA   0x1C40             ADDS     R0,R0,#+1
+   \       0xFC   0xF8A6 0x00AA      STRH     R0,[R6, #+170]
+    169              }
+    170          
+    171              return ret;
+   \                     ??DscpController_SendCmd_10: (+1)
+   \      0x100   0x4640             MOV      R0,R8
+   \      0x102   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \      0x104   0xE8BD 0x8FFE      POP      {R1-R11,PC}      ;; return
+    172          }
+    173          
+    174          /**
+    175           * @brief 查询是否有数据包到达。
+    176           * @details DscpController 内部有一个接收队列，收到的DSCP包将暂时被缓冲起来，
+    177           *  客户程序调用本函数可以查询队列中是否有数据。如果是，再调用
+    178           *  DscpController_Receive() 收取数据包。
+    179           *  <p>非阻塞调用，立即返回结果。
+    180           * @param[in] self Dscp 实体对象。
+    181           * @return 是否有数据包到达。
+    182           */
+
+   \                                 In section .text, align 2, keep-with-next
+    183          Bool DscpController_IsReceivable(DscpController* self)
+    184          {
+   \                     DscpController_IsReceivable: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+    185              return (!Queue_IsEmpty(&self->recvQueue));
+   \        0x4   0xF114 0x000C      ADDS     R0,R4,#+12
+   \        0x8   0x.... 0x....      BL       Queue_IsEmpty
+   \        0xC   0x2800             CMP      R0,#+0
+   \        0xE   0xD101             BNE.N    ??DscpController_IsReceivable_0
+   \       0x10   0x2001             MOVS     R0,#+1
+   \       0x12   0xE000             B.N      ??DscpController_IsReceivable_1
+   \                     ??DscpController_IsReceivable_0: (+1)
+   \       0x14   0x2000             MOVS     R0,#+0
+   \                     ??DscpController_IsReceivable_1: (+1)
+   \       0x16   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x18   0xBD10             POP      {R4,PC}          ;; return
+    186          }
+    187          
+    188          /**
+    189           * @brief 从接收缓冲中读取一个数据包。
+    190           * @param[in] self Dscp 实体对象。
+    191           * @param[out] addr 发送该数据包的源地址。
+    192           * @param[out] code 数据包的码值。
+    193           * @param[out] data 用于保存参数的缓冲，必须大于等于256字节。
+    194           * @param[out] len 数据包参数的长度。
+    195           * @return 到达的数据包的类型，可能的值有：
+    196           *  - @ref DSCP_PACK_TYPE_ERROR 出错，无数据包
+    197           *  - @ref DSCP_PACK_TYPE_CMD 命令包
+    198           *  - @ref DSCP_PACK_TYPE_RESP 回应包
+    199           *  - @ref DSCP_PACK_TYPE_EVENT 事件包
+    200           * @note 有线程安全性隐患，不能同时有多线程调用本函数。
+    201           */
+
+   \                                 In section .text, align 2, keep-with-next
+    202          Uint8 DscpController_Receive(DscpController* self, NetAddress* addr, DscpCode* code, Byte* data, Uint16* len)
+    203          {
+   \                     DscpController_Receive: (+1)
+   \        0x0   0xE92D 0x4FF6      PUSH     {R1,R2,R4-R11,LR}
+   \        0x4   0xB083             SUB      SP,SP,#+12
+   \        0x6   0x0006             MOVS     R6,R0
+   \        0x8   0x001F             MOVS     R7,R3
+   \        0xA   0xF8DD 0x8038      LDR      R8,[SP, #+56]
+    204              Uint8 ret = (Uint8) DSCP_PACK_TYPE_ERROR;
+   \        0xE   0xF04F 0x09FF      MOV      R9,#+255
+    205              Frame* frame;
+    206              DscpCtrlWord dcw;
+    207              Byte* frameData;
+    208              Byte* p;
+    209              Uint16 count;
+    210          
+    211              if (!Queue_IsEmpty(&self->recvQueue))
+   \       0x12   0xF116 0x000C      ADDS     R0,R6,#+12
+   \       0x16   0x.... 0x....      BL       Queue_IsEmpty
+   \       0x1A   0x2800             CMP      R0,#+0
+   \       0x1C   0xD13F             BNE.N    ??DscpController_Receive_0
+    212              {
+    213                  frame = Queue_Pop(&self->recvQueue);
+   \       0x1E   0xF116 0x000C      ADDS     R0,R6,#+12
+   \       0x22   0x.... 0x....      BL       Queue_Pop
+   \       0x26   0x9001             STR      R0,[SP, #+4]
+    214          
+    215                  // 包解析
+    216                  frameData = Frame_GetPackData(frame);
+   \       0x28   0x9801             LDR      R0,[SP, #+4]
+   \       0x2A   0x.... 0x....      BL       Frame_GetPackData
+    217          
+    218                  // 源地址解析
+    219                  // 注意：包头往前的四个字节重新定义为源地址
+    220                  frameData -= 4;
+   \       0x2E   0x1F01             SUBS     R1,R0,#+4
+    221                  p = (Byte*) addr;
+   \       0x30   0xF8DD 0xA00C      LDR      R10,[SP, #+12]
+    222                  count = 4;
+   \       0x34   0xF05F 0x0B04      MOVS     R11,#+4
+    223                  while (count--)
+   \                     ??DscpController_Receive_1: (+1)
+   \       0x38   0x4658             MOV      R0,R11
+   \       0x3A   0xF1B0 0x0B01      SUBS     R11,R0,#+1
+   \       0x3E   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x40   0x2800             CMP      R0,#+0
+   \       0x42   0xD006             BEQ.N    ??DscpController_Receive_2
+    224                  {
+    225                      *p++ = *frameData++;
+   \       0x44   0x7808             LDRB     R0,[R1, #+0]
+   \       0x46   0xF88A 0x0000      STRB     R0,[R10, #+0]
+   \       0x4A   0x1C49             ADDS     R1,R1,#+1
+   \       0x4C   0xF11A 0x0A01      ADDS     R10,R10,#+1
+   \       0x50   0xE7F2             B.N      ??DscpController_Receive_1
+    226                  }
+    227          
+    228                  *((Byte*) &dcw) = *frameData++;
+   \                     ??DscpController_Receive_2: (+1)
+   \       0x52   0x7808             LDRB     R0,[R1, #+0]
+   \       0x54   0xF88D 0x0000      STRB     R0,[SP, #+0]
+   \       0x58   0x1C48             ADDS     R0,R1,#+1
+    229          
+    230                  // 命令码值
+    231                  p = (Byte*) code;
+   \       0x5A   0x9904             LDR      R1,[SP, #+16]
+    232                  *p++ = *frameData++;
+   \       0x5C   0x7802             LDRB     R2,[R0, #+0]
+   \       0x5E   0x700A             STRB     R2,[R1, #+0]
+   \       0x60   0x1C40             ADDS     R0,R0,#+1
+   \       0x62   0x1C49             ADDS     R1,R1,#+1
+    233                  *p++ = *frameData++;
+   \       0x64   0x7802             LDRB     R2,[R0, #+0]
+   \       0x66   0x700A             STRB     R2,[R1, #+0]
+   \       0x68   0x1C44             ADDS     R4,R0,#+1
+   \       0x6A   0x1C48             ADDS     R0,R1,#+1
+   \       0x6C   0x9002             STR      R0,[SP, #+8]
+    234          
+    235                  // 参数长度
+    236                  count = Frame_GetPackSize(frame) - 3;
+   \       0x6E   0x9801             LDR      R0,[SP, #+4]
+   \       0x70   0x.... 0x....      BL       Frame_GetPackSize
+   \       0x74   0x1EC5             SUBS     R5,R0,#+3
+    237                  *len = count;
+   \       0x76   0xF8A8 0x5000      STRH     R5,[R8, #+0]
+    238                  while (count--)
+   \                     ??DscpController_Receive_3: (+1)
+   \       0x7A   0x0028             MOVS     R0,R5
+   \       0x7C   0x1E45             SUBS     R5,R0,#+1
+   \       0x7E   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x80   0x2800             CMP      R0,#+0
+   \       0x82   0xD004             BEQ.N    ??DscpController_Receive_4
+    239                  {
+    240                      *data++ = *frameData++;
+   \       0x84   0x7820             LDRB     R0,[R4, #+0]
+   \       0x86   0x7038             STRB     R0,[R7, #+0]
+   \       0x88   0x1C64             ADDS     R4,R4,#+1
+   \       0x8A   0x1C7F             ADDS     R7,R7,#+1
+   \       0x8C   0xE7F5             B.N      ??DscpController_Receive_3
+    241                  }
+    242          
+    243                  // 返回包类型
+    244                  ret = dcw.type;
+   \                     ??DscpController_Receive_4: (+1)
+   \       0x8E   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \       0x92   0xF010 0x0003      ANDS     R0,R0,#0x3
+   \       0x96   0x4681             MOV      R9,R0
+    245          
+    246                  Frame_Delete(frame);
+   \       0x98   0x9801             LDR      R0,[SP, #+4]
+   \       0x9A   0x.... 0x....      BL       Frame_Delete
+    247              }
+    248          
+    249              return ret;
+   \                     ??DscpController_Receive_0: (+1)
+   \       0x9E   0x4648             MOV      R0,R9
+   \       0xA0   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0xA2   0xB005             ADD      SP,SP,#+20
+   \       0xA4   0xE8BD 0x8FF0      POP      {R4-R11,PC}      ;; return
+    250          }
+    251          
+    252          //*******************************************************************
+    253          // INetHandle 接口实现
+    254          
+
+   \                                 In section .text, align 4, keep-with-next
+    255          void DscpController_OnReceived(DscpController* self, Frame* frame, NetAddress addr)
+    256          {
+   \                     DscpController_OnReceived: (+1)
+   \        0x0   0xE92D 0x43F8      PUSH     {R3-R9,LR}
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+   \        0x8   0x0016             MOVS     R6,R2
+    257              Byte* data;
+    258              NetAddress sourceAddr;
+    259              Byte* p;
+    260              Uint16 len;
+    261          
+    262              // 包解析
+    263              data = Frame_GetPackData(frame);
+   \        0xA   0x0028             MOVS     R0,R5
+   \        0xC   0x.... 0x....      BL       Frame_GetPackData
+    264          
+    265              // 因为所有数据包都是由DSCP设备向上发的，源地址只可能是下行地址
+    266              sourceAddr = NET_ADDRESS_DOWNLINK_GET(addr);
+   \       0x10   0x0A31             LSRS     R1,R6,#+8
+   \       0x12   0x0209             LSLS     R1,R1,#+8
+   \       0x14   0x9100             STR      R1,[SP, #+0]
+    267          
+    268              // 原来的数据包直接当作命令项插入命令队列，以减少堆内存操作
+    269              // 注意：包头往前的四个字节重新定义为源地址
+    270              data -= 4;
+   \       0x16   0xF1B0 0x0904      SUBS     R9,R0,#+4
+    271              p = (Byte*) &sourceAddr;
+   \       0x1A   0x46E8             MOV      R8,SP
+    272              len = 4;
+   \       0x1C   0x2704             MOVS     R7,#+4
+    273              while (len--)
+   \                     ??DscpController_OnReceived_0: (+1)
+   \       0x1E   0x0038             MOVS     R0,R7
+   \       0x20   0x1E47             SUBS     R7,R0,#+1
+   \       0x22   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x24   0x2800             CMP      R0,#+0
+   \       0x26   0xD008             BEQ.N    ??DscpController_OnReceived_1
+    274              {
+    275                  *data++ = *p++;
+   \       0x28   0xF898 0x0000      LDRB     R0,[R8, #+0]
+   \       0x2C   0xF889 0x0000      STRB     R0,[R9, #+0]
+   \       0x30   0xF118 0x0801      ADDS     R8,R8,#+1
+   \       0x34   0xF119 0x0901      ADDS     R9,R9,#+1
+   \       0x38   0xE7F1             B.N      ??DscpController_OnReceived_0
+    276              }
+    277          
+    278              if (!Queue_IsFull(&self->recvQueue))
+   \                     ??DscpController_OnReceived_1: (+1)
+   \       0x3A   0xF114 0x000C      ADDS     R0,R4,#+12
+   \       0x3E   0x.... 0x....      BL       Queue_IsFull
+   \       0x42   0x2800             CMP      R0,#+0
+   \       0x44   0xD105             BNE.N    ??DscpController_OnReceived_2
+    279              {
+    280                  Queue_Push(&self->recvQueue, frame);
+   \       0x46   0x0029             MOVS     R1,R5
+   \       0x48   0xF114 0x000C      ADDS     R0,R4,#+12
+   \       0x4C   0x.... 0x....      BL       Queue_Push
+   \       0x50   0xE007             B.N      ??DscpController_OnReceived_3
+    281              }
+    282              else
+    283              {
+    284                  Frame_Delete(frame);
+   \                     ??DscpController_OnReceived_2: (+1)
+   \       0x52   0x0028             MOVS     R0,R5
+   \       0x54   0x.... 0x....      BL       Frame_Delete
+    285          
+    286                  // 统计信息
+    287                  self->dscpStat.recvQueueOverflows++;
+   \       0x58   0xF894 0x00A8      LDRB     R0,[R4, #+168]
+   \       0x5C   0x1C40             ADDS     R0,R0,#+1
+   \       0x5E   0xF884 0x00A8      STRB     R0,[R4, #+168]
+    288              }
+    289          }
+   \                     ??DscpController_OnReceived_3: (+1)
+   \       0x62   0xE8BD 0x83F1      POP      {R0,R4-R9,PC}    ;; return
+    290          
+
+   \                                 In section .text, align 4, keep-with-next
+    291          void DscpController_OnSendReport(DscpController* self, Bool isSendout)
+    292          {
+    293              if (isSendout)
+   \                     DscpController_OnSendReport: (+1)
+   \        0x0   0x000A             MOVS     R2,R1
+   \        0x2   0xB2D2             UXTB     R2,R2            ;; ZeroExt  R2,R2,#+24,#+24
+   \        0x4   0x2A00             CMP      R2,#+0
+   \        0x6   0xD003             BEQ.N    ??DscpController_OnSendReport_0
+    294              {
+    295                  self->sendStatus = SEND_STATUS_SENDOUT;
+   \        0x8   0x2202             MOVS     R2,#+2
+   \        0xA   0xF880 0x209C      STRB     R2,[R0, #+156]
+   \        0xE   0xE007             B.N      ??DscpController_OnSendReport_1
+    296              }
+    297              else
+    298              {
+    299                  // 未发出，UI通知
+    300                  self->dscpStat.sendFailures++;
+   \                     ??DscpController_OnSendReport_0: (+1)
+   \       0x10   0xF8B0 0x20AA      LDRH     R2,[R0, #+170]
+   \       0x14   0x1C52             ADDS     R2,R2,#+1
+   \       0x16   0xF8A0 0x20AA      STRH     R2,[R0, #+170]
+    301                  self->sendStatus = SEND_STATUS_SENDFAULT;
+   \       0x1A   0x2203             MOVS     R2,#+3
+   \       0x1C   0xF880 0x209C      STRB     R2,[R0, #+156]
+    302              }
+    303          }
+   \                     ??DscpController_OnSendReport_1: (+1)
+   \       0x20   0x4770             BX       LR               ;; return
+    304          
+    305          
+    306          /** @} */
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+      24   DscpController_Init
+        24   -> Queue_Init
+        24   -> __aeabi_memset
+       8   DscpController_IsReceivable
+         8   -> Queue_IsEmpty
+      32   DscpController_OnReceived
+        32   -> Frame_Delete
+        32   -> Frame_GetPackData
+        32   -> Queue_IsFull
+        32   -> Queue_Push
+       0   DscpController_OnSendReport
+      56   DscpController_Receive
+        56   -> Frame_Delete
+        56   -> Frame_GetPackData
+        56   -> Frame_GetPackSize
+        56   -> Queue_IsEmpty
+        56   -> Queue_Pop
+      48   DscpController_SendCmd
+        48   -- Indirect call
+        48   -> Frame_Delete
+        48   -> Frame_GetPackData
+        48   -> Frame_NewPack
+        48   -> System_Sleep
+       0   DscpController_Setup
+       0   DscpController_Uninit
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+      48  DscpController_Init
+      26  DscpController_IsReceivable
+     102  DscpController_OnReceived
+      34  DscpController_OnSendReport
+     168  DscpController_Receive
+     264  DscpController_SendCmd
+       4  DscpController_Setup
+       2  DscpController_Uninit
+
+ 
+ 648 bytes in section .text
+ 
+ 648 bytes of CODE memory
+
+Errors: none
+Warnings: none

@@ -1,0 +1,1441 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:13
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\Src\DncpStack\DeviceInfo.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\Src\DncpStack\DeviceInfo.lst --dependencies=m
+#        + -o .\build\Debug\.obj\Src\DncpStack\DeviceInfo.o
+#        .\Src\DncpStack\DeviceInfo.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\Src\DncpStack\DeviceInfo.lst
+#    Object file  =  .\build\Debug\.obj\Src\DncpStack\DeviceInfo.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\Src\DncpStack\DeviceInfo.c
+      1          /**
+      2           * @file
+      3           * @brief 设备信息接口实现
+      4           * @details 
+      5           * @version 1.0.0
+      6           * @author lemon.xiaoxun
+      7           * @date 2013-5-17
+      8           */
+      9          
+     10          #include <string.h>
+     11          #include "DeviceInfo.h"
+     12          #include "Common/Utils.h"
+     13          #include "Manufacture/ManufTypes.h"
+     14          #include "Manufacture/VersionInfo.h"
+     15          #include "DNCP/App/DscpSysDefine.h"
+     16          #include "Tracer/Trace.h"
+     17          #include "Driver/McuFlash.h"
+     18          #include "Driver/System.h"
+     19          #include "SystemConfig.h"
+     20          
+
+   \                                 In section .rodata, align 4
+     21          const static ManufInfo s_kmanuf =
+   \                     s_kmanuf:
+   \        0x0   0x42 0x32          DC8 "B21531204"
+   \              0x31 0x35    
+   \              0x33 0x31    
+   \              0x32 0x30    
+   \              0x34 0x00    
+   \        0xA   0x00 0x00          DC8 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \       0x20   0x4C 0x55          DC8 "LUDC-S"
+   \              0x44 0x43    
+   \              0x2D 0x53    
+   \              0x00         
+   \       0x27   0x00 0x00          DC8 0, 0, 0, 0, 0, 0, 0, 0, 0
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00         
+   \       0x30   0x4C 0x55          DC8 "LULC8201"
+   \              0x4C 0x43    
+   \              0x38 0x32    
+   \              0x30 0x31    
+   \              0x00         
+   \       0x39   0x00 0x00          DC8 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00         
+   \       0x48   0x4C 0x41          DC8 "LABSUN"
+   \              0x42 0x53    
+   \              0x55 0x4E    
+   \              0x00         
+   \       0x4F   0x00 0x00          DC8 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00         
+   \       0x5C   0x07E1             DC16 2017
+   \       0x5E   0x01 0x0D          DC8 1, 13
+     22          {
+     23                  .sn = "B21531204",
+     24                  .type = "LUDC-S",
+     25                  .model = "LULC8201",
+     26                  .vender = "LABSUN",
+     27                  .mdate.year = 2017,
+     28                  .mdate.month = 1,
+     29                  .mdate.day = 13,
+     30          };
+     31          
+
+   \                                 In section .text, align 2, keep-with-next
+     32          void DeviceInfo_Init(void)
+     33          {
+   \                     DeviceInfo_Init: (+1)
+   \        0x0   0xB5FE             PUSH     {R1-R7,LR}
+     34              Uint8 buffer[DEVICE_INFO_SIGN_FLASH_LEN] =
+     35              { 0 };
+   \        0x2   0xA801             ADD      R0,SP,#+4
+   \        0x4   0x2100             MOVS     R1,#+0
+   \        0x6   0x6001             STR      R1,[R0, #+0]
+     36          
+     37              Uint32 flashFactorySign = 0;
+   \        0x8   0x2000             MOVS     R0,#+0
+   \        0xA   0x9000             STR      R0,[SP, #+0]
+     38          
+     39              McuFlash_Read(DEVICE_INFO_SIGN_FLASH_BASE_ADDR,
+     40              DEVICE_INFO_SIGN_FLASH_LEN, buffer);             //读取出厂标志位
+   \        0xC   0x.... 0x....      LDR.W    R4,??DataTable12  ;; 0x800c000
+   \       0x10   0xAA01             ADD      R2,SP,#+4
+   \       0x12   0x2104             MOVS     R1,#+4
+   \       0x14   0x0020             MOVS     R0,R4
+   \       0x16   0x.... 0x....      BL       McuFlash_Read
+     41              memcpy(&flashFactorySign, buffer, DEVICE_INFO_SIGN_FLASH_LEN);
+   \       0x1A   0x2504             MOVS     R5,#+4
+   \       0x1C   0xAE01             ADD      R6,SP,#+4
+   \       0x1E   0x466F             MOV      R7,SP
+   \       0x20   0x002A             MOVS     R2,R5
+   \       0x22   0x0031             MOVS     R1,R6
+   \       0x24   0x0038             MOVS     R0,R7
+   \       0x26   0x.... 0x....      BL       __aeabi_memcpy
+     42          
+     43              if (FLASH_FACTORY_SIGN == flashFactorySign)             //表示已经过出厂设置
+   \       0x2A   0x.... 0x....      LDR.W    R0,??DataTable12_1  ;; 0xaa55aa55
+   \       0x2E   0x9900             LDR      R1,[SP, #+0]
+   \       0x30   0x4281             CMP      R1,R0
+   \       0x32   0xD043             BEQ.N    ??DeviceInfo_Init_0
+     44              {
+     45          
+     46              }
+     47              else             //未设置,使用默认值，并写入出厂标志
+     48              {
+     49          
+     50                  flashFactorySign = FLASH_FACTORY_SIGN;
+   \       0x34   0x9000             STR      R0,[SP, #+0]
+     51          
+     52                  McuFlash_Write(DEVICE_INFO_TYPE_ADDRESS, strlen((const char*) s_kmanuf.type) + 1, (Uint8*) &s_kmanuf.type);
+   \       0x36   0x.... 0x....      LDR.W    R5,??DataTable12_2
+   \       0x3A   0xF115 0x0620      ADDS     R6,R5,#+32
+   \       0x3E   0x0030             MOVS     R0,R6
+   \       0x40   0x.... 0x....      BL       strlen
+   \       0x44   0x0001             MOVS     R1,R0
+   \       0x46   0x0032             MOVS     R2,R6
+   \       0x48   0x1C49             ADDS     R1,R1,#+1
+   \       0x4A   0x.... 0x....      LDR.W    R0,??DataTable12_3  ;; 0x800c004
+   \       0x4E   0x.... 0x....      BL       McuFlash_Write
+     53                  McuFlash_Write(DEVICE_INFO_SN_ADDRESS, strlen((const char*) s_kmanuf.sn) + 1, (Uint8*) &s_kmanuf.sn);
+   \       0x52   0x0028             MOVS     R0,R5
+   \       0x54   0x.... 0x....      BL       strlen
+   \       0x58   0x002A             MOVS     R2,R5
+   \       0x5A   0x1C40             ADDS     R0,R0,#+1
+   \       0x5C   0x0001             MOVS     R1,R0
+   \       0x5E   0x.... 0x....      LDR.W    R0,??DataTable12_4  ;; 0x800c02c
+   \       0x62   0x.... 0x....      BL       McuFlash_Write
+     54                  McuFlash_Write(DEVICE_INFO_MODEL_ADDRESS, strlen((const char*) s_kmanuf.model) + 1,(Uint8*) &s_kmanuf.model);
+   \       0x66   0xF115 0x0630      ADDS     R6,R5,#+48
+   \       0x6A   0x0030             MOVS     R0,R6
+   \       0x6C   0x.... 0x....      BL       strlen
+   \       0x70   0x0032             MOVS     R2,R6
+   \       0x72   0x1C40             ADDS     R0,R0,#+1
+   \       0x74   0x0001             MOVS     R1,R0
+   \       0x76   0x.... 0x....      LDR.W    R0,??DataTable12_5  ;; 0x800c014
+   \       0x7A   0x.... 0x....      BL       McuFlash_Write
+     55                  McuFlash_Write(DEVICE_INFO_DATE_ADDRESS, DEVICE_INFO_DATE_LEN, (Uint8*) &s_kmanuf.mdate);
+   \       0x7E   0xF115 0x025C      ADDS     R2,R5,#+92
+   \       0x82   0x2104             MOVS     R1,#+4
+   \       0x84   0x.... 0x....      LDR.W    R0,??DataTable12_6  ;; 0x800c060
+   \       0x88   0x.... 0x....      BL       McuFlash_Write
+     56                  McuFlash_Write(DEVICE_INFO_MANUF_ADDRESS, strlen((const char*) s_kmanuf.vender) + 1 , (Uint8*) &s_kmanuf.vender);
+   \       0x8C   0x3548             ADDS     R5,R5,#+72
+   \       0x8E   0x0028             MOVS     R0,R5
+   \       0x90   0x.... 0x....      BL       strlen
+   \       0x94   0x002A             MOVS     R2,R5
+   \       0x96   0x1C40             ADDS     R0,R0,#+1
+   \       0x98   0x0001             MOVS     R1,R0
+   \       0x9A   0x.... 0x....      LDR.W    R0,??DataTable12_7  ;; 0x800c04c
+   \       0x9E   0x.... 0x....      BL       McuFlash_Write
+     57          
+     58                  memcpy(buffer, &flashFactorySign, DEVICE_INFO_SIGN_FLASH_LEN);
+   \       0xA2   0x2504             MOVS     R5,#+4
+   \       0xA4   0x466E             MOV      R6,SP
+   \       0xA6   0xAF01             ADD      R7,SP,#+4
+   \       0xA8   0x002A             MOVS     R2,R5
+   \       0xAA   0x0031             MOVS     R1,R6
+   \       0xAC   0x0038             MOVS     R0,R7
+   \       0xAE   0x.... 0x....      BL       __aeabi_memcpy
+     59          
+     60                  McuFlash_Write(
+     61                  DEVICE_INFO_SIGN_FLASH_BASE_ADDR,
+     62                  DEVICE_INFO_SIGN_FLASH_LEN, buffer);
+   \       0xB2   0xAA01             ADD      R2,SP,#+4
+   \       0xB4   0x2104             MOVS     R1,#+4
+   \       0xB6   0x0020             MOVS     R0,R4
+   \       0xB8   0x.... 0x....      BL       McuFlash_Write
+     63              }
+     64          }
+   \                     ??DeviceInfo_Init_0: (+1)
+   \       0xBC   0xBDF7             POP      {R0-R2,R4-R7,PC}  ;; return
+     65          
+     66          /**
+     67           * @brief 查询设备的类型名称
+     68           * @param dscp
+     69           * @param data
+     70           * @param len
+     71           */
+
+   \                                 In section .text, align 2, keep-with-next
+     72          void DeviceInfo_GetType(DscpDevice* dscp, Byte* data, Uint16 len)
+     73          {
+   \                     DeviceInfo_GetType: (+1)
+   \        0x0   0xB578             PUSH     {R3-R6,LR}
+   \        0x2   0xB099             SUB      SP,SP,#+100
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+   \        0x8   0x0016             MOVS     R6,R2
+     74              ManufBlock manuf;
+     75          
+     76              McuFlash_Read(DEVICE_INFO_TYPE_ADDRESS, DEVICE_INFO_TYPE_LEN,
+     77                      (Uint8*) &manuf.info.type);
+   \        0xA   0xAA08             ADD      R2,SP,#+32
+   \        0xC   0x2110             MOVS     R1,#+16
+   \        0xE   0x.... 0x....      LDR.W    R0,??DataTable12_3  ;; 0x800c004
+   \       0x12   0x.... 0x....      BL       McuFlash_Read
+     78              TRACE_MARK("\n Type: %s", manuf.info.type);
+   \       0x16   0x.... 0x....      LDR.W    R0,??DataTable12_8
+   \       0x1A   0x7800             LDRB     R0,[R0, #+0]
+   \       0x1C   0x2806             CMP      R0,#+6
+   \       0x1E   0xDB04             BLT.N    ??DeviceInfo_GetType_0
+   \       0x20   0xA908             ADD      R1,SP,#+32
+   \       0x22   0x.... 0x....      LDR.W    R0,??DataTable12_9
+   \       0x26   0x.... 0x....      BL       Console_Out
+     79          
+     80              DscpDevice_SendResp(dscp, (void *) &manuf.info.type,
+     81                      strlen((const char*) manuf.info.type) + 1);
+   \                     ??DeviceInfo_GetType_0: (+1)
+   \       0x2A   0xA808             ADD      R0,SP,#+32
+   \       0x2C   0x.... 0x....      BL       strlen
+   \       0x30   0x1C40             ADDS     R0,R0,#+1
+   \       0x32   0x0002             MOVS     R2,R0
+   \       0x34   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0x36   0xA908             ADD      R1,SP,#+32
+   \       0x38   0x0020             MOVS     R0,R4
+   \       0x3A   0x.... 0x....      BL       DscpDevice_SendResp
+     82          }
+   \       0x3E   0xB01A             ADD      SP,SP,#+104
+   \       0x40   0xBD70             POP      {R4-R6,PC}       ;; return
+     83          
+     84          /**
+     85           * @brief 设置设备的类型名称
+     86           * @param dscp
+     87           * @param data
+     88           * @param len
+     89           */
+
+   \                                 In section .text, align 2, keep-with-next
+     90          void DeviceInfo_SetType(DscpDevice* dscp, Byte* data, Uint16 len)
+     91          {
+   \                     DeviceInfo_SetType: (+1)
+   \        0x0   0xE92D 0x4FF0      PUSH     {R4-R11,LR}
+   \        0x4   0xB099             SUB      SP,SP,#+100
+   \        0x6   0x0004             MOVS     R4,R0
+   \        0x8   0x000D             MOVS     R5,R1
+   \        0xA   0x0016             MOVS     R6,R2
+     92              ManufBlock manuf;
+     93              int size = 0;
+   \        0xC   0x2000             MOVS     R0,#+0
+     94              unsigned short ret = DSCP_OK;
+   \        0xE   0x2700             MOVS     R7,#+0
+     95          
+     96              size = sizeof(manuf.info.type);
+   \       0x10   0xF05F 0x0810      MOVS     R8,#+16
+     97              if ((len > size) || (data[len - 1] != '\0'))
+   \       0x14   0x0031             MOVS     R1,R6
+   \       0x16   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x18   0x4588             CMP      R8,R1
+   \       0x1A   0xDB06             BLT.N    ??DeviceInfo_SetType_0
+   \       0x1C   0x0030             MOVS     R0,R6
+   \       0x1E   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x20   0x4428             ADD      R0,R5,R0
+   \       0x22   0xF810 0x0C01      LDRB     R0,[R0, #-1]
+   \       0x26   0x2800             CMP      R0,#+0
+   \       0x28   0xD016             BEQ.N    ??DeviceInfo_SetType_1
+     98              {
+     99                  ret = DSCP_ERROR;
+   \                     ??DeviceInfo_SetType_0: (+1)
+   \       0x2A   0xF64F 0x70FF      MOVW     R0,#+65535
+   \       0x2E   0x0007             MOVS     R7,R0
+    100                  TRACE_ERROR("Parame Len Error\n");
+   \       0x30   0x.... 0x....      LDR.W    R9,??DataTable12_8
+   \       0x34   0xF899 0x0000      LDRB     R0,[R9, #+0]
+   \       0x38   0x2802             CMP      R0,#+2
+   \       0x3A   0xDB03             BLT.N    ??DeviceInfo_SetType_2
+   \       0x3C   0x.... 0x....      LDR.W    R0,??DataTable12_10
+   \       0x40   0x.... 0x....      BL       Console_Out
+    101                  TRACE_ERROR("%d \n", size);
+   \                     ??DeviceInfo_SetType_2: (+1)
+   \       0x44   0xF899 0x0000      LDRB     R0,[R9, #+0]
+   \       0x48   0x2802             CMP      R0,#+2
+   \       0x4A   0xDB21             BLT.N    ??DeviceInfo_SetType_3
+   \       0x4C   0x4641             MOV      R1,R8
+   \       0x4E   0x.... 0x....      LDR.W    R0,??DataTable12_11
+   \       0x52   0x.... 0x....      BL       Console_Out
+   \       0x56   0xE01B             B.N      ??DeviceInfo_SetType_3
+    102              }
+    103              else
+    104              {
+    105                  memcpy(manuf.info.type, data, len);
+   \                     ??DeviceInfo_SetType_1: (+1)
+   \       0x58   0x46B1             MOV      R9,R6
+   \       0x5A   0xFA1F 0xF989      UXTH     R9,R9            ;; ZeroExt  R9,R9,#+16,#+16
+   \       0x5E   0x46AA             MOV      R10,R5
+   \       0x60   0xF10D 0x0B20      ADD      R11,SP,#+32
+   \       0x64   0x464A             MOV      R2,R9
+   \       0x66   0x4651             MOV      R1,R10
+   \       0x68   0x4658             MOV      R0,R11
+   \       0x6A   0x.... 0x....      BL       __aeabi_memcpy
+    106                  McuFlash_Write(DEVICE_INFO_TYPE_ADDRESS, len,
+    107                          (Uint8*) &manuf.info.type);
+   \       0x6E   0xAA08             ADD      R2,SP,#+32
+   \       0x70   0x0031             MOVS     R1,R6
+   \       0x72   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x74   0x.... 0x....      LDR.W    R0,??DataTable12_3  ;; 0x800c004
+   \       0x78   0x.... 0x....      BL       McuFlash_Write
+    108                  TRACE_MARK("\n Type: %s", manuf.info.type);
+   \       0x7C   0x.... 0x....      LDR.W    R0,??DataTable12_8
+   \       0x80   0x7800             LDRB     R0,[R0, #+0]
+   \       0x82   0x2806             CMP      R0,#+6
+   \       0x84   0xDB04             BLT.N    ??DeviceInfo_SetType_3
+   \       0x86   0xA908             ADD      R1,SP,#+32
+   \       0x88   0x.... 0x....      LDR.W    R0,??DataTable12_9
+   \       0x8C   0x.... 0x....      BL       Console_Out
+    109              }
+    110          
+    111              DscpDevice_SendStatus(dscp, ret);
+   \                     ??DeviceInfo_SetType_3: (+1)
+   \       0x90   0x0039             MOVS     R1,R7
+   \       0x92   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x94   0x0020             MOVS     R0,R4
+   \       0x96   0x.... 0x....      BL       DscpDevice_SendStatus
+    112          }
+   \       0x9A   0xB019             ADD      SP,SP,#+100
+   \       0x9C   0xE8BD 0x8FF0      POP      {R4-R11,PC}      ;; return
+    113          
+    114          /**
+    115           * @brief 获取设备序列号
+    116           * @param dscp
+    117           * @param data
+    118           * @param len
+    119           */
+
+   \                                 In section .text, align 2, keep-with-next
+    120          void DeviceInfo_GetSn(DscpDevice* dscp, Byte* data, Uint16 len)
+    121          {
+   \                     DeviceInfo_GetSn: (+1)
+   \        0x0   0xB578             PUSH     {R3-R6,LR}
+   \        0x2   0xB099             SUB      SP,SP,#+100
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+   \        0x8   0x0016             MOVS     R6,R2
+    122              ManufBlock manuf;
+    123          
+    124              McuFlash_Read(DEVICE_INFO_SN_ADDRESS, DEVICE_INFO_SN_LEN,
+    125                      (Uint8*) &manuf.info.sn);
+   \        0xA   0x466A             MOV      R2,SP
+   \        0xC   0x2120             MOVS     R1,#+32
+   \        0xE   0x.... 0x....      LDR.W    R0,??DataTable12_4  ;; 0x800c02c
+   \       0x12   0x.... 0x....      BL       McuFlash_Read
+    126              TRACE_MARK("\n SN: %s", manuf.info.sn);
+   \       0x16   0x.... 0x....      LDR.W    R0,??DataTable12_8
+   \       0x1A   0x7800             LDRB     R0,[R0, #+0]
+   \       0x1C   0x2806             CMP      R0,#+6
+   \       0x1E   0xDB04             BLT.N    ??DeviceInfo_GetSn_0
+   \       0x20   0x4669             MOV      R1,SP
+   \       0x22   0x.... 0x....      LDR.W    R0,??DataTable12_12
+   \       0x26   0x.... 0x....      BL       Console_Out
+    127          
+    128              DscpDevice_SendResp(dscp, (void *) manuf.info.sn,
+    129                      strlen((const char*) manuf.info.sn) + 1);
+   \                     ??DeviceInfo_GetSn_0: (+1)
+   \       0x2A   0x4668             MOV      R0,SP
+   \       0x2C   0x.... 0x....      BL       strlen
+   \       0x30   0x1C40             ADDS     R0,R0,#+1
+   \       0x32   0x0002             MOVS     R2,R0
+   \       0x34   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0x36   0x4669             MOV      R1,SP
+   \       0x38   0x0020             MOVS     R0,R4
+   \       0x3A   0x.... 0x....      BL       DscpDevice_SendResp
+    130          }
+   \       0x3E   0xB01A             ADD      SP,SP,#+104
+   \       0x40   0xBD70             POP      {R4-R6,PC}       ;; return
+    131          
+    132          /**
+    133           * @brief 设置设备序列号
+    134           * @param dscp
+    135           * @param data
+    136           * @param len
+    137           */
+
+   \                                 In section .text, align 2, keep-with-next
+    138          void DeviceInfo_SetSn(DscpDevice* dscp, Byte* data, Uint16 len)
+    139          {
+   \                     DeviceInfo_SetSn: (+1)
+   \        0x0   0xE92D 0x4FF0      PUSH     {R4-R11,LR}
+   \        0x4   0xB099             SUB      SP,SP,#+100
+   \        0x6   0x0004             MOVS     R4,R0
+   \        0x8   0x000D             MOVS     R5,R1
+   \        0xA   0x0016             MOVS     R6,R2
+    140              unsigned short ret = DSCP_OK;
+   \        0xC   0x2700             MOVS     R7,#+0
+    141              ManufBlock manuf;
+    142              int size = 0;
+   \        0xE   0x2000             MOVS     R0,#+0
+    143          
+    144              //设置数据正确性判断
+    145              size = sizeof(manuf.info.sn);
+   \       0x10   0xF05F 0x0820      MOVS     R8,#+32
+    146              if ((len > size) || (data[len - 1] != '\0'))
+   \       0x14   0x0031             MOVS     R1,R6
+   \       0x16   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x18   0x4588             CMP      R8,R1
+   \       0x1A   0xDB06             BLT.N    ??DeviceInfo_SetSn_0
+   \       0x1C   0x0030             MOVS     R0,R6
+   \       0x1E   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x20   0x4428             ADD      R0,R5,R0
+   \       0x22   0xF810 0x0C01      LDRB     R0,[R0, #-1]
+   \       0x26   0x2800             CMP      R0,#+0
+   \       0x28   0xD016             BEQ.N    ??DeviceInfo_SetSn_1
+    147              {
+    148                  ret = DSCP_ERROR;
+   \                     ??DeviceInfo_SetSn_0: (+1)
+   \       0x2A   0xF64F 0x70FF      MOVW     R0,#+65535
+   \       0x2E   0x0007             MOVS     R7,R0
+    149                  TRACE_ERROR("Parame Len Error\n");
+   \       0x30   0x.... 0x....      LDR.W    R9,??DataTable12_8
+   \       0x34   0xF899 0x0000      LDRB     R0,[R9, #+0]
+   \       0x38   0x2802             CMP      R0,#+2
+   \       0x3A   0xDB03             BLT.N    ??DeviceInfo_SetSn_2
+   \       0x3C   0x.... 0x....      LDR.W    R0,??DataTable12_10
+   \       0x40   0x.... 0x....      BL       Console_Out
+    150                  TRACE_ERROR("%d \n", size);
+   \                     ??DeviceInfo_SetSn_2: (+1)
+   \       0x44   0xF899 0x0000      LDRB     R0,[R9, #+0]
+   \       0x48   0x2802             CMP      R0,#+2
+   \       0x4A   0xDB20             BLT.N    ??DeviceInfo_SetSn_3
+   \       0x4C   0x4641             MOV      R1,R8
+   \       0x4E   0x.... 0x....      LDR.W    R0,??DataTable12_11
+   \       0x52   0x.... 0x....      BL       Console_Out
+   \       0x56   0xE01A             B.N      ??DeviceInfo_SetSn_3
+    151              }
+    152              else
+    153              {
+    154                  memcpy(manuf.info.sn, data, len);
+   \                     ??DeviceInfo_SetSn_1: (+1)
+   \       0x58   0x46B1             MOV      R9,R6
+   \       0x5A   0xFA1F 0xF989      UXTH     R9,R9            ;; ZeroExt  R9,R9,#+16,#+16
+   \       0x5E   0x46AA             MOV      R10,R5
+   \       0x60   0x46EB             MOV      R11,SP
+   \       0x62   0x464A             MOV      R2,R9
+   \       0x64   0x4651             MOV      R1,R10
+   \       0x66   0x4658             MOV      R0,R11
+   \       0x68   0x.... 0x....      BL       __aeabi_memcpy
+    155                  McuFlash_Write(DEVICE_INFO_SN_ADDRESS, len,
+    156                          (Uint8*) &manuf.info.sn);
+   \       0x6C   0x466A             MOV      R2,SP
+   \       0x6E   0x0031             MOVS     R1,R6
+   \       0x70   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x72   0x.... 0x....      LDR.W    R0,??DataTable12_4  ;; 0x800c02c
+   \       0x76   0x.... 0x....      BL       McuFlash_Write
+    157                  TRACE_MARK("\nSN: %s", manuf.info.sn);
+   \       0x7A   0x.... 0x....      LDR.W    R0,??DataTable12_8
+   \       0x7E   0x7800             LDRB     R0,[R0, #+0]
+   \       0x80   0x2806             CMP      R0,#+6
+   \       0x82   0xDB04             BLT.N    ??DeviceInfo_SetSn_3
+   \       0x84   0x4669             MOV      R1,SP
+   \       0x86   0x.... 0x....      LDR.W    R0,??DataTable12_13
+   \       0x8A   0x.... 0x....      BL       Console_Out
+    158              }
+    159              DscpDevice_SendStatus(dscp, ret);
+   \                     ??DeviceInfo_SetSn_3: (+1)
+   \       0x8E   0x0039             MOVS     R1,R7
+   \       0x90   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x92   0x0020             MOVS     R0,R4
+   \       0x94   0x.... 0x....      BL       DscpDevice_SendStatus
+    160          }
+   \       0x98   0xB019             ADD      SP,SP,#+100
+   \       0x9A   0xE8BD 0x8FF0      POP      {R4-R11,PC}      ;; return
+    161          
+    162          /**
+    163           * @brief 获取板卡型号
+    164           * @param dscp
+    165           * @param data
+    166           * @param len
+    167           */
+
+   \                                 In section .text, align 2, keep-with-next
+    168          void DeviceInfo_GetModel(DscpDevice* dscp, Byte* data, Uint16 len)
+    169          {
+   \                     DeviceInfo_GetModel: (+1)
+   \        0x0   0xB578             PUSH     {R3-R6,LR}
+   \        0x2   0xB099             SUB      SP,SP,#+100
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+   \        0x8   0x0016             MOVS     R6,R2
+    170              ManufBlock manuf;
+    171          
+    172              McuFlash_Read(DEVICE_INFO_MODEL_ADDRESS, DEVICE_INFO_MODEL_LEN,
+    173                      (Uint8*) &manuf.info.model);
+   \        0xA   0xAA0C             ADD      R2,SP,#+48
+   \        0xC   0x2118             MOVS     R1,#+24
+   \        0xE   0x.... 0x....      LDR.W    R0,??DataTable12_5  ;; 0x800c014
+   \       0x12   0x.... 0x....      BL       McuFlash_Read
+    174              TRACE_MARK("\n model: %s", manuf.info.model);
+   \       0x16   0x.... 0x....      LDR.W    R0,??DataTable12_8
+   \       0x1A   0x7800             LDRB     R0,[R0, #+0]
+   \       0x1C   0x2806             CMP      R0,#+6
+   \       0x1E   0xDB04             BLT.N    ??DeviceInfo_GetModel_0
+   \       0x20   0xA90C             ADD      R1,SP,#+48
+   \       0x22   0x.... 0x....      LDR.W    R0,??DataTable12_14
+   \       0x26   0x.... 0x....      BL       Console_Out
+    175          
+    176              DscpDevice_SendResp(dscp, (void *) &manuf.info.model,
+    177                      strlen((const char*) manuf.info.model) + 1);
+   \                     ??DeviceInfo_GetModel_0: (+1)
+   \       0x2A   0xA80C             ADD      R0,SP,#+48
+   \       0x2C   0x.... 0x....      BL       strlen
+   \       0x30   0x1C40             ADDS     R0,R0,#+1
+   \       0x32   0x0002             MOVS     R2,R0
+   \       0x34   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0x36   0xA90C             ADD      R1,SP,#+48
+   \       0x38   0x0020             MOVS     R0,R4
+   \       0x3A   0x.... 0x....      BL       DscpDevice_SendResp
+    178          }
+   \       0x3E   0xB01A             ADD      SP,SP,#+104
+   \       0x40   0xBD70             POP      {R4-R6,PC}       ;; return
+    179          
+    180          /**
+    181           * @brief 设置板卡型号
+    182           * @param dscp
+    183           * @param data
+    184           * @param len
+    185           */
+
+   \                                 In section .text, align 2, keep-with-next
+    186          void DeviceInfo_SetModel(DscpDevice* dscp, Byte* data, Uint16 len)
+    187          {
+   \                     DeviceInfo_SetModel: (+1)
+   \        0x0   0xE92D 0x4FF0      PUSH     {R4-R11,LR}
+   \        0x4   0xB099             SUB      SP,SP,#+100
+   \        0x6   0x0004             MOVS     R4,R0
+   \        0x8   0x000D             MOVS     R5,R1
+   \        0xA   0x0016             MOVS     R6,R2
+    188              ManufBlock manuf;
+    189              int size = 0;
+   \        0xC   0x2000             MOVS     R0,#+0
+    190              unsigned short ret = DSCP_OK;
+   \        0xE   0x2700             MOVS     R7,#+0
+    191          
+    192              //设置数据正确性判断
+    193              size = sizeof(manuf.info.model);
+   \       0x10   0xF05F 0x0818      MOVS     R8,#+24
+    194              if ((len > size) || (data[len - 1] != '\0'))
+   \       0x14   0x0031             MOVS     R1,R6
+   \       0x16   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x18   0x4588             CMP      R8,R1
+   \       0x1A   0xDB06             BLT.N    ??DeviceInfo_SetModel_0
+   \       0x1C   0x0030             MOVS     R0,R6
+   \       0x1E   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x20   0x4428             ADD      R0,R5,R0
+   \       0x22   0xF810 0x0C01      LDRB     R0,[R0, #-1]
+   \       0x26   0x2800             CMP      R0,#+0
+   \       0x28   0xD014             BEQ.N    ??DeviceInfo_SetModel_1
+    195              {
+    196                  ret = DSCP_ERROR;
+   \                     ??DeviceInfo_SetModel_0: (+1)
+   \       0x2A   0xF64F 0x70FF      MOVW     R0,#+65535
+   \       0x2E   0x0007             MOVS     R7,R0
+    197                  TRACE_ERROR("Parame Len Error\n");
+   \       0x30   0x.... 0x....      LDR.W    R9,??DataTable12_8
+   \       0x34   0xF899 0x0000      LDRB     R0,[R9, #+0]
+   \       0x38   0x2802             CMP      R0,#+2
+   \       0x3A   0xDB02             BLT.N    ??DeviceInfo_SetModel_2
+   \       0x3C   0x....             LDR.N    R0,??DataTable12_10
+   \       0x3E   0x.... 0x....      BL       Console_Out
+    198                  TRACE_ERROR("%d \n", size);
+   \                     ??DeviceInfo_SetModel_2: (+1)
+   \       0x42   0xF899 0x0000      LDRB     R0,[R9, #+0]
+   \       0x46   0x2802             CMP      R0,#+2
+   \       0x48   0xDB1D             BLT.N    ??DeviceInfo_SetModel_3
+   \       0x4A   0x4641             MOV      R1,R8
+   \       0x4C   0x....             LDR.N    R0,??DataTable12_11
+   \       0x4E   0x.... 0x....      BL       Console_Out
+   \       0x52   0xE018             B.N      ??DeviceInfo_SetModel_3
+    199              }
+    200              else
+    201              {
+    202                  memcpy(manuf.info.model, data, len);
+   \                     ??DeviceInfo_SetModel_1: (+1)
+   \       0x54   0x46B1             MOV      R9,R6
+   \       0x56   0xFA1F 0xF989      UXTH     R9,R9            ;; ZeroExt  R9,R9,#+16,#+16
+   \       0x5A   0x46AA             MOV      R10,R5
+   \       0x5C   0xF10D 0x0B30      ADD      R11,SP,#+48
+   \       0x60   0x464A             MOV      R2,R9
+   \       0x62   0x4651             MOV      R1,R10
+   \       0x64   0x4658             MOV      R0,R11
+   \       0x66   0x.... 0x....      BL       __aeabi_memcpy
+    203          		McuFlash_Write(DEVICE_INFO_MODEL_ADDRESS, len,(Uint8*) &manuf.info.model);
+   \       0x6A   0xAA0C             ADD      R2,SP,#+48
+   \       0x6C   0x0031             MOVS     R1,R6
+   \       0x6E   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x70   0x....             LDR.N    R0,??DataTable12_5  ;; 0x800c014
+   \       0x72   0x.... 0x....      BL       McuFlash_Write
+    204                  TRACE_MARK("\n model: %s", manuf.info.model);
+   \       0x76   0x....             LDR.N    R0,??DataTable12_8
+   \       0x78   0x7800             LDRB     R0,[R0, #+0]
+   \       0x7A   0x2806             CMP      R0,#+6
+   \       0x7C   0xDB03             BLT.N    ??DeviceInfo_SetModel_3
+   \       0x7E   0xA90C             ADD      R1,SP,#+48
+   \       0x80   0x....             LDR.N    R0,??DataTable12_14
+   \       0x82   0x.... 0x....      BL       Console_Out
+    205              }
+    206          
+    207              DscpDevice_SendStatus(dscp, ret);
+   \                     ??DeviceInfo_SetModel_3: (+1)
+   \       0x86   0x0039             MOVS     R1,R7
+   \       0x88   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x8A   0x0020             MOVS     R0,R4
+   \       0x8C   0x.... 0x....      BL       DscpDevice_SendStatus
+    208          }
+   \       0x90   0xB019             ADD      SP,SP,#+100
+   \       0x92   0xE8BD 0x8FF0      POP      {R4-R11,PC}      ;; return
+    209          
+    210          /**
+    211           * @brief 获取设备软件版本号
+    212           * @param dscp
+    213           * @param data
+    214           * @param len
+    215           */
+
+   \                                 In section .text, align 2, keep-with-next
+    216          void DeviceInfo_GetSoftwareVersion(DscpDevice* dscp, Byte* data, Uint16 len)
+    217          {
+   \                     DeviceInfo_GetSoftwareVersion: (+1)
+   \        0x0   0xB57C             PUSH     {R2-R6,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+   \        0x6   0x0016             MOVS     R6,R2
+    218              ManufVersion version = VersionInfo_GetSoftwareVersion();
+   \        0x8   0x.... 0x....      BL       VersionInfo_GetSoftwareVersion
+   \        0xC   0x9001             STR      R0,[SP, #+4]
+    219              TRACE_MARK("\n Version: %u.%u.%u.%u",
+    220                      version.major,
+    221                      version.minor,
+    222                      version.revision,
+    223                      version.build
+    224                      );
+   \        0xE   0x....             LDR.N    R0,??DataTable12_8
+   \       0x10   0x7800             LDRB     R0,[R0, #+0]
+   \       0x12   0x2806             CMP      R0,#+6
+   \       0x14   0xDB0B             BLT.N    ??DeviceInfo_GetSoftwareVersion_0
+   \       0x16   0xF89D 0x0007      LDRB     R0,[SP, #+7]
+   \       0x1A   0x9000             STR      R0,[SP, #+0]
+   \       0x1C   0xF89D 0x3006      LDRB     R3,[SP, #+6]
+   \       0x20   0xF89D 0x2005      LDRB     R2,[SP, #+5]
+   \       0x24   0xF89D 0x1004      LDRB     R1,[SP, #+4]
+   \       0x28   0x....             LDR.N    R0,??DataTable12_15
+   \       0x2A   0x.... 0x....      BL       Console_Out
+    225              DscpDevice_SendResp(dscp, &version, sizeof(version));
+   \                     ??DeviceInfo_GetSoftwareVersion_0: (+1)
+   \       0x2E   0x2204             MOVS     R2,#+4
+   \       0x30   0xA901             ADD      R1,SP,#+4
+   \       0x32   0x0020             MOVS     R0,R4
+   \       0x34   0x.... 0x....      BL       DscpDevice_SendResp
+    226          }
+   \       0x38   0xBD73             POP      {R0,R1,R4-R6,PC}  ;; return
+    227          
+    228          /**
+    229           * @brief 获取设备软件标识
+    230           * @param dscp
+    231           * @param data
+    232           * @param len
+    233           */
+
+   \                                 In section .text, align 2, keep-with-next
+    234          void DeviceInfo_GetSoftwareLabel(DscpDevice* dscp, Byte* data, Uint16 len)
+    235          {
+   \                     DeviceInfo_GetSoftwareLabel: (+1)
+   \        0x0   0xB5F8             PUSH     {R3-R7,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+   \        0x6   0x0016             MOVS     R6,R2
+    236              const char *softwarelabel = VersionInfo_GetSoftwareLabel();
+   \        0x8   0x.... 0x....      BL       VersionInfo_GetSoftwareLabel
+   \        0xC   0x0007             MOVS     R7,R0
+    237              // 发送回应
+    238              DscpDevice_SendResp(dscp, (void *) softwarelabel,
+    239                      strlen(softwarelabel) + 1);
+   \        0xE   0x0038             MOVS     R0,R7
+   \       0x10   0x.... 0x....      BL       strlen
+   \       0x14   0x0002             MOVS     R2,R0
+   \       0x16   0x1C52             ADDS     R2,R2,#+1
+   \       0x18   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0x1A   0x0039             MOVS     R1,R7
+   \       0x1C   0x0020             MOVS     R0,R4
+   \       0x1E   0x.... 0x....      BL       DscpDevice_SendResp
+    240          }
+   \       0x22   0xBDF1             POP      {R0,R4-R7,PC}    ;; return
+    241          
+    242          /**
+    243           * @brief 获取设备硬件版本号
+    244           * @param dscp
+    245           * @param data
+    246           * @param len
+    247           */
+
+   \                                 In section .text, align 2, keep-with-next
+    248          void DeviceInfo_GetHardwareVersion(DscpDevice* dscp, Byte* data, Uint16 len)
+    249          {
+   \                     DeviceInfo_GetHardwareVersion: (+1)
+   \        0x0   0xB57C             PUSH     {R2-R6,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+   \        0x6   0x0016             MOVS     R6,R2
+    250              ManufVersion version = VersionInfo_GetHardwareVersion();
+   \        0x8   0x.... 0x....      BL       VersionInfo_GetHardwareVersion
+   \        0xC   0x9001             STR      R0,[SP, #+4]
+    251              TRACE_MARK("\n Version: %u.%u.%u.%u",
+    252                      version.major,
+    253                      version.minor,
+    254                      version.revision,
+    255                      version.build
+    256                      );
+   \        0xE   0x....             LDR.N    R0,??DataTable12_8
+   \       0x10   0x7800             LDRB     R0,[R0, #+0]
+   \       0x12   0x2806             CMP      R0,#+6
+   \       0x14   0xDB0B             BLT.N    ??DeviceInfo_GetHardwareVersion_0
+   \       0x16   0xF89D 0x0007      LDRB     R0,[SP, #+7]
+   \       0x1A   0x9000             STR      R0,[SP, #+0]
+   \       0x1C   0xF89D 0x3006      LDRB     R3,[SP, #+6]
+   \       0x20   0xF89D 0x2005      LDRB     R2,[SP, #+5]
+   \       0x24   0xF89D 0x1004      LDRB     R1,[SP, #+4]
+   \       0x28   0x....             LDR.N    R0,??DataTable12_15
+   \       0x2A   0x.... 0x....      BL       Console_Out
+    257              DscpDevice_SendResp(dscp, &version, sizeof(version));
+   \                     ??DeviceInfo_GetHardwareVersion_0: (+1)
+   \       0x2E   0x2204             MOVS     R2,#+4
+   \       0x30   0xA901             ADD      R1,SP,#+4
+   \       0x32   0x0020             MOVS     R0,R4
+   \       0x34   0x.... 0x....      BL       DscpDevice_SendResp
+    258          }
+   \       0x38   0xBD73             POP      {R0,R1,R4-R6,PC}  ;; return
+    259          
+    260          /**
+    261           * @brief 查询设备的生产日期
+    262           * @param dscp
+    263           * @param data
+    264           * @param len
+    265           */
+
+   \                                 In section .text, align 2, keep-with-next
+    266          void DeviceInfo_GetDate(DscpDevice* dscp, Byte* data, Uint16 len)
+    267          {
+   \                     DeviceInfo_GetDate: (+1)
+   \        0x0   0xE92D 0x4FF7      PUSH     {R0-R2,R4-R11,LR}
+   \        0x4   0xB09C             SUB      SP,SP,#+112
+    268              ManufBlock manuf;
+    269              Uint8 buffer[sizeof(manuf.info.mdate)] = { 0 };
+   \        0x6   0xA801             ADD      R0,SP,#+4
+   \        0x8   0x2100             MOVS     R1,#+0
+   \        0xA   0x6001             STR      R1,[R0, #+0]
+    270              Uint8 offadd = 0;
+   \        0xC   0x2000             MOVS     R0,#+0
+   \        0xE   0xF88D 0x0000      STRB     R0,[SP, #+0]
+    271          
+    272              McuFlash_Read(DEVICE_INFO_DATE_ADDRESS, DEVICE_INFO_DATE_LEN,
+    273                      (Uint8*) &manuf.info.mdate);
+   \       0x12   0xAA1A             ADD      R2,SP,#+104
+   \       0x14   0x2104             MOVS     R1,#+4
+   \       0x16   0x....             LDR.N    R0,??DataTable12_6  ;; 0x800c060
+   \       0x18   0x.... 0x....      BL       McuFlash_Read
+    274          
+    275              TRACE_MARK("Date:%d.%d.%d", manuf.info.mdate.year, manuf.info.mdate.month, manuf.info.mdate.day);
+   \       0x1C   0x....             LDR.N    R0,??DataTable12_8
+   \       0x1E   0x7800             LDRB     R0,[R0, #+0]
+   \       0x20   0x2806             CMP      R0,#+6
+   \       0x22   0xDB08             BLT.N    ??DeviceInfo_GetDate_0
+   \       0x24   0xF89D 0x306B      LDRB     R3,[SP, #+107]
+   \       0x28   0xF89D 0x206A      LDRB     R2,[SP, #+106]
+   \       0x2C   0xF8BD 0x1068      LDRH     R1,[SP, #+104]
+   \       0x30   0x....             LDR.N    R0,??DataTable12_16
+   \       0x32   0x.... 0x....      BL       Console_Out
+    276          
+    277              len = sizeof(manuf.info.mdate.year);
+   \                     ??DeviceInfo_GetDate_0: (+1)
+   \       0x36   0x2402             MOVS     R4,#+2
+    278              memcpy(buffer, &manuf.info.mdate.year, len);
+   \       0x38   0x0020             MOVS     R0,R4
+   \       0x3A   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x3C   0x9002             STR      R0,[SP, #+8]
+   \       0x3E   0xAD1A             ADD      R5,SP,#+104
+   \       0x40   0xAE01             ADD      R6,SP,#+4
+   \       0x42   0x9A02             LDR      R2,[SP, #+8]
+   \       0x44   0x0029             MOVS     R1,R5
+   \       0x46   0x0030             MOVS     R0,R6
+   \       0x48   0x.... 0x....      BL       __aeabi_memcpy
+    279              offadd = len;
+   \       0x4C   0x46A1             MOV      R9,R4
+    280              len = sizeof(manuf.info.mdate.month);
+   \       0x4E   0x2601             MOVS     R6,#+1
+    281              memcpy(buffer + offadd, &manuf.info.mdate.month, len);
+   \       0x50   0x0037             MOVS     R7,R6
+   \       0x52   0xB2BF             UXTH     R7,R7            ;; ZeroExt  R7,R7,#+16,#+16
+   \       0x54   0xF10D 0x086A      ADD      R8,SP,#+106
+   \       0x58   0xA801             ADD      R0,SP,#+4
+   \       0x5A   0x4649             MOV      R1,R9
+   \       0x5C   0xB2C9             UXTB     R1,R1            ;; ZeroExt  R1,R1,#+24,#+24
+   \       0x5E   0xEB00 0x0A01      ADD      R10,R0,R1
+   \       0x62   0x003A             MOVS     R2,R7
+   \       0x64   0x4641             MOV      R1,R8
+   \       0x66   0x4650             MOV      R0,R10
+   \       0x68   0x.... 0x....      BL       __aeabi_memcpy
+    282              offadd += len;
+   \       0x6C   0xEB16 0x0909      ADDS     R9,R6,R9
+   \       0x70   0xF88D 0x9000      STRB     R9,[SP, #+0]
+    283              len = sizeof(manuf.info.mdate.day);
+   \       0x74   0x2001             MOVS     R0,#+1
+   \       0x76   0xF8AD 0x0002      STRH     R0,[SP, #+2]
+    284              memcpy(buffer + offadd, &manuf.info.mdate.day, len);
+   \       0x7A   0xF8BD 0x9002      LDRH     R9,[SP, #+2]
+   \       0x7E   0xF10D 0x0A6B      ADD      R10,SP,#+107
+   \       0x82   0xA801             ADD      R0,SP,#+4
+   \       0x84   0xF89D 0x1000      LDRB     R1,[SP, #+0]
+   \       0x88   0xEB00 0x0B01      ADD      R11,R0,R1
+   \       0x8C   0x464A             MOV      R2,R9
+   \       0x8E   0x4651             MOV      R1,R10
+   \       0x90   0x4658             MOV      R0,R11
+   \       0x92   0x.... 0x....      BL       __aeabi_memcpy
+    285          
+    286              DscpDevice_SendResp(dscp, (void *) &manuf.info.mdate,
+    287                      sizeof(manuf.info.mdate));
+   \       0x96   0x2204             MOVS     R2,#+4
+   \       0x98   0xA91A             ADD      R1,SP,#+104
+   \       0x9A   0x981C             LDR      R0,[SP, #+112]
+   \       0x9C   0x.... 0x....      BL       DscpDevice_SendResp
+    288          }
+   \       0xA0   0xB01F             ADD      SP,SP,#+124
+   \       0xA2   0xE8BD 0x8FF0      POP      {R4-R11,PC}      ;; return
+    289          
+    290          /**
+    291           * @brief 设置设备的生产日期
+    292           * @param dscp
+    293           * @param data
+    294           * @param len
+    295           */
+
+   \                                 In section .text, align 2, keep-with-next
+    296          void DeviceInfo_SetDate(DscpDevice* dscp, Byte* data, Uint16 len)
+    297          {
+   \                     DeviceInfo_SetDate: (+1)
+   \        0x0   0xE92D 0x4FF1      PUSH     {R0,R4-R11,LR}
+   \        0x4   0xB09C             SUB      SP,SP,#+112
+   \        0x6   0x000C             MOVS     R4,R1
+   \        0x8   0x0015             MOVS     R5,R2
+    298              ManufBlock manuf;
+    299              short ret = DSCP_OK;
+   \        0xA   0x2600             MOVS     R6,#+0
+    300              int size = 0;
+   \        0xC   0x2000             MOVS     R0,#+0
+    301          
+    302              // 导入生产信息
+    303              size = sizeof(manuf.info.mdate);
+   \        0xE   0x2704             MOVS     R7,#+4
+    304              if (len > size)
+   \       0x10   0x0029             MOVS     R1,R5
+   \       0x12   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x14   0x428F             CMP      R7,R1
+   \       0x16   0xDA14             BGE.N    ??DeviceInfo_SetDate_0
+    305              {
+    306                  ret = DSCP_ERROR;
+   \       0x18   0xF05F 0x30FF      MOVS     R0,#-1
+   \       0x1C   0x0006             MOVS     R6,R0
+    307                  TRACE_ERROR("Parame Len Error\n");
+   \       0x1E   0x.... 0x....      LDR.W    R8,??DataTable12_8
+   \       0x22   0xF898 0x0000      LDRB     R0,[R8, #+0]
+   \       0x26   0x2802             CMP      R0,#+2
+   \       0x28   0xDB02             BLT.N    ??DeviceInfo_SetDate_1
+   \       0x2A   0x....             LDR.N    R0,??DataTable12_10
+   \       0x2C   0x.... 0x....      BL       Console_Out
+    308                  TRACE_ERROR("%d \n", size);
+   \                     ??DeviceInfo_SetDate_1: (+1)
+   \       0x30   0xF898 0x0000      LDRB     R0,[R8, #+0]
+   \       0x34   0x2802             CMP      R0,#+2
+   \       0x36   0xDB3D             BLT.N    ??DeviceInfo_SetDate_2
+   \       0x38   0x0039             MOVS     R1,R7
+   \       0x3A   0x....             LDR.N    R0,??DataTable12_11
+   \       0x3C   0x.... 0x....      BL       Console_Out
+   \       0x40   0xE038             B.N      ??DeviceInfo_SetDate_2
+    309              }
+    310              else
+    311              {
+    312                  memcpy(&manuf.info.mdate.year, data, sizeof(manuf.info.mdate.year));
+   \                     ??DeviceInfo_SetDate_0: (+1)
+   \       0x42   0xF05F 0x0802      MOVS     R8,#+2
+   \       0x46   0x9402             STR      R4,[SP, #+8]
+   \       0x48   0xF10D 0x0968      ADD      R9,SP,#+104
+   \       0x4C   0x4642             MOV      R2,R8
+   \       0x4E   0x9902             LDR      R1,[SP, #+8]
+   \       0x50   0x4648             MOV      R0,R9
+   \       0x52   0x.... 0x....      BL       __aeabi_memcpy
+    313                  size = sizeof(manuf.info.mdate.year);
+   \       0x56   0xF05F 0x0A02      MOVS     R10,#+2
+    314                  memcpy(&manuf.info.mdate.month, data + size, sizeof(manuf.info.mdate.month));
+   \       0x5A   0xF05F 0x0901      MOVS     R9,#+1
+   \       0x5E   0xEB04 0x000A      ADD      R0,R4,R10
+   \       0x62   0x9001             STR      R0,[SP, #+4]
+   \       0x64   0xF10D 0x0B6A      ADD      R11,SP,#+106
+   \       0x68   0x464A             MOV      R2,R9
+   \       0x6A   0x9901             LDR      R1,[SP, #+4]
+   \       0x6C   0x4658             MOV      R0,R11
+   \       0x6E   0x.... 0x....      BL       __aeabi_memcpy
+    315                  size += sizeof(manuf.info.mdate.month);
+   \       0x72   0xF11A 0x0A01      ADDS     R10,R10,#+1
+   \       0x76   0x4657             MOV      R7,R10
+    316                  memcpy(&manuf.info.mdate.day, data + size, sizeof(manuf.info.mdate.day));
+   \       0x78   0xF05F 0x0A01      MOVS     R10,#+1
+   \       0x7C   0xEB04 0x0007      ADD      R0,R4,R7
+   \       0x80   0x9000             STR      R0,[SP, #+0]
+   \       0x82   0xF10D 0x0B6B      ADD      R11,SP,#+107
+   \       0x86   0x4652             MOV      R2,R10
+   \       0x88   0x9900             LDR      R1,[SP, #+0]
+   \       0x8A   0x4658             MOV      R0,R11
+   \       0x8C   0x.... 0x....      BL       __aeabi_memcpy
+    317          
+    318                  McuFlash_Write(DEVICE_INFO_DATE_ADDRESS, DEVICE_INFO_DATE_LEN,
+    319                          (Uint8*) &manuf.info.mdate);
+   \       0x90   0xAA1A             ADD      R2,SP,#+104
+   \       0x92   0x2104             MOVS     R1,#+4
+   \       0x94   0x....             LDR.N    R0,??DataTable12_6  ;; 0x800c060
+   \       0x96   0x.... 0x....      BL       McuFlash_Write
+    320                  TRACE_MARK("Date:%d.%d.%d", manuf.info.mdate.year, manuf.info.mdate.month, manuf.info.mdate.day);
+   \       0x9A   0x....             LDR.N    R0,??DataTable12_8
+   \       0x9C   0x7800             LDRB     R0,[R0, #+0]
+   \       0x9E   0x2806             CMP      R0,#+6
+   \       0xA0   0xDB08             BLT.N    ??DeviceInfo_SetDate_2
+   \       0xA2   0xF89D 0x306B      LDRB     R3,[SP, #+107]
+   \       0xA6   0xF89D 0x206A      LDRB     R2,[SP, #+106]
+   \       0xAA   0xF8BD 0x1068      LDRH     R1,[SP, #+104]
+   \       0xAE   0x....             LDR.N    R0,??DataTable12_16
+   \       0xB0   0x.... 0x....      BL       Console_Out
+    321              }
+    322              DscpDevice_SendStatus(dscp, ret);
+   \                     ??DeviceInfo_SetDate_2: (+1)
+   \       0xB4   0x0031             MOVS     R1,R6
+   \       0xB6   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0xB8   0x981C             LDR      R0,[SP, #+112]
+   \       0xBA   0x.... 0x....      BL       DscpDevice_SendStatus
+    323          }
+   \       0xBE   0xB01D             ADD      SP,SP,#+116
+   \       0xC0   0xE8BD 0x8FF0      POP      {R4-R11,PC}      ;; return
+    324          
+    325          /**
+    326           * @brief 查询设备的生产厂商
+    327           * @param dscp
+    328           * @param data
+    329           * @param len
+    330           */
+
+   \                                 In section .text, align 2, keep-with-next
+    331          void DeviceInfo_GetManufacter(DscpDevice* dscp, Byte* data, Uint16 len)
+    332          {
+   \                     DeviceInfo_GetManufacter: (+1)
+   \        0x0   0xB578             PUSH     {R3-R6,LR}
+   \        0x2   0xB099             SUB      SP,SP,#+100
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+   \        0x8   0x0016             MOVS     R6,R2
+    333              ManufBlock manuf;
+    334          
+    335              McuFlash_Read(DEVICE_INFO_MANUF_ADDRESS, DEVICE_INFO_MANUF_LEN,
+    336                      (Uint8*) &manuf.info.vender);
+   \        0xA   0xAA12             ADD      R2,SP,#+72
+   \        0xC   0x2114             MOVS     R1,#+20
+   \        0xE   0x....             LDR.N    R0,??DataTable12_7  ;; 0x800c04c
+   \       0x10   0x.... 0x....      BL       McuFlash_Read
+    337          
+    338              TRACE_MARK("\n vender: %s", manuf.info.vender);
+   \       0x14   0x....             LDR.N    R0,??DataTable12_8
+   \       0x16   0x7800             LDRB     R0,[R0, #+0]
+   \       0x18   0x2806             CMP      R0,#+6
+   \       0x1A   0xDB03             BLT.N    ??DeviceInfo_GetManufacter_0
+   \       0x1C   0xA912             ADD      R1,SP,#+72
+   \       0x1E   0x....             LDR.N    R0,??DataTable12_17
+   \       0x20   0x.... 0x....      BL       Console_Out
+    339          
+    340              DscpDevice_SendResp(dscp, (void *) &manuf.info.vender,
+    341                      strlen((const char*) manuf.info.vender) + 1);
+   \                     ??DeviceInfo_GetManufacter_0: (+1)
+   \       0x24   0xA812             ADD      R0,SP,#+72
+   \       0x26   0x.... 0x....      BL       strlen
+   \       0x2A   0x1C40             ADDS     R0,R0,#+1
+   \       0x2C   0x0002             MOVS     R2,R0
+   \       0x2E   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0x30   0xA912             ADD      R1,SP,#+72
+   \       0x32   0x0020             MOVS     R0,R4
+   \       0x34   0x.... 0x....      BL       DscpDevice_SendResp
+    342          }
+   \       0x38   0xB01A             ADD      SP,SP,#+104
+   \       0x3A   0xBD70             POP      {R4-R6,PC}       ;; return
+    343          
+    344          /**
+    345           * @brief 设置设备的生产厂商。
+    346           * @param dscp
+    347           * @param data
+    348           * @param len
+    349           */
+
+   \                                 In section .text, align 2, keep-with-next
+    350          void DeviceInfo_SetManufacter(DscpDevice* dscp, Byte* data, Uint16 len)
+    351          {
+   \                     DeviceInfo_SetManufacter: (+1)
+   \        0x0   0xE92D 0x4FF0      PUSH     {R4-R11,LR}
+   \        0x4   0xB099             SUB      SP,SP,#+100
+   \        0x6   0x0004             MOVS     R4,R0
+   \        0x8   0x000D             MOVS     R5,R1
+   \        0xA   0x0016             MOVS     R6,R2
+    352              ManufBlock manuf;
+    353              Uint16 ret = DSCP_ERROR;
+   \        0xC   0xF64F 0x71FF      MOVW     R1,#+65535
+   \       0x10   0x000F             MOVS     R7,R1
+    354              int size = 0;
+   \       0x12   0x2000             MOVS     R0,#+0
+    355          
+    356              size = sizeof(manuf.info.vender);
+   \       0x14   0xF05F 0x0814      MOVS     R8,#+20
+    357              if ((len > size) || (data[len - 1] != '\0'))
+   \       0x18   0x0032             MOVS     R2,R6
+   \       0x1A   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0x1C   0x4590             CMP      R8,R2
+   \       0x1E   0xDB06             BLT.N    ??DeviceInfo_SetManufacter_0
+   \       0x20   0x0030             MOVS     R0,R6
+   \       0x22   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x24   0x4428             ADD      R0,R5,R0
+   \       0x26   0xF810 0x0C01      LDRB     R0,[R0, #-1]
+   \       0x2A   0x2800             CMP      R0,#+0
+   \       0x2C   0xD012             BEQ.N    ??DeviceInfo_SetManufacter_1
+    358              {
+    359                  ret = DSCP_ERROR;
+   \                     ??DeviceInfo_SetManufacter_0: (+1)
+   \       0x2E   0x000F             MOVS     R7,R1
+    360                  TRACE_ERROR("Parame Len Error\n");
+   \       0x30   0x.... 0x....      LDR.W    R9,??DataTable12_8
+   \       0x34   0xF899 0x0000      LDRB     R0,[R9, #+0]
+   \       0x38   0x2802             CMP      R0,#+2
+   \       0x3A   0xDB02             BLT.N    ??DeviceInfo_SetManufacter_2
+   \       0x3C   0x....             LDR.N    R0,??DataTable12_10
+   \       0x3E   0x.... 0x....      BL       Console_Out
+    361                  TRACE_ERROR("%d \n", size);
+   \                     ??DeviceInfo_SetManufacter_2: (+1)
+   \       0x42   0xF899 0x0000      LDRB     R0,[R9, #+0]
+   \       0x46   0x2802             CMP      R0,#+2
+   \       0x48   0xDB1D             BLT.N    ??DeviceInfo_SetManufacter_3
+   \       0x4A   0x4641             MOV      R1,R8
+   \       0x4C   0x....             LDR.N    R0,??DataTable12_11
+   \       0x4E   0x.... 0x....      BL       Console_Out
+   \       0x52   0xE018             B.N      ??DeviceInfo_SetManufacter_3
+    362              }
+    363              else
+    364              {
+    365                  //修改并保存
+    366                  memcpy(manuf.info.vender, data, len);
+   \                     ??DeviceInfo_SetManufacter_1: (+1)
+   \       0x54   0x46B1             MOV      R9,R6
+   \       0x56   0xFA1F 0xF989      UXTH     R9,R9            ;; ZeroExt  R9,R9,#+16,#+16
+   \       0x5A   0x46AA             MOV      R10,R5
+   \       0x5C   0xF10D 0x0B48      ADD      R11,SP,#+72
+   \       0x60   0x464A             MOV      R2,R9
+   \       0x62   0x4651             MOV      R1,R10
+   \       0x64   0x4658             MOV      R0,R11
+   \       0x66   0x.... 0x....      BL       __aeabi_memcpy
+    367          
+    368                  McuFlash_Write(DEVICE_INFO_MANUF_ADDRESS, len, (Uint8*) &manuf.info.vender);
+   \       0x6A   0xAA12             ADD      R2,SP,#+72
+   \       0x6C   0x0031             MOVS     R1,R6
+   \       0x6E   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x70   0x....             LDR.N    R0,??DataTable12_7  ;; 0x800c04c
+   \       0x72   0x.... 0x....      BL       McuFlash_Write
+    369          
+    370                  TRACE_MARK("\n vender: %s", manuf.info.vender);
+   \       0x76   0x....             LDR.N    R0,??DataTable12_8
+   \       0x78   0x7800             LDRB     R0,[R0, #+0]
+   \       0x7A   0x2806             CMP      R0,#+6
+   \       0x7C   0xDB03             BLT.N    ??DeviceInfo_SetManufacter_3
+   \       0x7E   0xA912             ADD      R1,SP,#+72
+   \       0x80   0x....             LDR.N    R0,??DataTable12_17
+   \       0x82   0x.... 0x....      BL       Console_Out
+    371              }
+    372              DscpDevice_SendStatus(dscp, ret);
+   \                     ??DeviceInfo_SetManufacter_3: (+1)
+   \       0x86   0x0039             MOVS     R1,R7
+   \       0x88   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x8A   0x0020             MOVS     R0,R4
+   \       0x8C   0x.... 0x....      BL       DscpDevice_SendStatus
+    373          }
+   \       0x90   0xB019             ADD      SP,SP,#+100
+   \       0x92   0xE8BD 0x8FF0      POP      {R4-R11,PC}      ;; return
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12:
+   \        0x0   0x0800'C000        DC32     0x800c000
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_1:
+   \        0x0   0xAA55'AA55        DC32     0xaa55aa55
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_2:
+   \        0x0   0x....'....        DC32     s_kmanuf
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_3:
+   \        0x0   0x0800'C004        DC32     0x800c004
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_4:
+   \        0x0   0x0800'C02C        DC32     0x800c02c
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_5:
+   \        0x0   0x0800'C014        DC32     0x800c014
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_6:
+   \        0x0   0x0800'C060        DC32     0x800c060
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_7:
+   \        0x0   0x0800'C04C        DC32     0x800c04c
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_8:
+   \        0x0   0x....'....        DC32     g_traceLevel
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_9:
+   \        0x0   0x....'....        DC32     ?_1
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_10:
+   \        0x0   0x....'....        DC32     ?_2
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_11:
+   \        0x0   0x....'....        DC32     ?_3
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_12:
+   \        0x0   0x....'....        DC32     ?_4
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_13:
+   \        0x0   0x....'....        DC32     ?_5
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_14:
+   \        0x0   0x....'....        DC32     ?_6
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_15:
+   \        0x0   0x....'....        DC32     ?_7
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_16:
+   \        0x0   0x....'....        DC32     ?_9
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable12_17:
+   \        0x0   0x....'....        DC32     ?_10
+
+   \                                 In section .rodata, align 4
+   \        0x0   0x00 0x00          DC8 0, 0, 0, 0
+   \              0x00 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_1:
+   \        0x0   0x0A 0x20          DC8 "\012 Type: %s"
+   \              0x54 0x79    
+   \              0x70 0x65    
+   \              0x3A 0x20    
+   \              0x25 0x73    
+   \              0x00         
+   \        0xB   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_2:
+   \        0x0   0x50 0x61          DC8 "Parame Len Error\012"
+   \              0x72 0x61    
+   \              0x6D 0x65    
+   \              0x20 0x4C    
+   \              0x65 0x6E    
+   \              0x20 0x45    
+   \              0x72 0x72    
+   \              0x6F 0x72    
+   \              0x0A 0x00    
+   \       0x12   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_3:
+   \        0x0   0x25 0x64          DC8 "%d \012"
+   \              0x20 0x0A    
+   \              0x00         
+   \        0x5   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_4:
+   \        0x0   0x0A 0x20          DC8 "\012 SN: %s"
+   \              0x53 0x4E    
+   \              0x3A 0x20    
+   \              0x25 0x73    
+   \              0x00         
+   \        0x9   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_5:
+   \        0x0   0x0A 0x53          DC8 "\012SN: %s"
+   \              0x4E 0x3A    
+   \              0x20 0x25    
+   \              0x73 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_6:
+   \        0x0   0x0A 0x20          DC8 "\012 model: %s"
+   \              0x6D 0x6F    
+   \              0x64 0x65    
+   \              0x6C 0x3A    
+   \              0x20 0x25    
+   \              0x73 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_7:
+   \        0x0   0x0A 0x20          DC8 "\012 Version: %u.%u.%u.%u"
+   \              0x56 0x65    
+   \              0x72 0x73    
+   \              0x69 0x6F    
+   \              0x6E 0x3A    
+   \              0x20 0x25    
+   \              0x75 0x2E    
+   \              0x25 0x75    
+   \              0x2E 0x25    
+   \              0x75 0x2E    
+   \              0x25 0x75    
+   \              0x00         
+   \       0x17   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \        0x0   0x00 0x00          DC8 0, 0, 0, 0
+   \              0x00 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_9:
+   \        0x0   0x44 0x61          DC8 "Date:%d.%d.%d"
+   \              0x74 0x65    
+   \              0x3A 0x25    
+   \              0x64 0x2E    
+   \              0x25 0x64    
+   \              0x2E 0x25    
+   \              0x64 0x00    
+   \        0xE   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_10:
+   \        0x0   0x0A 0x20          DC8 "\012 vender: %s"
+   \              0x76 0x65    
+   \              0x6E 0x64    
+   \              0x65 0x72    
+   \              0x3A 0x20    
+   \              0x25 0x73    
+   \              0x00         
+   \        0xD   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+    374          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+     160   DeviceInfo_GetDate
+       160   -> Console_Out
+       160   -> DscpDevice_SendResp
+       160   -> McuFlash_Read
+       160   -> __aeabi_memcpy
+      24   DeviceInfo_GetHardwareVersion
+        24   -> Console_Out
+        24   -> DscpDevice_SendResp
+        24   -> VersionInfo_GetHardwareVersion
+     120   DeviceInfo_GetManufacter
+       120   -> Console_Out
+       120   -> DscpDevice_SendResp
+       120   -> McuFlash_Read
+       120   -> strlen
+     120   DeviceInfo_GetModel
+       120   -> Console_Out
+       120   -> DscpDevice_SendResp
+       120   -> McuFlash_Read
+       120   -> strlen
+     120   DeviceInfo_GetSn
+       120   -> Console_Out
+       120   -> DscpDevice_SendResp
+       120   -> McuFlash_Read
+       120   -> strlen
+      24   DeviceInfo_GetSoftwareLabel
+        24   -> DscpDevice_SendResp
+        24   -> VersionInfo_GetSoftwareLabel
+        24   -> strlen
+      24   DeviceInfo_GetSoftwareVersion
+        24   -> Console_Out
+        24   -> DscpDevice_SendResp
+        24   -> VersionInfo_GetSoftwareVersion
+     120   DeviceInfo_GetType
+       120   -> Console_Out
+       120   -> DscpDevice_SendResp
+       120   -> McuFlash_Read
+       120   -> strlen
+      32   DeviceInfo_Init
+        32   -> McuFlash_Read
+        32   -> McuFlash_Write
+        32   -> __aeabi_memcpy
+        32   -> strlen
+     152   DeviceInfo_SetDate
+       152   -> Console_Out
+       152   -> DscpDevice_SendStatus
+       152   -> McuFlash_Write
+       152   -> __aeabi_memcpy
+     136   DeviceInfo_SetManufacter
+       136   -> Console_Out
+       136   -> DscpDevice_SendStatus
+       136   -> McuFlash_Write
+       136   -> __aeabi_memcpy
+     136   DeviceInfo_SetModel
+       136   -> Console_Out
+       136   -> DscpDevice_SendStatus
+       136   -> McuFlash_Write
+       136   -> __aeabi_memcpy
+     136   DeviceInfo_SetSn
+       136   -> Console_Out
+       136   -> DscpDevice_SendStatus
+       136   -> McuFlash_Write
+       136   -> __aeabi_memcpy
+     136   DeviceInfo_SetType
+       136   -> Console_Out
+       136   -> DscpDevice_SendStatus
+       136   -> McuFlash_Write
+       136   -> __aeabi_memcpy
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable12
+       4  ??DataTable12_1
+       4  ??DataTable12_10
+       4  ??DataTable12_11
+       4  ??DataTable12_12
+       4  ??DataTable12_13
+       4  ??DataTable12_14
+       4  ??DataTable12_15
+       4  ??DataTable12_16
+       4  ??DataTable12_17
+       4  ??DataTable12_2
+       4  ??DataTable12_3
+       4  ??DataTable12_4
+       4  ??DataTable12_5
+       4  ??DataTable12_6
+       4  ??DataTable12_7
+       4  ??DataTable12_8
+       4  ??DataTable12_9
+       4  ?_0
+      12  ?_1
+      16  ?_10
+      20  ?_2
+       8  ?_3
+      12  ?_4
+       8  ?_5
+      12  ?_6
+      24  ?_7
+       4  ?_8
+      16  ?_9
+     166  DeviceInfo_GetDate
+      58  DeviceInfo_GetHardwareVersion
+      60  DeviceInfo_GetManufacter
+      66  DeviceInfo_GetModel
+      66  DeviceInfo_GetSn
+      36  DeviceInfo_GetSoftwareLabel
+      58  DeviceInfo_GetSoftwareVersion
+      66  DeviceInfo_GetType
+     190  DeviceInfo_Init
+     196  DeviceInfo_SetDate
+     150  DeviceInfo_SetManufacter
+     150  DeviceInfo_SetModel
+     158  DeviceInfo_SetSn
+     160  DeviceInfo_SetType
+      96  s_kmanuf
+
+ 
+   232 bytes in section .rodata
+ 1 652 bytes in section .text
+ 
+ 1 652 bytes of CODE  memory
+   232 bytes of CONST memory
+
+Errors: none
+Warnings: none

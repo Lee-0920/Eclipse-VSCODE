@@ -1,0 +1,2239 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:14
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\eCek\Console\Console.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\eCek\Console\Console.lst --dependencies=m + -o
+#        .\build\Debug\.obj\eCek\Console\Console.o .\eCek\Console\Console.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\eCek\Console\Console.lst
+#    Object file  =  .\build\Debug\.obj\eCek\Console\Console.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\eCek\Console\Console.c
+      1          /**
+      2           * @addtogroup module_EmConsole
+      3           * @{
+      4           */
+      5          
+      6          /**
+      7           * @file
+      8           * @brief 控制台服务程序。
+      9           * @details 实现控制台服务的常用特性和功能，支持常见的PC控制台客户端。
+     10           * @version 1.0.0
+     11           * @author kim.xiejinqiang
+     12           * @date 2012-5-21
+     13           */
+     14          
+     15          #include <stdarg.h>
+     16          #include <string.h>
+     17          
+     18          #include "Port/Driver/ConsoleUart.h"
+     19          #include "ConsoleConfig.h"
+     20          #include "ConsoleScheduler.h"
+     21          #include "IConsoleDriver.h"
+     22          #include "Console.h"
+     23          
+     24          // 新字符处理函数
+     25          static char Console_NewCharHandle(char data);
+
+   \                                 In section .rodata, align 4
+     26          const IfNewCharHandle g_kIfNewCharHandle = Console_NewCharHandle;
+   \                     g_kIfNewCharHandle:
+   \        0x0   0x....'....        DC32 Console_NewCharHandle
+     27          
+     28          // 十六进制的格式化打印
+
+   \                                 In section .rodata, align 4
+     29          static const char * const s_kHexCharTable = "0123456789abcdef";
+   \                     s_kHexCharTable:
+   \        0x0   0x....'....        DC32 ?_0
+     30          
+     31          
+     32          //************************************
+     33          // 命令行解析状态
+     34          #define CONSOLE_EVENT_NONE              0   // 暂无命令
+     35          #define CONSOLE_EVENT_NEW_CMD           1   // 新命令
+     36          #define CONSOLE_EVENT_TERMINATE         2   // 终止命令，结束运行当前命令
+
+   \                                 In section .bss, align 1
+     37          static volatile unsigned char s_consoleEvent = CONSOLE_EVENT_NONE;
+   \                     s_consoleEvent:
+   \        0x0                      DS8 1
+     38          
+     39          // 命令行解析结果
+     40          #define CMDLINE_BAD_CMD         (-1)    // 系统不支持的命令（未定义）
+     41          #define CMDLINE_TOO_MANY_ARGS   (-2)    // 输入的命令行参数太多
+     42          #define CMDLINE_NO_CMD          (-3)    // 无命令
+     43          
+     44          // 命令行解析并执行
+     45          int Console_ParseAndExecute(char * cmdLine);
+     46          
+     47          // 上一个字符
+
+   \                                 In section .bss, align 1
+     48          static volatile char s_lastChar = 0;
+   \                     s_lastChar:
+   \        0x0                      DS8 1
+     49          
+     50          // ESC 转换符状态机
+     51          #define ESC_STATUS_INIT                 0
+     52          #define ESC_STATUS_ESCAPING             1
+     53          #define ESC_STATUS_ESCAPING2            2
+     54          
+
+   \                                 In section .bss, align 1
+     55          volatile unsigned char s_escStatus = ESC_STATUS_INIT;
+   \                     s_escStatus:
+   \        0x0                      DS8 1
+     56          
+     57          //************************************
+     58          // 命令行接收缓冲和写索引
+
+   \                                 In section .bss, align 4
+     59          static char s_bufRx[CONSOLE_RX_BUF_SIZE];
+   \                     s_bufRx:
+   \        0x0                      DS8 128
+
+   \                                 In section .bss, align 4
+     60          static volatile int s_idxWriteRx = 0;
+   \                     s_idxWriteRx:
+   \        0x0                      DS8 4
+     61          
+     62          //************************************
+     63          // 历史命令行缓冲队列，只写不读的环形缓冲，行缓冲中命令行结束符为0
+
+   \                                 In section .bss, align 4
+     64          static char s_bufLines[CONSOLE_CMD_HISTORY_NUM][CONSOLE_LINE_BUF_SIZE];
+   \                     s_bufLines:
+   \        0x0                      DS8 640
+     65          // 当前命令行缓冲，命令解析工作在本缓冲中进行
+     66          // 命令解析和命令执行时会更改缓冲内容，所以不能和历史命令行缓冲队列共用
+
+   \                                 In section .bss, align 4
+     67          static char s_bufLine[CONSOLE_LINE_BUF_SIZE];
+   \                     s_bufLine:
+   \        0x0                      DS8 128
+     68          // 当前命令行写索引，接到新命令会往前挪
+
+   \                                 In section .bss, align 1
+     69          static volatile unsigned char s_idxCurLine = 0;
+   \                     s_idxCurLine:
+   \        0x0                      DS8 1
+     70          // 当前翻看索引，用于上下方向键翻看历史命令
+
+   \                                 In section .bss, align 1
+     71          static volatile unsigned char s_idxViewLine = 0;
+   \                     s_idxViewLine:
+   \        0x0                      DS8 1
+     72          
+     73          // 历史命令队列初始化
+     74          #define HISTORY_LINE_INIT()                                                 \
+     75          {                                                                           \
+     76              for (s_idxCurLine = 0; s_idxCurLine < CONSOLE_CMD_HISTORY_NUM; s_idxCurLine++)  \
+     77                  s_bufLines[s_idxCurLine][0] = 0;                                    \
+     78              s_idxCurLine = 0;                                                       \
+     79          }
+     80          
+     81          // 历史命令向后退
+     82          #define HISTORY_LINE_BACK()                                                                 \
+     83          {                                                                                           \
+     84              (s_idxCurLine = (s_idxCurLine + CONSOLE_CMD_HISTORY_NUM - 1) % CONSOLE_CMD_HISTORY_NUM);\
+     85          }
+     86          
+     87          // 历史命令向前进
+     88          #define HISTORY_LINE_AHEAD()                                                \
+     89          {                                                                           \
+     90              (s_idxCurLine = (s_idxCurLine + 1) % CONSOLE_CMD_HISTORY_NUM);          \
+     91          }
+     92          
+     93          static void Console_SaveCmdLine(char * bufLine);
+     94          
+     95          
+     96          /**
+     97           * @brief 控制台初始化。
+     98           */
+
+   \                                 In section .text, align 2, keep-with-next
+     99          void Console_Init(void)
+    100          {
+   \                     Console_Init: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+    101              // 驱动初始化
+    102              ConsoleUart_Init();
+   \        0x2   0x.... 0x....      BL       ConsoleUart_Init
+    103          
+    104              ConsoleDriver_Init();
+   \        0x6   0x.... 0x....      BL       ConsoleDriver_Init
+    105              Console_Welcome();
+   \        0xA   0x.... 0x....      BL       Console_Welcome
+    106          
+    107              s_consoleEvent = CONSOLE_EVENT_NONE;
+   \        0xE   0x2000             MOVS     R0,#+0
+   \       0x10   0x.... 0x....      LDR.W    R1,??DataTable7_2
+   \       0x14   0x7008             STRB     R0,[R1, #+0]
+    108              s_escStatus = ESC_STATUS_INIT;
+   \       0x16   0x2000             MOVS     R0,#+0
+   \       0x18   0x.... 0x....      LDR.W    R1,??DataTable7_3
+   \       0x1C   0x7008             STRB     R0,[R1, #+0]
+    109          
+    110              s_idxWriteRx  = 0;
+   \       0x1E   0x2000             MOVS     R0,#+0
+   \       0x20   0x.... 0x....      LDR.W    R1,??DataTable7_4
+   \       0x24   0x6008             STR      R0,[R1, #+0]
+    111              HISTORY_LINE_INIT();
+   \       0x26   0x.... 0x....      LDR.W    R1,??DataTable7_5
+   \       0x2A   0x2000             MOVS     R0,#+0
+   \       0x2C   0x7008             STRB     R0,[R1, #+0]
+   \                     ??Console_Init_0: (+1)
+   \       0x2E   0x7808             LDRB     R0,[R1, #+0]
+   \       0x30   0x2805             CMP      R0,#+5
+   \       0x32   0xDA0A             BGE.N    ??Console_Init_1
+   \       0x34   0x2200             MOVS     R2,#+0
+   \       0x36   0x.... 0x....      LDR.W    R3,??DataTable7_6
+   \       0x3A   0x780C             LDRB     R4,[R1, #+0]
+   \       0x3C   0x2080             MOVS     R0,#+128
+   \       0x3E   0x4344             MULS     R4,R0,R4
+   \       0x40   0x551A             STRB     R2,[R3, R4]
+   \       0x42   0x7808             LDRB     R0,[R1, #+0]
+   \       0x44   0x1C40             ADDS     R0,R0,#+1
+   \       0x46   0x7008             STRB     R0,[R1, #+0]
+   \       0x48   0xE7F1             B.N      ??Console_Init_0
+   \                     ??Console_Init_1: (+1)
+   \       0x4A   0x2000             MOVS     R0,#+0
+   \       0x4C   0x7008             STRB     R0,[R1, #+0]
+    112          
+    113              s_idxViewLine = s_idxCurLine;
+   \       0x4E   0x7808             LDRB     R0,[R1, #+0]
+   \       0x50   0x.... 0x....      LDR.W    R1,??DataTable7_7
+   \       0x54   0x7008             STRB     R0,[R1, #+0]
+    114          
+    115              // 系统调用初始化
+    116              ConsoleScheduler_Init();
+   \       0x56   0x.... 0x....      BL       ConsoleScheduler_Init
+    117          }
+   \       0x5A   0xBD10             POP      {R4,PC}          ;; return
+    118          
+    119          /**
+    120           * @brief 新字符处理函数。
+    121           * @details 进行回显处理，并保存到接收缓冲中。
+    122           */
+
+   \                                 In section .text, align 2, keep-with-next
+    123          char Console_NewCharHandle(char data)
+    124          {
+   \                     Console_NewCharHandle: (+1)
+   \        0x0   0xE92D 0x43F1      PUSH     {R0,R4-R9,LR}
+    125              // 返回：是否需要触发响应事件
+    126              char ret = 0;
+   \        0x4   0x2400             MOVS     R4,#+0
+    127          
+    128              switch(data)
+   \        0x6   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \        0xA   0x2803             CMP      R0,#+3
+   \        0xC   0xD01F             BEQ.N    ??Console_NewCharHandle_0
+   \        0xE   0x2804             CMP      R0,#+4
+   \       0x10   0xD01D             BEQ.N    ??Console_NewCharHandle_0
+   \       0x12   0x2808             CMP      R0,#+8
+   \       0x14   0xD00E             BEQ.N    ??Console_NewCharHandle_1
+   \       0x16   0x280A             CMP      R0,#+10
+   \       0x18   0xD024             BEQ.N    ??Console_NewCharHandle_2
+   \       0x1A   0x280D             CMP      R0,#+13
+   \       0x1C   0xD022             BEQ.N    ??Console_NewCharHandle_2
+   \       0x1E   0x281B             CMP      R0,#+27
+   \       0x20   0xD047             BEQ.N    ??Console_NewCharHandle_3
+   \       0x22   0x2841             CMP      R0,#+65
+   \       0x24   0xD045             BEQ.N    ??Console_NewCharHandle_3
+   \       0x26   0x2842             CMP      R0,#+66
+   \       0x28   0xD043             BEQ.N    ??Console_NewCharHandle_3
+   \       0x2A   0x285B             CMP      R0,#+91
+   \       0x2C   0xD041             BEQ.N    ??Console_NewCharHandle_3
+   \       0x2E   0x287F             CMP      R0,#+127
+   \       0x30   0xF040 0x80C3      BNE.W    ??Console_NewCharHandle_4
+    129              {
+    130              case '\b':
+    131              case '\x7F':
+    132                  // 回退符
+    133                  // 在用户终端中擦除前一个字符
+    134                  if (s_idxWriteRx > 0)
+   \                     ??Console_NewCharHandle_1: (+1)
+   \       0x34   0x.... 0x....      LDR.W    R0,??DataTable7_4
+   \       0x38   0x6801             LDR      R1,[R0, #+0]
+   \       0x3A   0x2901             CMP      R1,#+1
+   \       0x3C   0xDB06             BLT.N    ??Console_NewCharHandle_5
+    135                  {
+    136                      s_idxWriteRx--;
+   \       0x3E   0x6801             LDR      R1,[R0, #+0]
+   \       0x40   0x1E49             SUBS     R1,R1,#+1
+   \       0x42   0x6001             STR      R1,[R0, #+0]
+    137                      ConsoleDriver_WriteData("\b \b", 3);
+   \       0x44   0x2103             MOVS     R1,#+3
+   \       0x46   0x....             ADR.N    R0,??DataTable2  ;; "\b \b"
+   \       0x48   0x.... 0x....      BL       ConsoleDriver_WriteData
+    138                  }
+    139                  break;
+   \                     ??Console_NewCharHandle_5: (+1)
+   \       0x4C   0xE0C6             B.N      ??Console_NewCharHandle_6
+    140              case 0x03:
+    141              case 0x04:
+    142                  // 终止符（Ctrl+C 或 Ctrl + D）
+    143                  s_idxWriteRx = 0;
+   \                     ??Console_NewCharHandle_0: (+1)
+   \       0x4E   0x2000             MOVS     R0,#+0
+   \       0x50   0x.... 0x....      LDR.W    R1,??DataTable7_4
+   \       0x54   0x6008             STR      R0,[R1, #+0]
+    144                  // 通知后台任务处理该事件
+    145                  s_consoleEvent = CONSOLE_EVENT_TERMINATE;
+   \       0x56   0x2002             MOVS     R0,#+2
+   \       0x58   0x.... 0x....      LDR.W    R1,??DataTable7_2
+   \       0x5C   0x7008             STRB     R0,[R1, #+0]
+    146                  ret = 1;
+   \       0x5E   0x2001             MOVS     R0,#+1
+   \       0x60   0x0004             MOVS     R4,R0
+    147                  break;
+   \       0x62   0xE0BB             B.N      ??Console_NewCharHandle_6
+    148              case '\r':
+    149              case '\n':
+    150                  // 遇到“\r\n” 只当作一个 “\n”处理
+    151                  if (!((s_lastChar == '\r') && (data == '\n')))
+   \                     ??Console_NewCharHandle_2: (+1)
+   \       0x64   0x.... 0x....      LDR.W    R0,??DataTable7_8
+   \       0x68   0x7800             LDRB     R0,[R0, #+0]
+   \       0x6A   0x280D             CMP      R0,#+13
+   \       0x6C   0xD103             BNE.N    ??Console_NewCharHandle_7
+   \       0x6E   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \       0x72   0x280A             CMP      R0,#+10
+   \       0x74   0xD01C             BEQ.N    ??Console_NewCharHandle_8
+    152                  {
+    153                      // 解析到新行
+    154                      // 从接收缓冲中拷出数据到命令行缓冲，并清空接收缓冲
+    155                      memcpy(s_bufLine, s_bufRx, s_idxWriteRx);
+   \                     ??Console_NewCharHandle_7: (+1)
+   \       0x76   0x.... 0x....      LDR.W    R5,??DataTable7_4
+   \       0x7A   0x682E             LDR      R6,[R5, #+0]
+   \       0x7C   0x.... 0x....      LDR.W    R7,??DataTable7_9
+   \       0x80   0x.... 0x....      LDR.W    R8,??DataTable7_10
+   \       0x84   0x46C1             MOV      R9,R8
+   \       0x86   0x0032             MOVS     R2,R6
+   \       0x88   0x0039             MOVS     R1,R7
+   \       0x8A   0x4648             MOV      R0,R9
+   \       0x8C   0x.... 0x....      BL       __aeabi_memcpy
+    156                      s_bufLine[s_idxWriteRx] = 0;
+   \       0x90   0x2000             MOVS     R0,#+0
+   \       0x92   0x6829             LDR      R1,[R5, #+0]
+   \       0x94   0xF808 0x0001      STRB     R0,[R8, R1]
+    157                      s_idxWriteRx = 0;
+   \       0x98   0x2000             MOVS     R0,#+0
+   \       0x9A   0x6028             STR      R0,[R5, #+0]
+    158          
+    159                      // 通知后台任务处理该事件
+    160                      s_consoleEvent = CONSOLE_EVENT_NEW_CMD;
+   \       0x9C   0x2001             MOVS     R0,#+1
+   \       0x9E   0x.... 0x....      LDR.W    R1,??DataTable7_2
+   \       0xA2   0x7008             STRB     R0,[R1, #+0]
+    161                      ret = 1;
+   \       0xA4   0x2001             MOVS     R0,#+1
+   \       0xA6   0x0004             MOVS     R4,R0
+    162          
+    163                      ConsoleDriver_WriteData("\n", 1);
+   \       0xA8   0x2101             MOVS     R1,#+1
+   \       0xAA   0x....             ADR.N    R0,??DataTable3  ;; "\n"
+   \       0xAC   0x.... 0x....      BL       ConsoleDriver_WriteData
+    164                  }
+    165                  break;
+   \                     ??Console_NewCharHandle_8: (+1)
+   \       0xB0   0xE094             B.N      ??Console_NewCharHandle_6
+    166              case 0x1b:
+    167              case '[':
+    168              case 'A':
+    169              case 'B':
+    170                  // ESC 转换符处理：ESC 转换状态机
+    171                  switch (s_escStatus)
+   \                     ??Console_NewCharHandle_3: (+1)
+   \       0xB2   0x.... 0x....      LDR.W    R5,??DataTable7_3
+   \       0xB6   0x7828             LDRB     R0,[R5, #+0]
+   \       0xB8   0x2800             CMP      R0,#+0
+   \       0xBA   0xD003             BEQ.N    ??Console_NewCharHandle_9
+   \       0xBC   0x2802             CMP      R0,#+2
+   \       0xBE   0xD024             BEQ.N    ??Console_NewCharHandle_10
+   \       0xC0   0xD319             BCC.N    ??Console_NewCharHandle_11
+   \       0xC2   0xE079             B.N      ??Console_NewCharHandle_12
+    172                  {
+    173                  case ESC_STATUS_INIT:
+    174                      if (data == 0x1b)   // ESC
+   \                     ??Console_NewCharHandle_9: (+1)
+   \       0xC4   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \       0xC8   0x281B             CMP      R0,#+27
+   \       0xCA   0xD102             BNE.N    ??Console_NewCharHandle_13
+    175                      {
+    176                          s_escStatus = ESC_STATUS_ESCAPING;
+   \       0xCC   0x2001             MOVS     R0,#+1
+   \       0xCE   0x7028             STRB     R0,[R5, #+0]
+   \       0xD0   0xE010             B.N      ??Console_NewCharHandle_14
+    177                      }
+    178                      else
+    179                      {
+    180                          // 保存到接收缓冲并回显
+    181                          if (s_idxWriteRx < CONSOLE_RX_BUF_SIZE - 1)
+   \                     ??Console_NewCharHandle_13: (+1)
+   \       0xD2   0x.... 0x....      LDR.W    R0,??DataTable7_4
+   \       0xD6   0x6801             LDR      R1,[R0, #+0]
+   \       0xD8   0x297F             CMP      R1,#+127
+   \       0xDA   0xDA0B             BGE.N    ??Console_NewCharHandle_14
+    182                          {
+    183                              s_bufRx[s_idxWriteRx++] = data;
+   \       0xDC   0x6801             LDR      R1,[R0, #+0]
+   \       0xDE   0x1C4A             ADDS     R2,R1,#+1
+   \       0xE0   0x6002             STR      R2,[R0, #+0]
+   \       0xE2   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \       0xE6   0x.... 0x....      LDR.W    R2,??DataTable7_9
+   \       0xEA   0x5450             STRB     R0,[R2, R1]
+    184                              ConsoleDriver_WriteData(&data, 1);
+   \       0xEC   0x2101             MOVS     R1,#+1
+   \       0xEE   0x4668             MOV      R0,SP
+   \       0xF0   0x.... 0x....      BL       ConsoleDriver_WriteData
+    185                          }
+    186                      }
+    187                      break;
+   \                     ??Console_NewCharHandle_14: (+1)
+   \       0xF4   0xE060             B.N      ??Console_NewCharHandle_12
+    188          
+    189                  case ESC_STATUS_ESCAPING:
+    190                      if (data == '[')
+   \                     ??Console_NewCharHandle_11: (+1)
+   \       0xF6   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \       0xFA   0x285B             CMP      R0,#+91
+   \       0xFC   0xD102             BNE.N    ??Console_NewCharHandle_15
+    191                      {
+    192                          s_escStatus = ESC_STATUS_ESCAPING2;
+   \       0xFE   0x2002             MOVS     R0,#+2
+   \      0x100   0x7028             STRB     R0,[R5, #+0]
+   \      0x102   0xE001             B.N      ??Console_NewCharHandle_16
+    193                      }
+    194                      else
+    195                      {
+    196                          s_escStatus = ESC_STATUS_INIT;
+   \                     ??Console_NewCharHandle_15: (+1)
+   \      0x104   0x2000             MOVS     R0,#+0
+   \      0x106   0x7028             STRB     R0,[R5, #+0]
+    197                      }
+    198                      break;
+   \                     ??Console_NewCharHandle_16: (+1)
+   \      0x108   0xE056             B.N      ??Console_NewCharHandle_12
+    199          
+    200                  case ESC_STATUS_ESCAPING2:
+    201                      // 切换历史记录中的当前命令行缓冲
+    202                      if (data == 'A')    // 上箭头
+   \                     ??Console_NewCharHandle_10: (+1)
+   \      0x10A   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \      0x10E   0x2841             CMP      R0,#+65
+   \      0x110   0xD10A             BNE.N    ??Console_NewCharHandle_17
+    203                      {
+    204                          s_idxViewLine = (s_idxViewLine + CONSOLE_CMD_HISTORY_NUM - 1) % CONSOLE_CMD_HISTORY_NUM;
+   \      0x112   0x.... 0x....      LDR.W    R0,??DataTable7_7
+   \      0x116   0x7801             LDRB     R1,[R0, #+0]
+   \      0x118   0x1D09             ADDS     R1,R1,#+4
+   \      0x11A   0x2205             MOVS     R2,#+5
+   \      0x11C   0xFB91 0xF3F2      SDIV     R3,R1,R2
+   \      0x120   0xFB02 0x1113      MLS      R1,R2,R3,R1
+   \      0x124   0x7001             STRB     R1,[R0, #+0]
+   \      0x126   0xE00D             B.N      ??Console_NewCharHandle_18
+    205                      }
+    206                      else if (data == 'B')   // 下箭头
+   \                     ??Console_NewCharHandle_17: (+1)
+   \      0x128   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \      0x12C   0x2842             CMP      R0,#+66
+   \      0x12E   0xD109             BNE.N    ??Console_NewCharHandle_18
+    207                      {
+    208                          s_idxViewLine = (s_idxViewLine + 1) % CONSOLE_CMD_HISTORY_NUM;
+   \      0x130   0x.... 0x....      LDR.W    R0,??DataTable7_7
+   \      0x134   0x7801             LDRB     R1,[R0, #+0]
+   \      0x136   0x1C49             ADDS     R1,R1,#+1
+   \      0x138   0x2205             MOVS     R2,#+5
+   \      0x13A   0xFB91 0xF3F2      SDIV     R3,R1,R2
+   \      0x13E   0xFB02 0x1113      MLS      R1,R2,R3,R1
+   \      0x142   0x7001             STRB     R1,[R0, #+0]
+    209                      }
+    210          
+    211                      // 处理上下方向键为调出历史命令
+    212                      if (data == 'A' || data == 'B')
+   \                     ??Console_NewCharHandle_18: (+1)
+   \      0x144   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \      0x148   0x2841             CMP      R0,#+65
+   \      0x14A   0xD003             BEQ.N    ??Console_NewCharHandle_19
+   \      0x14C   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \      0x150   0x2842             CMP      R0,#+66
+   \      0x152   0xD12F             BNE.N    ??Console_NewCharHandle_20
+    213                      {
+    214                          // 先清空终端窗口（接收缓冲）中的临时字符串
+    215                          while (s_idxWriteRx--)
+   \                     ??Console_NewCharHandle_19: (+1)
+   \      0x154   0x.... 0x....      LDR.W    R7,??DataTable7_4
+   \      0x158   0x6838             LDR      R0,[R7, #+0]
+   \      0x15A   0x1E41             SUBS     R1,R0,#+1
+   \      0x15C   0x6039             STR      R1,[R7, #+0]
+   \      0x15E   0x2800             CMP      R0,#+0
+   \      0x160   0xD004             BEQ.N    ??Console_NewCharHandle_21
+    216                          {
+    217                              ConsoleDriver_WriteData("\b \b", 3);
+   \      0x162   0x2103             MOVS     R1,#+3
+   \      0x164   0x....             ADR.N    R0,??DataTable2  ;; "\b \b"
+   \      0x166   0x.... 0x....      BL       ConsoleDriver_WriteData
+   \      0x16A   0xE7F3             B.N      ??Console_NewCharHandle_19
+    218                          }
+    219          
+    220                          // 取出当前翻看处的命令行到终端窗口和接收缓冲
+    221                          s_idxWriteRx = strlen(s_bufLines[s_idxViewLine]);
+   \                     ??Console_NewCharHandle_21: (+1)
+   \      0x16C   0x.... 0x....      LDR.W    R6,??DataTable7_6
+   \      0x170   0x.... 0x....      LDR.W    R8,??DataTable7_7
+   \      0x174   0xF898 0x1000      LDRB     R1,[R8, #+0]
+   \      0x178   0x2080             MOVS     R0,#+128
+   \      0x17A   0x4341             MULS     R1,R0,R1
+   \      0x17C   0xEB06 0x0001      ADD      R0,R6,R1
+   \      0x180   0x.... 0x....      BL       strlen
+   \      0x184   0x6038             STR      R0,[R7, #+0]
+    222                          ConsoleDriver_WriteData(s_bufLines[s_idxViewLine], s_idxWriteRx);
+   \      0x186   0x6839             LDR      R1,[R7, #+0]
+   \      0x188   0xF898 0x2000      LDRB     R2,[R8, #+0]
+   \      0x18C   0x2080             MOVS     R0,#+128
+   \      0x18E   0x4342             MULS     R2,R0,R2
+   \      0x190   0xEB06 0x0002      ADD      R0,R6,R2
+   \      0x194   0x.... 0x....      BL       ConsoleDriver_WriteData
+    223          
+    224                          // 写到当前接收缓冲中
+    225                          memcpy(s_bufRx, s_bufLines[s_idxViewLine], s_idxWriteRx);
+   \      0x198   0x683F             LDR      R7,[R7, #+0]
+   \      0x19A   0xF898 0x1000      LDRB     R1,[R8, #+0]
+   \      0x19E   0xB2C9             UXTB     R1,R1            ;; ZeroExt  R1,R1,#+24,#+24
+   \      0x1A0   0x2080             MOVS     R0,#+128
+   \      0x1A2   0x4341             MULS     R1,R0,R1
+   \      0x1A4   0x440E             ADD      R6,R6,R1
+   \      0x1A6   0x.... 0x....      LDR.W    R8,??DataTable7_9
+   \      0x1AA   0x003A             MOVS     R2,R7
+   \      0x1AC   0x0031             MOVS     R1,R6
+   \      0x1AE   0x4640             MOV      R0,R8
+   \      0x1B0   0x.... 0x....      BL       __aeabi_memcpy
+    226                      }
+    227          
+    228                      s_escStatus = ESC_STATUS_INIT;
+   \                     ??Console_NewCharHandle_20: (+1)
+   \      0x1B4   0x2000             MOVS     R0,#+0
+   \      0x1B6   0x7028             STRB     R0,[R5, #+0]
+    229                      break;
+    230                  }
+    231                  break;
+   \                     ??Console_NewCharHandle_12: (+1)
+   \      0x1B8   0xE010             B.N      ??Console_NewCharHandle_6
+    232          
+    233              default:
+    234                  // 保存到接收缓冲并回显
+    235                  if (s_idxWriteRx < CONSOLE_RX_BUF_SIZE - 1)
+   \                     ??Console_NewCharHandle_4: (+1)
+   \      0x1BA   0x.... 0x....      LDR.W    R0,??DataTable7_4
+   \      0x1BE   0x6801             LDR      R1,[R0, #+0]
+   \      0x1C0   0x297F             CMP      R1,#+127
+   \      0x1C2   0xDA0B             BGE.N    ??Console_NewCharHandle_22
+    236                  {
+    237                      s_bufRx[s_idxWriteRx++] = data;
+   \      0x1C4   0x6801             LDR      R1,[R0, #+0]
+   \      0x1C6   0x1C4A             ADDS     R2,R1,#+1
+   \      0x1C8   0x6002             STR      R2,[R0, #+0]
+   \      0x1CA   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \      0x1CE   0x.... 0x....      LDR.W    R2,??DataTable7_9
+   \      0x1D2   0x5450             STRB     R0,[R2, R1]
+    238                      ConsoleDriver_WriteData(&data, 1);
+   \      0x1D4   0x2101             MOVS     R1,#+1
+   \      0x1D6   0x4668             MOV      R0,SP
+   \      0x1D8   0x.... 0x....      BL       ConsoleDriver_WriteData
+    239                  }
+    240                  break;
+    241              }
+    242          
+    243              // 记下当前字符
+    244              s_lastChar = data;
+   \                     ??Console_NewCharHandle_22: (+1)
+   \                     ??Console_NewCharHandle_6: (+1)
+   \      0x1DC   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \      0x1E0   0x.... 0x....      LDR.W    R1,??DataTable7_8
+   \      0x1E4   0x7008             STRB     R0,[R1, #+0]
+    245          
+    246              return ret;
+   \      0x1E6   0x0020             MOVS     R0,R4
+   \      0x1E8   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \      0x1EA   0xE8BD 0x83F2      POP      {R1,R4-R9,PC}    ;; return
+    247          }
+    248          
+    249          /**
+    250           * @brief Console 例行处理程序。
+    251           * @details 请把该函数加入后台任务中。
+    252           * @note 该函数需要在后台中定时执行，或者有命令时执行（CPU从睡眠到激活）
+    253           * @return 处理状态。
+    254           * @retval CCRC_OK 执行正常；
+    255           * @retval CCRC_CMD_TERMINATE 命令终止，用户可能按了“Ctrl+C或Ctrl+D”
+    256           */
+
+   \                                 In section .text, align 2, keep-with-next
+    257          int Console_RoutineHandle(void)
+    258          {
+   \                     Console_RoutineHandle: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+    259              int status;
+    260          
+    261              // 检查是否有新命令行
+    262              if (s_consoleEvent != CONSOLE_EVENT_NONE)
+   \        0x2   0x.... 0x....      LDR.W    R1,??DataTable7_2
+   \        0x6   0x7808             LDRB     R0,[R1, #+0]
+   \        0x8   0x2800             CMP      R0,#+0
+   \        0xA   0xD04D             BEQ.N    ??Console_RoutineHandle_0
+    263              {
+    264                  if (s_consoleEvent == CONSOLE_EVENT_NEW_CMD)
+   \        0xC   0x7808             LDRB     R0,[R1, #+0]
+   \        0xE   0x2801             CMP      R0,#+1
+   \       0x10   0xD143             BNE.N    ??Console_RoutineHandle_1
+    265                  {
+    266                      // 重置
+    267                      s_consoleEvent = CONSOLE_EVENT_NONE;
+   \       0x12   0x2000             MOVS     R0,#+0
+   \       0x14   0x7008             STRB     R0,[R1, #+0]
+    268          
+    269                      // 保存到历史缓冲中
+    270                      Console_SaveCmdLine(s_bufLine);
+   \       0x16   0x.... 0x....      LDR.W    R5,??DataTable7_10
+   \       0x1A   0x0028             MOVS     R0,R5
+   \       0x1C   0x.... 0x....      BL       Console_SaveCmdLine
+    271          
+    272                      // 解析命令并执行，返回命令执行结果
+    273                      status = Console_ParseAndExecute(s_bufLine);
+   \       0x20   0x0028             MOVS     R0,R5
+   \       0x22   0x.... 0x....      BL       Console_ParseAndExecute
+   \       0x26   0x0004             MOVS     R4,R0
+    274          
+    275                      //
+    276                      // 无命令
+    277                      //
+    278                      if(status == CMDLINE_NO_CMD)
+   \       0x28   0xF114 0x0F03      CMN      R4,#+3
+   \       0x2C   0xD105             BNE.N    ??Console_RoutineHandle_2
+    279                      {
+    280                          Console_Out(CONSOLE_PROMPT_STRING);
+   \       0x2E   0x.... 0x....      LDR.W    R0,??DataTable7_11
+   \       0x32   0x.... 0x....      BL       Console_Out
+    281                          return CCRC_OK;
+   \       0x36   0x2000             MOVS     R0,#+0
+   \       0x38   0xE037             B.N      ??Console_RoutineHandle_3
+    282                      }
+    283          
+    284                      //
+    285                      // 无效的命令
+    286                      //
+    287                      else if(status == CMDLINE_BAD_CMD)
+   \                     ??Console_RoutineHandle_2: (+1)
+   \       0x3A   0xF114 0x0F01      CMN      R4,#+1
+   \       0x3E   0xD10D             BNE.N    ??Console_RoutineHandle_4
+    288                      {
+    289                          status = 0;
+   \       0x40   0x2000             MOVS     R0,#+0
+   \       0x42   0x0004             MOVS     R4,R0
+    290                          // 跳过空白字符
+    291                          while (0 == s_bufLine[status])
+   \                     ??Console_RoutineHandle_5: (+1)
+   \       0x44   0x5D28             LDRB     R0,[R5, R4]
+   \       0x46   0x2800             CMP      R0,#+0
+   \       0x48   0xD101             BNE.N    ??Console_RoutineHandle_6
+    292                              status++;
+   \       0x4A   0x1C64             ADDS     R4,R4,#+1
+   \       0x4C   0xE7FA             B.N      ??Console_RoutineHandle_5
+    293                          Console_Out("Invalid command: %s\n", &(s_bufLine[status]));
+   \                     ??Console_RoutineHandle_6: (+1)
+   \       0x4E   0xEB05 0x0104      ADD      R1,R5,R4
+   \       0x52   0x.... 0x....      LDR.W    R0,??DataTable7_12
+   \       0x56   0x.... 0x....      BL       Console_Out
+   \       0x5A   0xE016             B.N      ??Console_RoutineHandle_7
+    294                      }
+    295          
+    296                      //
+    297                      // 参数太多
+    298                      //
+    299                      else if(status == CMDLINE_TOO_MANY_ARGS)
+   \                     ??Console_RoutineHandle_4: (+1)
+   \       0x5C   0xF114 0x0F02      CMN      R4,#+2
+   \       0x60   0xD104             BNE.N    ??Console_RoutineHandle_8
+    300                      {
+    301                          Console_Out("Too many arguments for command processor!\n");
+   \       0x62   0x.... 0x....      LDR.W    R0,??DataTable7_13
+   \       0x66   0x.... 0x....      BL       Console_Out
+   \       0x6A   0xE00E             B.N      ??Console_RoutineHandle_7
+    302                      }
+    303          
+    304                      //
+    305                      // 忽略提示符
+    306                      //
+    307                      else if(status == CCRC_OMIT_PROMPT)
+   \                     ??Console_RoutineHandle_8: (+1)
+   \       0x6C   0x2C10             CMP      R4,#+16
+   \       0x6E   0xD101             BNE.N    ??Console_RoutineHandle_9
+    308                      {
+    309                          // 直接返回，不输出命令提示符
+    310                          return CCRC_OK;
+   \       0x70   0x2000             MOVS     R0,#+0
+   \       0x72   0xE01A             B.N      ??Console_RoutineHandle_3
+    311                      }
+    312          
+    313                      //
+    314                      // 终止程序
+    315                      //
+    316                      else if(status == CCRC_CMD_TERMINATE)
+   \                     ??Console_RoutineHandle_9: (+1)
+   \       0x74   0x2C14             CMP      R4,#+20
+   \       0x76   0xD101             BNE.N    ??Console_RoutineHandle_10
+    317                      {
+    318                          // 提示上层应该终止程序
+    319                          return CCRC_CMD_TERMINATE;
+   \       0x78   0x2014             MOVS     R0,#+20
+   \       0x7A   0xE016             B.N      ??Console_RoutineHandle_3
+    320                      }
+    321          
+    322                      // 命令已执行，如果返回不成功（非0），则打印相应的错误码
+    323                      else if(status != 0)
+   \                     ??Console_RoutineHandle_10: (+1)
+   \       0x7C   0x2C00             CMP      R4,#+0
+   \       0x7E   0xD004             BEQ.N    ??Console_RoutineHandle_7
+    324                      {
+    325                          Console_Out("Command returned error code: %d\n", status);
+   \       0x80   0x0021             MOVS     R1,R4
+   \       0x82   0x.... 0x....      LDR.W    R0,??DataTable7_14
+   \       0x86   0x.... 0x....      BL       Console_Out
+    326                      }
+    327          
+    328                      // 命令执行完后，输出新行和提示符
+    329                      Console_Out("\n");
+   \                     ??Console_RoutineHandle_7: (+1)
+   \       0x8A   0x....             ADR.N    R0,??DataTable3  ;; "\n"
+   \       0x8C   0x.... 0x....      BL       Console_Out
+    330                      Console_Out(CONSOLE_PROMPT_STRING);
+   \       0x90   0x.... 0x....      LDR.W    R0,??DataTable7_11
+   \       0x94   0x.... 0x....      BL       Console_Out
+   \       0x98   0xE006             B.N      ??Console_RoutineHandle_0
+    331                  }
+    332                  // 命令终止符（用户在终端按了Ctrl+C或Ctrl+D）
+    333                  else if (s_consoleEvent == CONSOLE_EVENT_TERMINATE)
+   \                     ??Console_RoutineHandle_1: (+1)
+   \       0x9A   0x7808             LDRB     R0,[R1, #+0]
+   \       0x9C   0x2802             CMP      R0,#+2
+   \       0x9E   0xD103             BNE.N    ??Console_RoutineHandle_0
+    334                  {
+    335                      // 重置
+    336                      s_consoleEvent = CONSOLE_EVENT_NONE;
+   \       0xA0   0x2000             MOVS     R0,#+0
+   \       0xA2   0x7008             STRB     R0,[R1, #+0]
+    337          
+    338                      return CCRC_CMD_TERMINATE;
+   \       0xA4   0x2014             MOVS     R0,#+20
+   \       0xA6   0xE000             B.N      ??Console_RoutineHandle_3
+    339                  }
+    340              }
+    341          
+    342              return CCRC_OK;
+   \                     ??Console_RoutineHandle_0: (+1)
+   \       0xA8   0x2000             MOVS     R0,#+0
+   \                     ??Console_RoutineHandle_3: (+1)
+   \       0xAA   0xBD32             POP      {R1,R4,R5,PC}    ;; return
+    343          }
+    344          
+    345          // 保存有效的命令行到历史缓冲队列中
+
+   \                                 In section .text, align 2, keep-with-next
+    346          void Console_SaveCmdLine(char * bufLine)
+    347          {
+   \                     Console_SaveCmdLine: (+1)
+   \        0x0   0xB430             PUSH     {R4,R5}
+   \        0x2   0x0001             MOVS     R1,R0
+    348              unsigned int i = 0;
+   \        0x4   0x2200             MOVS     R2,#+0
+    349          
+    350              // 去掉空白字符
+    351              while (bufLine[i])
+   \                     ??Console_SaveCmdLine_0: (+1)
+   \        0x6   0x5C88             LDRB     R0,[R1, R2]
+   \        0x8   0x2800             CMP      R0,#+0
+   \        0xA   0xD007             BEQ.N    ??Console_SaveCmdLine_1
+    352              {
+    353                  if (bufLine[i] == ' ' || bufLine[i] == '\t')
+   \        0xC   0x5C88             LDRB     R0,[R1, R2]
+   \        0xE   0x2820             CMP      R0,#+32
+   \       0x10   0xD002             BEQ.N    ??Console_SaveCmdLine_2
+   \       0x12   0x5C88             LDRB     R0,[R1, R2]
+   \       0x14   0x2809             CMP      R0,#+9
+   \       0x16   0xD101             BNE.N    ??Console_SaveCmdLine_3
+    354                      i++;
+   \                     ??Console_SaveCmdLine_2: (+1)
+   \       0x18   0x1C52             ADDS     R2,R2,#+1
+   \       0x1A   0xE7F4             B.N      ??Console_SaveCmdLine_0
+    355                  else
+    356                      break;
+    357              }
+    358              bufLine += i;
+   \                     ??Console_SaveCmdLine_3: (+1)
+   \                     ??Console_SaveCmdLine_1: (+1)
+   \       0x1C   0x4411             ADD      R1,R1,R2
+    359          
+    360              if (*bufLine)
+   \       0x1E   0x7808             LDRB     R0,[R1, #+0]
+   \       0x20   0x2800             CMP      R0,#+0
+   \       0x22   0xD03C             BEQ.N    ??Console_SaveCmdLine_4
+    361              {
+    362                  i = 0;
+   \       0x24   0x2000             MOVS     R0,#+0
+   \       0x26   0x0002             MOVS     R2,R0
+    363                  while((i < CONSOLE_LINE_BUF_SIZE) && bufLine[i])
+   \                     ??Console_SaveCmdLine_5: (+1)
+   \       0x28   0x2A80             CMP      R2,#+128
+   \       0x2A   0xD20F             BCS.N    ??Console_SaveCmdLine_6
+   \       0x2C   0x5C88             LDRB     R0,[R1, R2]
+   \       0x2E   0x2800             CMP      R0,#+0
+   \       0x30   0xD00C             BEQ.N    ??Console_SaveCmdLine_6
+    364                  {
+    365                      s_bufLines[s_idxCurLine][i] = bufLine[i];
+   \       0x32   0x.... 0x....      LDR.W    R3,??DataTable7_6
+   \       0x36   0x.... 0x....      LDR.W    R0,??DataTable7_5
+   \       0x3A   0x7804             LDRB     R4,[R0, #+0]
+   \       0x3C   0x2080             MOVS     R0,#+128
+   \       0x3E   0x4344             MULS     R4,R0,R4
+   \       0x40   0xEB03 0x0004      ADD      R0,R3,R4
+   \       0x44   0x5C8B             LDRB     R3,[R1, R2]
+   \       0x46   0x5483             STRB     R3,[R0, R2]
+    366                      i++;
+   \       0x48   0x1C52             ADDS     R2,R2,#+1
+   \       0x4A   0xE7ED             B.N      ??Console_SaveCmdLine_5
+    367                  }
+    368          
+    369                  if (i < CONSOLE_LINE_BUF_SIZE)
+   \                     ??Console_SaveCmdLine_6: (+1)
+   \       0x4C   0x2A80             CMP      R2,#+128
+   \       0x4E   0xD20B             BCS.N    ??Console_SaveCmdLine_7
+    370                      s_bufLines[s_idxCurLine][i] = 0;
+   \       0x50   0x.... 0x....      LDR.W    R3,??DataTable7_6
+   \       0x54   0x.... 0x....      LDR.W    R0,??DataTable7_5
+   \       0x58   0x7804             LDRB     R4,[R0, #+0]
+   \       0x5A   0x2080             MOVS     R0,#+128
+   \       0x5C   0x4344             MULS     R4,R0,R4
+   \       0x5E   0xEB03 0x0004      ADD      R0,R3,R4
+   \       0x62   0x2300             MOVS     R3,#+0
+   \       0x64   0x5483             STRB     R3,[R0, R2]
+   \       0x66   0xE00C             B.N      ??Console_SaveCmdLine_8
+    371                  else
+    372                      s_bufLines[s_idxCurLine][i-1] = 0;
+   \                     ??Console_SaveCmdLine_7: (+1)
+   \       0x68   0x.... 0x....      LDR.W    R3,??DataTable7_6
+   \       0x6C   0x.... 0x....      LDR.W    R0,??DataTable7_5
+   \       0x70   0x7804             LDRB     R4,[R0, #+0]
+   \       0x72   0x2080             MOVS     R0,#+128
+   \       0x74   0x4344             MULS     R4,R0,R4
+   \       0x76   0xEB03 0x0004      ADD      R0,R3,R4
+   \       0x7A   0x4410             ADD      R0,R0,R2
+   \       0x7C   0x2300             MOVS     R3,#+0
+   \       0x7E   0xF800 0x3C01      STRB     R3,[R0, #-1]
+    373          
+    374                  HISTORY_LINE_AHEAD();
+   \                     ??Console_SaveCmdLine_8: (+1)
+   \       0x82   0x.... 0x....      LDR.W    R0,??DataTable7_5
+   \       0x86   0x7803             LDRB     R3,[R0, #+0]
+   \       0x88   0x1C5B             ADDS     R3,R3,#+1
+   \       0x8A   0x2405             MOVS     R4,#+5
+   \       0x8C   0xFB93 0xF5F4      SDIV     R5,R3,R4
+   \       0x90   0xFB04 0x3315      MLS      R3,R4,R5,R3
+   \       0x94   0x7003             STRB     R3,[R0, #+0]
+    375                  s_idxViewLine = s_idxCurLine;
+   \       0x96   0x7800             LDRB     R0,[R0, #+0]
+   \       0x98   0x.... 0x....      LDR.W    R3,??DataTable7_7
+   \       0x9C   0x7018             STRB     R0,[R3, #+0]
+    376              }
+    377          }
+   \                     ??Console_SaveCmdLine_4: (+1)
+   \       0x9E   0xBC30             POP      {R4,R5}
+   \       0xA0   0x4770             BX       LR               ;; return
+    378          
+    379          /**
+    380           * @brief 解析命令行文本并执行命令。
+    381           * @param cmdLine 命令行文本字符串。
+    382           * @return 解析或执行状态。
+    383           */
+
+   \                                 In section .text, align 2, keep-with-next
+    384          int Console_ParseAndExecute(char * cmdLine)
+    385          {
+   \                     Console_ParseAndExecute: (+1)
+   \        0x0   0xE92D 0x43F8      PUSH     {R3-R9,LR}
+   \        0x4   0x0006             MOVS     R6,R0
+    386              static char *argv[CONSOLE_MAX_ARGUMENTS + 1];
+    387              char * pos;
+    388              int argc;
+    389              int bFindArg = 1;
+   \        0x6   0x2401             MOVS     R4,#+1
+    390              CmdLineEntry *cmdEntry;
+    391          
+    392              // 初始化各参数为空，方便应用命令解析
+    393              for (argc = 0; argc <= CONSOLE_MAX_ARGUMENTS; argc++)
+   \        0x8   0x2000             MOVS     R0,#+0
+   \                     ??Console_ParseAndExecute_0: (+1)
+   \        0xA   0x2809             CMP      R0,#+9
+   \        0xC   0xDA06             BGE.N    ??Console_ParseAndExecute_1
+    394                  argv[argc] = 0;
+   \        0xE   0x2100             MOVS     R1,#+0
+   \       0x10   0x.... 0x....      LDR.W    R2,??DataTable7_15
+   \       0x14   0xF842 0x1020      STR      R1,[R2, R0, LSL #+2]
+   \       0x18   0x1C40             ADDS     R0,R0,#+1
+   \       0x1A   0xE7F6             B.N      ??Console_ParseAndExecute_0
+    395          
+    396              // 开始解析命令行
+    397              argc = 0;
+   \                     ??Console_ParseAndExecute_1: (+1)
+   \       0x1C   0x2500             MOVS     R5,#+0
+    398              pos = cmdLine;
+   \       0x1E   0x0037             MOVS     R7,R6
+    399          
+    400              // 解析整行文本直到遇到空字符，表示行文本结束
+    401              while(*pos)
+   \                     ??Console_ParseAndExecute_2: (+1)
+   \       0x20   0x7838             LDRB     R0,[R7, #+0]
+   \       0x22   0x2800             CMP      R0,#+0
+   \       0x24   0xD01A             BEQ.N    ??Console_ParseAndExecute_3
+    402              {
+    403                  // 空白字符是一个参数的 “前导符”
+    404                  if(*pos == ' ' || *pos == '\t')
+   \       0x26   0x7838             LDRB     R0,[R7, #+0]
+   \       0x28   0x2820             CMP      R0,#+32
+   \       0x2A   0xD002             BEQ.N    ??Console_ParseAndExecute_4
+   \       0x2C   0x7838             LDRB     R0,[R7, #+0]
+   \       0x2E   0x2809             CMP      R0,#+9
+   \       0x30   0xD104             BNE.N    ??Console_ParseAndExecute_5
+    405                  {
+    406                      *pos = 0;
+   \                     ??Console_ParseAndExecute_4: (+1)
+   \       0x32   0x2000             MOVS     R0,#+0
+   \       0x34   0x7038             STRB     R0,[R7, #+0]
+    407                      bFindArg = 1;
+   \       0x36   0x2001             MOVS     R0,#+1
+   \       0x38   0x0004             MOVS     R4,R0
+   \       0x3A   0xE00D             B.N      ??Console_ParseAndExecute_6
+    408                  }
+    409                  else
+    410                  {
+    411                      // 有非空白字符，一个参数开始
+    412                      // 上一次有找到过参数
+    413                      if(bFindArg)
+   \                     ??Console_ParseAndExecute_5: (+1)
+   \       0x3C   0x2C00             CMP      R4,#+0
+   \       0x3E   0xD00B             BEQ.N    ??Console_ParseAndExecute_6
+    414                      {
+    415                          if(argc < CONSOLE_MAX_ARGUMENTS)
+   \       0x40   0x2D08             CMP      R5,#+8
+   \       0x42   0xDA06             BGE.N    ??Console_ParseAndExecute_7
+    416                          {
+    417                              // 记录该参数
+    418                              argv[argc] = pos;
+   \       0x44   0x....             LDR.N    R0,??DataTable7_15
+   \       0x46   0xF840 0x7025      STR      R7,[R0, R5, LSL #+2]
+    419                              argc++;
+   \       0x4A   0x1C6D             ADDS     R5,R5,#+1
+    420                              bFindArg = 0;
+   \       0x4C   0x2000             MOVS     R0,#+0
+   \       0x4E   0x0004             MOVS     R4,R0
+   \       0x50   0xE002             B.N      ??Console_ParseAndExecute_6
+    421                          }
+    422                          else
+    423                          {
+    424                              // 参数过多，停止解析
+    425                              return(CMDLINE_TOO_MANY_ARGS);
+   \                     ??Console_ParseAndExecute_7: (+1)
+   \       0x52   0xF07F 0x0001      MVNS     R0,#+1
+   \       0x56   0xE021             B.N      ??Console_ParseAndExecute_8
+    426                          }
+    427                      }
+    428                  }
+    429          
+    430                  pos++;
+   \                     ??Console_ParseAndExecute_6: (+1)
+   \       0x58   0x1C7F             ADDS     R7,R7,#+1
+   \       0x5A   0xE7E1             B.N      ??Console_ParseAndExecute_2
+    431              }
+    432          
+    433              // 有解析到参数；第一个参数即是命令关键字
+    434              if(argc)
+   \                     ??Console_ParseAndExecute_3: (+1)
+   \       0x5C   0x2D00             CMP      R5,#+0
+   \       0x5E   0xD01B             BEQ.N    ??Console_ParseAndExecute_9
+    435              {
+    436                  // 遍历整个命令表，匹配关键字
+    437                  cmdEntry = (CmdLineEntry *) &g_kConsoleCmdTable[0];
+   \       0x60   0x.... 0x....      LDR.W    R8,??DataTable7_16
+    438          
+    439                  while(cmdEntry->cmdKeyword)
+   \                     ??Console_ParseAndExecute_10: (+1)
+   \       0x64   0xF8D8 0x0000      LDR      R0,[R8, #+0]
+   \       0x68   0x2800             CMP      R0,#+0
+   \       0x6A   0xD012             BEQ.N    ??Console_ParseAndExecute_11
+    440                  {
+    441                      // 匹配命令关键字，调用相应的命令处理函数
+    442                      if(!strcmp(argv[0], cmdEntry->cmdKeyword))
+   \       0x6C   0x.... 0x....      LDR.W    R9,??DataTable7_15
+   \       0x70   0xF8D8 0x1000      LDR      R1,[R8, #+0]
+   \       0x74   0xF8D9 0x0000      LDR      R0,[R9, #+0]
+   \       0x78   0x.... 0x....      BL       strcmp
+   \       0x7C   0x2800             CMP      R0,#+0
+   \       0x7E   0xD105             BNE.N    ??Console_ParseAndExecute_12
+    443                      {
+    444                          return(cmdEntry->cmdHandle(argc, argv));
+   \       0x80   0x4649             MOV      R1,R9
+   \       0x82   0x0028             MOVS     R0,R5
+   \       0x84   0xF8D8 0x2004      LDR      R2,[R8, #+4]
+   \       0x88   0x4790             BLX      R2
+   \       0x8A   0xE007             B.N      ??Console_ParseAndExecute_8
+    445                      }
+    446          
+    447                      cmdEntry++;
+   \                     ??Console_ParseAndExecute_12: (+1)
+   \       0x8C   0xF118 0x080C      ADDS     R8,R8,#+12
+   \       0x90   0xE7E8             B.N      ??Console_ParseAndExecute_10
+    448                  }
+    449              }
+    450              else
+    451              {
+    452                  // 无命令
+    453                  return (CMDLINE_NO_CMD);
+    454              }
+    455          
+    456              // 没有找到命令，无法识别该命令
+    457              return(CMDLINE_BAD_CMD);
+   \                     ??Console_ParseAndExecute_11: (+1)
+   \       0x92   0xF05F 0x30FF      MOVS     R0,#-1
+   \       0x96   0xE001             B.N      ??Console_ParseAndExecute_8
+   \                     ??Console_ParseAndExecute_9: (+1)
+   \       0x98   0xF07F 0x0002      MVNS     R0,#+2
+   \                     ??Console_ParseAndExecute_8: (+1)
+   \       0x9C   0xE8BD 0x83F2      POP      {R1,R4-R9,PC}    ;; return
+    458          }
+
+   \                                 In section .bss, align 4
+   \                     `Console_ParseAndExecute::argv`:
+   \        0x0                      DS8 36
+    459          
+    460          /**
+    461           * @brief 显示命令输入提示符。
+    462           * @details 提示符定义为： @ref CONSOLE_PROMPT_STRING 。
+    463           */
+
+   \                                 In section .text, align 2, keep-with-next
+    464          void Console_Prompt(void)
+    465          {
+   \                     Console_Prompt: (+1)
+   \        0x0   0xB580             PUSH     {R7,LR}
+    466              Console_Out(CONSOLE_PROMPT_STRING);
+   \        0x2   0x....             LDR.N    R0,??DataTable7_11
+   \        0x4   0x.... 0x....      BL       Console_Out
+    467          }
+   \        0x8   0xBD01             POP      {R0,PC}          ;; return
+    468          
+    469          /**
+    470           * @brief 控制台格式化输出函数。
+    471           * @param strFormat 格式化字符串。
+    472           * @details 类似printf的另一个简单实现。
+    473           * @note 本格式化输出函数暂时仅支持以下格式化控制符：
+    474           *  - %c ：输出一个字符
+    475           *  - %s ：输出一个字符串
+    476           *  - %d ：输出一个整数
+    477           *  - %u ：输出一个无符号整数
+    478           *  - %p ：输出一个地址（十六进制）
+    479           *  - %x 和 %X ：以十六进制格式输出一个整数
+    480           */
+
+   \                                 In section .text, align 2, keep-with-next
+    481          void Console_Out(const char *strFormat, ...)
+    482          {
+   \                     Console_Out: (+1)
+   \        0x0   0xB40E             PUSH     {R1-R3}
+   \        0x2   0xE92D 0x4FF0      PUSH     {R4-R11,LR}
+   \        0x6   0xB086             SUB      SP,SP,#+24
+   \        0x8   0x4682             MOV      R10,R0
+    483              unsigned int ulIdx, ulValue, ulPos, ulCount, ulBase, ulNeg;
+    484              char *pcStr, pcBuf[16], cFill;
+    485              va_list vaArgP;
+    486          
+    487              //
+    488              // Start the varargs processing.
+    489              //
+    490              va_start(vaArgP, strFormat);
+   \        0xA   0xF10D 0x0B3C      ADD      R11,SP,#+60
+    491          
+    492              //
+    493              // Loop while there are more characters in the string.
+    494              //
+    495              while(*strFormat)
+   \                     ??Console_Out_0: (+1)
+   \        0xE   0xF89A 0x0000      LDRB     R0,[R10, #+0]
+   \       0x12   0x2800             CMP      R0,#+0
+   \       0x14   0xF000 0x80EC      BEQ.W    ??Console_Out_1
+    496              {
+    497                  //
+    498                  // Find the first non-% character, or the end of the string.
+    499                  //
+    500                  for(ulIdx = 0; (strFormat[ulIdx] != '%') && (strFormat[ulIdx] != '\0');
+   \       0x18   0x2000             MOVS     R0,#+0
+   \       0x1A   0x0006             MOVS     R6,R0
+   \                     ??Console_Out_2: (+1)
+   \       0x1C   0xF81A 0x0006      LDRB     R0,[R10, R6]
+   \       0x20   0x2825             CMP      R0,#+37
+   \       0x22   0xD005             BEQ.N    ??Console_Out_3
+   \       0x24   0xF81A 0x0006      LDRB     R0,[R10, R6]
+   \       0x28   0x2800             CMP      R0,#+0
+   \       0x2A   0xD001             BEQ.N    ??Console_Out_3
+    501                      ulIdx++)
+   \       0x2C   0x1C76             ADDS     R6,R6,#+1
+   \       0x2E   0xE7F5             B.N      ??Console_Out_2
+    502                  {
+    503                  }
+    504          
+    505                  //
+    506                  // Write this portion of the string.
+    507                  //
+    508                  ConsoleDriver_WriteData(strFormat, ulIdx);
+   \                     ??Console_Out_3: (+1)
+   \       0x30   0x0031             MOVS     R1,R6
+   \       0x32   0x4650             MOV      R0,R10
+   \       0x34   0x.... 0x....      BL       ConsoleDriver_WriteData
+    509          
+    510                  //
+    511                  // Skip the portion of the string that was written.
+    512                  //
+    513                  strFormat += ulIdx;
+   \       0x38   0x44B2             ADD      R10,R10,R6
+    514          
+    515                  //
+    516                  // See if the next character is a %.
+    517                  //
+    518                  if(*strFormat == '%')
+   \       0x3A   0xF89A 0x0000      LDRB     R0,[R10, #+0]
+   \       0x3E   0x2825             CMP      R0,#+37
+   \       0x40   0xD1E5             BNE.N    ??Console_Out_0
+    519                  {
+    520                      //
+    521                      // Skip the %.
+    522                      //
+    523                      strFormat++;
+   \       0x42   0xF11A 0x0A01      ADDS     R10,R10,#+1
+    524          
+    525                      //
+    526                      // Set the digit count to zero, and the fill character to space
+    527                      // (i.e. to the defaults).
+    528                      //
+    529                      ulCount = 0;
+   \       0x46   0x2000             MOVS     R0,#+0
+   \       0x48   0x0004             MOVS     R4,R0
+    530                      cFill = ' ';
+   \       0x4A   0x2020             MOVS     R0,#+32
+   \       0x4C   0x4681             MOV      R9,R0
+    531          
+    532                      //
+    533                      // It may be necessary to get back here to process more characters.
+    534                      // Goto's aren't pretty, but effective.  I feel extremely dirty for
+    535                      // using not one but two of the beasts.
+    536                      //
+    537          again:
+    538          
+    539                      //
+    540                      // Determine how to handle the next character.
+    541                      //
+    542                      switch(*strFormat++)
+   \                     ??Console_Out_4: (+1)
+   \       0x4E   0x4650             MOV      R0,R10
+   \       0x50   0xF110 0x0A01      ADDS     R10,R0,#+1
+   \       0x54   0x7800             LDRB     R0,[R0, #+0]
+   \       0x56   0x3825             SUBS     R0,R0,#+37
+   \       0x58   0xF000 0x80BF      BEQ.W    ??Console_Out_5
+   \       0x5C   0x380B             SUBS     R0,R0,#+11
+   \       0x5E   0x2809             CMP      R0,#+9
+   \       0x60   0xD90E             BLS.N    ??Console_Out_6
+   \       0x62   0x3828             SUBS     R0,R0,#+40
+   \       0x64   0xD064             BEQ.N    ??Console_Out_7
+   \       0x66   0x380B             SUBS     R0,R0,#+11
+   \       0x68   0xD019             BEQ.N    ??Console_Out_8
+   \       0x6A   0x1E40             SUBS     R0,R0,#+1
+   \       0x6C   0xD021             BEQ.N    ??Console_Out_9
+   \       0x6E   0x380C             SUBS     R0,R0,#+12
+   \       0x70   0xD05E             BEQ.N    ??Console_Out_7
+   \       0x72   0x1EC0             SUBS     R0,R0,#+3
+   \       0x74   0xD032             BEQ.N    ??Console_Out_10
+   \       0x76   0x1E80             SUBS     R0,R0,#+2
+   \       0x78   0xD04E             BEQ.N    ??Console_Out_11
+   \       0x7A   0x1EC0             SUBS     R0,R0,#+3
+   \       0x7C   0xD058             BEQ.N    ??Console_Out_7
+   \       0x7E   0xE0B2             B.N      ??Console_Out_12
+    543                      {
+    544                          //
+    545                          // Handle the digit characters.
+    546                          //
+    547                          case '0':
+    548                          case '1':
+    549                          case '2':
+    550                          case '3':
+    551                          case '4':
+    552                          case '5':
+    553                          case '6':
+    554                          case '7':
+    555                          case '8':
+    556                          case '9':
+    557                          {
+    558                              //
+    559                              // If this is a zero, and it is the first digit, then the
+    560                              // fill character is a zero instead of a space.
+    561                              //
+    562                              if((strFormat[-1] == '0') && (ulCount == 0))
+   \                     ??Console_Out_6: (+1)
+   \       0x80   0xF81A 0x0C01      LDRB     R0,[R10, #-1]
+   \       0x84   0x2830             CMP      R0,#+48
+   \       0x86   0xD103             BNE.N    ??Console_Out_13
+   \       0x88   0x2C00             CMP      R4,#+0
+   \       0x8A   0xD101             BNE.N    ??Console_Out_13
+    563                              {
+    564                                  cFill = '0';
+   \       0x8C   0x2030             MOVS     R0,#+48
+   \       0x8E   0x4681             MOV      R9,R0
+    565                              }
+    566          
+    567                              //
+    568                              // Update the digit count.
+    569                              //
+    570                              ulCount *= 10;
+   \                     ??Console_Out_13: (+1)
+   \       0x90   0x200A             MOVS     R0,#+10
+   \       0x92   0x4344             MULS     R4,R0,R4
+    571                              ulCount += strFormat[-1] - '0';
+   \       0x94   0xF81A 0x0C01      LDRB     R0,[R10, #-1]
+   \       0x98   0x3830             SUBS     R0,R0,#+48
+   \       0x9A   0x1904             ADDS     R4,R0,R4
+    572          
+    573                              //
+    574                              // Get the next character.
+    575                              //
+    576                              goto again;
+   \       0x9C   0xE7D7             B.N      ??Console_Out_4
+    577                          }
+    578          
+    579                          //
+    580                          // Handle the %c command.
+    581                          //
+    582                          case 'c':
+    583                          {
+    584                              //
+    585                              // Get the value from the varargs.
+    586                              //
+    587                              ulValue = va_arg(vaArgP, unsigned int);
+   \                     ??Console_Out_8: (+1)
+   \       0x9E   0xF8DB 0x0000      LDR      R0,[R11, #+0]
+   \       0xA2   0xF11B 0x0B04      ADDS     R11,R11,#+4
+   \       0xA6   0x9000             STR      R0,[SP, #+0]
+    588          
+    589                              //
+    590                              // Print out the character.
+    591                              //
+    592                              ConsoleDriver_WriteData((char *)&ulValue, 1);
+   \       0xA8   0x2101             MOVS     R1,#+1
+   \       0xAA   0x4668             MOV      R0,SP
+   \       0xAC   0x.... 0x....      BL       ConsoleDriver_WriteData
+    593          
+    594                              //
+    595                              // This command has been handled.
+    596                              //
+    597                              break;
+   \       0xB0   0xE7AD             B.N      ??Console_Out_0
+    598                          }
+    599          
+    600                          //
+    601                          // Handle the %d command.
+    602                          //
+    603                          case 'd':
+    604                          {
+    605                              //
+    606                              // Get the value from the varargs.
+    607                              //
+    608                              ulValue = va_arg(vaArgP, unsigned int);
+   \                     ??Console_Out_9: (+1)
+   \       0xB2   0xF8DB 0x0000      LDR      R0,[R11, #+0]
+   \       0xB6   0xF11B 0x0B04      ADDS     R11,R11,#+4
+   \       0xBA   0x9000             STR      R0,[SP, #+0]
+    609          
+    610                              //
+    611                              // Reset the buffer position.
+    612                              //
+    613                              ulPos = 0;
+   \       0xBC   0x2000             MOVS     R0,#+0
+   \       0xBE   0x0007             MOVS     R7,R0
+    614          
+    615                              //
+    616                              // If the value is negative, make it positive and indicate
+    617                              // that a minus sign is needed.
+    618                              //
+    619                              if((int)ulValue < 0)
+   \       0xC0   0x9800             LDR      R0,[SP, #+0]
+   \       0xC2   0x2800             CMP      R0,#+0
+   \       0xC4   0xD505             BPL.N    ??Console_Out_14
+    620                              {
+    621                                  //
+    622                                  // Make the value positive.
+    623                                  //
+    624                                  ulValue = -(int)ulValue;
+   \       0xC6   0x9800             LDR      R0,[SP, #+0]
+   \       0xC8   0x4240             RSBS     R0,R0,#+0
+   \       0xCA   0x9000             STR      R0,[SP, #+0]
+    625          
+    626                                  //
+    627                                  // Indicate that the value is negative.
+    628                                  //
+    629                                  ulNeg = 1;
+   \       0xCC   0x2001             MOVS     R0,#+1
+   \       0xCE   0x0005             MOVS     R5,R0
+   \       0xD0   0xE001             B.N      ??Console_Out_15
+    630                              }
+    631                              else
+    632                              {
+    633                                  //
+    634                                  // Indicate that the value is positive so that a minus
+    635                                  // sign isn't inserted.
+    636                                  //
+    637                                  ulNeg = 0;
+   \                     ??Console_Out_14: (+1)
+   \       0xD2   0x2000             MOVS     R0,#+0
+   \       0xD4   0x0005             MOVS     R5,R0
+    638                              }
+    639          
+    640                              //
+    641                              // Set the base to 10.
+    642                              //
+    643                              ulBase = 10;
+   \                     ??Console_Out_15: (+1)
+   \       0xD6   0x200A             MOVS     R0,#+10
+   \       0xD8   0x4680             MOV      R8,R0
+    644          
+    645                              //
+    646                              // Convert the value to ASCII.
+    647                              //
+    648                              goto convert;
+   \       0xDA   0xE034             B.N      ??Console_Out_16
+    649                          }
+    650          
+    651                          //
+    652                          // Handle the %s command.
+    653                          //
+    654                          case 's':
+    655                          {
+    656                              //
+    657                              // Get the string pointer from the varargs.
+    658                              //
+    659                              pcStr = va_arg(vaArgP, char *);
+   \                     ??Console_Out_10: (+1)
+   \       0xDC   0xF8DB 0x0000      LDR      R0,[R11, #+0]
+   \       0xE0   0xF11B 0x0B04      ADDS     R11,R11,#+4
+   \       0xE4   0x9001             STR      R0,[SP, #+4]
+    660          
+    661                              //
+    662                              // Determine the length of the string.
+    663                              //
+    664                              for(ulIdx = 0; pcStr[ulIdx] != '\0'; ulIdx++)
+   \       0xE6   0x2000             MOVS     R0,#+0
+   \       0xE8   0x0006             MOVS     R6,R0
+   \                     ??Console_Out_17: (+1)
+   \       0xEA   0x9801             LDR      R0,[SP, #+4]
+   \       0xEC   0x5D80             LDRB     R0,[R0, R6]
+   \       0xEE   0x2800             CMP      R0,#+0
+   \       0xF0   0xD001             BEQ.N    ??Console_Out_18
+   \       0xF2   0x1C76             ADDS     R6,R6,#+1
+   \       0xF4   0xE7F9             B.N      ??Console_Out_17
+    665                              {
+    666                              }
+    667          
+    668                              //
+    669                              // Write the string.
+    670                              //
+    671                              ConsoleDriver_WriteData(pcStr, ulIdx);
+   \                     ??Console_Out_18: (+1)
+   \       0xF6   0x0031             MOVS     R1,R6
+   \       0xF8   0x9801             LDR      R0,[SP, #+4]
+   \       0xFA   0x.... 0x....      BL       ConsoleDriver_WriteData
+    672          
+    673                              //
+    674                              // Write any required padding spaces
+    675                              //
+    676                              if(ulCount > ulIdx)
+   \       0xFE   0x42A6             CMP      R6,R4
+   \      0x100   0xD209             BCS.N    ??Console_Out_19
+    677                              {
+    678                                  ulCount -= ulIdx;
+   \      0x102   0x1BA4             SUBS     R4,R4,R6
+    679                                  while(ulCount--)
+   \                     ??Console_Out_20: (+1)
+   \      0x104   0x0020             MOVS     R0,R4
+   \      0x106   0x1E44             SUBS     R4,R0,#+1
+   \      0x108   0x2800             CMP      R0,#+0
+   \      0x10A   0xD004             BEQ.N    ??Console_Out_19
+    680                                  {
+    681                                      ConsoleDriver_WriteData(" ", 1);
+   \      0x10C   0x2101             MOVS     R1,#+1
+   \      0x10E   0x....             ADR.N    R0,??DataTable7  ;; " "
+   \      0x110   0x.... 0x....      BL       ConsoleDriver_WriteData
+   \      0x114   0xE7F6             B.N      ??Console_Out_20
+    682                                  }
+    683                              }
+    684                              //
+    685                              // This command has been handled.
+    686                              //
+    687                              break;
+   \                     ??Console_Out_19: (+1)
+   \      0x116   0xE77A             B.N      ??Console_Out_0
+    688                          }
+    689          
+    690                          //
+    691                          // Handle the %u command.
+    692                          //
+    693                          case 'u':
+    694                          {
+    695                              //
+    696                              // Get the value from the varargs.
+    697                              //
+    698                              ulValue = va_arg(vaArgP, unsigned int);
+   \                     ??Console_Out_11: (+1)
+   \      0x118   0xF8DB 0x0000      LDR      R0,[R11, #+0]
+   \      0x11C   0xF11B 0x0B04      ADDS     R11,R11,#+4
+   \      0x120   0x9000             STR      R0,[SP, #+0]
+    699          
+    700                              //
+    701                              // Reset the buffer position.
+    702                              //
+    703                              ulPos = 0;
+   \      0x122   0x2000             MOVS     R0,#+0
+   \      0x124   0x0007             MOVS     R7,R0
+    704          
+    705                              //
+    706                              // Set the base to 10.
+    707                              //
+    708                              ulBase = 10;
+   \      0x126   0x200A             MOVS     R0,#+10
+   \      0x128   0x4680             MOV      R8,R0
+    709          
+    710                              //
+    711                              // Indicate that the value is positive so that a minus sign
+    712                              // isn't inserted.
+    713                              //
+    714                              ulNeg = 0;
+   \      0x12A   0x2000             MOVS     R0,#+0
+   \      0x12C   0x0005             MOVS     R5,R0
+    715          
+    716                              //
+    717                              // Convert the value to ASCII.
+    718                              //
+    719                              goto convert;
+   \      0x12E   0xE00A             B.N      ??Console_Out_16
+    720                          }
+    721          
+    722                          //
+    723                          // Handle the %x and %X commands.  Note that they are treated
+    724                          // identically; i.e. %X will use lower case letters for a-f
+    725                          // instead of the upper case letters is should use.  We also
+    726                          // alias %p to %x.
+    727                          //
+    728                          case 'x':
+    729                          case 'X':
+    730                          case 'p':
+    731                          {
+    732                              //
+    733                              // Get the value from the varargs.
+    734                              //
+    735                              ulValue = va_arg(vaArgP, unsigned int);
+   \                     ??Console_Out_7: (+1)
+   \      0x130   0xF8DB 0x0000      LDR      R0,[R11, #+0]
+   \      0x134   0xF11B 0x0B04      ADDS     R11,R11,#+4
+   \      0x138   0x9000             STR      R0,[SP, #+0]
+    736          
+    737                              //
+    738                              // Reset the buffer position.
+    739                              //
+    740                              ulPos = 0;
+   \      0x13A   0x2000             MOVS     R0,#+0
+   \      0x13C   0x0007             MOVS     R7,R0
+    741          
+    742                              //
+    743                              // Set the base to 16.
+    744                              //
+    745                              ulBase = 16;
+   \      0x13E   0x2010             MOVS     R0,#+16
+   \      0x140   0x4680             MOV      R8,R0
+    746          
+    747                              //
+    748                              // Indicate that the value is positive so that a minus sign
+    749                              // isn't inserted.
+    750                              //
+    751                              ulNeg = 0;
+   \      0x142   0x2000             MOVS     R0,#+0
+   \      0x144   0x0005             MOVS     R5,R0
+    752          
+    753                              //
+    754                              // Determine the number of digits in the string version of
+    755                              // the value.
+    756                              //
+    757          convert:
+    758                              for(ulIdx = 1;
+   \                     ??Console_Out_16: (+1)
+   \      0x146   0x2001             MOVS     R0,#+1
+   \      0x148   0x0006             MOVS     R6,R0
+    759                                  (((ulIdx * ulBase) <= ulValue) &&
+    760                                   (((ulIdx * ulBase) / ulBase) == ulIdx));
+   \                     ??Console_Out_21: (+1)
+   \      0x14A   0x9800             LDR      R0,[SP, #+0]
+   \      0x14C   0xFB08 0xF106      MUL      R1,R8,R6
+   \      0x150   0x4288             CMP      R0,R1
+   \      0x152   0xD309             BCC.N    ??Console_Out_22
+   \      0x154   0xFB08 0xF006      MUL      R0,R8,R6
+   \      0x158   0xFBB0 0xF0F8      UDIV     R0,R0,R8
+   \      0x15C   0x42B0             CMP      R0,R6
+   \      0x15E   0xD103             BNE.N    ??Console_Out_22
+    761                                  ulIdx *= ulBase, ulCount--)
+   \      0x160   0xFB08 0xF606      MUL      R6,R8,R6
+   \      0x164   0x1E64             SUBS     R4,R4,#+1
+   \      0x166   0xE7F0             B.N      ??Console_Out_21
+    762                              {
+    763                              }
+    764          
+    765                              //
+    766                              // If the value is negative, reduce the count of padding
+    767                              // characters needed.
+    768                              //
+    769                              if(ulNeg)
+   \                     ??Console_Out_22: (+1)
+   \      0x168   0x2D00             CMP      R5,#+0
+   \      0x16A   0xD000             BEQ.N    ??Console_Out_23
+    770                              {
+    771                                  ulCount--;
+   \      0x16C   0x1E64             SUBS     R4,R4,#+1
+    772                              }
+    773          
+    774                              //
+    775                              // If the value is negative and the value is padded with
+    776                              // zeros, then place the minus sign before the padding.
+    777                              //
+    778                              if(ulNeg && (cFill == '0'))
+   \                     ??Console_Out_23: (+1)
+   \      0x16E   0x2D00             CMP      R5,#+0
+   \      0x170   0xD009             BEQ.N    ??Console_Out_24
+   \      0x172   0x4648             MOV      R0,R9
+   \      0x174   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \      0x176   0x2830             CMP      R0,#+48
+   \      0x178   0xD105             BNE.N    ??Console_Out_24
+    779                              {
+    780                                  //
+    781                                  // Place the minus sign in the output buffer.
+    782                                  //
+    783                                  pcBuf[ulPos++] = '-';
+   \      0x17A   0x202D             MOVS     R0,#+45
+   \      0x17C   0xA902             ADD      R1,SP,#+8
+   \      0x17E   0x55C8             STRB     R0,[R1, R7]
+   \      0x180   0x1C7F             ADDS     R7,R7,#+1
+    784          
+    785                                  //
+    786                                  // The minus sign has been placed, so turn off the
+    787                                  // negative flag.
+    788                                  //
+    789                                  ulNeg = 0;
+   \      0x182   0x2000             MOVS     R0,#+0
+   \      0x184   0x0005             MOVS     R5,R0
+    790                              }
+    791          
+    792                              //
+    793                              // Provide additional padding at the beginning of the
+    794                              // string conversion if needed.
+    795                              //
+    796                              if((ulCount > 1) && (ulCount < 16))
+   \                     ??Console_Out_24: (+1)
+   \      0x186   0x2C02             CMP      R4,#+2
+   \      0x188   0xD30A             BCC.N    ??Console_Out_25
+   \      0x18A   0x2C10             CMP      R4,#+16
+   \      0x18C   0xD208             BCS.N    ??Console_Out_25
+    797                              {
+    798                                  for(ulCount--; ulCount; ulCount--)
+   \      0x18E   0x1E64             SUBS     R4,R4,#+1
+   \                     ??Console_Out_26: (+1)
+   \      0x190   0x2C00             CMP      R4,#+0
+   \      0x192   0xD005             BEQ.N    ??Console_Out_25
+    799                                  {
+    800                                      pcBuf[ulPos++] = cFill;
+   \      0x194   0xA802             ADD      R0,SP,#+8
+   \      0x196   0xF800 0x9007      STRB     R9,[R0, R7]
+   \      0x19A   0x1C7F             ADDS     R7,R7,#+1
+    801                                  }
+   \      0x19C   0x1E64             SUBS     R4,R4,#+1
+   \      0x19E   0xE7F7             B.N      ??Console_Out_26
+    802                              }
+    803          
+    804                              //
+    805                              // If the value is negative, then place the minus sign
+    806                              // before the number.
+    807                              //
+    808                              if(ulNeg)
+   \                     ??Console_Out_25: (+1)
+   \      0x1A0   0x2D00             CMP      R5,#+0
+   \      0x1A2   0xD003             BEQ.N    ??Console_Out_27
+    809                              {
+    810                                  //
+    811                                  // Place the minus sign in the output buffer.
+    812                                  //
+    813                                  pcBuf[ulPos++] = '-';
+   \      0x1A4   0x202D             MOVS     R0,#+45
+   \      0x1A6   0xA902             ADD      R1,SP,#+8
+   \      0x1A8   0x55C8             STRB     R0,[R1, R7]
+   \      0x1AA   0x1C7F             ADDS     R7,R7,#+1
+    814                              }
+    815          
+    816                              //
+    817                              // Convert the value into a string.
+    818                              //
+    819                              for(; ulIdx; ulIdx /= ulBase)
+   \                     ??Console_Out_27: (+1)
+   \      0x1AC   0x2E00             CMP      R6,#+0
+   \      0x1AE   0xD00F             BEQ.N    ??Console_Out_28
+    820                              {
+    821                                  pcBuf[ulPos++] = s_kHexCharTable[(ulValue / ulIdx) % ulBase];
+   \      0x1B0   0x9800             LDR      R0,[SP, #+0]
+   \      0x1B2   0xFBB0 0xF0F6      UDIV     R0,R0,R6
+   \      0x1B6   0xFBB0 0xF1F8      UDIV     R1,R0,R8
+   \      0x1BA   0xFB08 0x0011      MLS      R0,R8,R1,R0
+   \      0x1BE   0x....             LDR.N    R1,??DataTable7_17
+   \      0x1C0   0x6809             LDR      R1,[R1, #+0]
+   \      0x1C2   0x5C08             LDRB     R0,[R1, R0]
+   \      0x1C4   0xA902             ADD      R1,SP,#+8
+   \      0x1C6   0x55C8             STRB     R0,[R1, R7]
+   \      0x1C8   0x1C7F             ADDS     R7,R7,#+1
+    822                              }
+   \      0x1CA   0xFBB6 0xF6F8      UDIV     R6,R6,R8
+   \      0x1CE   0xE7ED             B.N      ??Console_Out_27
+    823          
+    824                              //
+    825                              // Write the string.
+    826                              //
+    827                              ConsoleDriver_WriteData(pcBuf, ulPos);
+   \                     ??Console_Out_28: (+1)
+   \      0x1D0   0x0039             MOVS     R1,R7
+   \      0x1D2   0xA802             ADD      R0,SP,#+8
+   \      0x1D4   0x.... 0x....      BL       ConsoleDriver_WriteData
+    828          
+    829                              //
+    830                              // This command has been handled.
+    831                              //
+    832                              break;
+   \      0x1D8   0xE719             B.N      ??Console_Out_0
+    833                          }
+    834          
+    835                          //
+    836                          // Handle the %% command.
+    837                          //
+    838                          case '%':
+    839                          {
+    840                              //
+    841                              // Simply write a single %.
+    842                              //
+    843                              ConsoleDriver_WriteData(strFormat - 1, 1);
+   \                     ??Console_Out_5: (+1)
+   \      0x1DA   0x2101             MOVS     R1,#+1
+   \      0x1DC   0xF1BA 0x0001      SUBS     R0,R10,#+1
+   \      0x1E0   0x.... 0x....      BL       ConsoleDriver_WriteData
+    844          
+    845                              //
+    846                              // This command has been handled.
+    847                              //
+    848                              break;
+   \      0x1E4   0xE713             B.N      ??Console_Out_0
+    849                          }
+    850          
+    851                          //
+    852                          // Handle all other commands.
+    853                          //
+    854                          default:
+    855                          {
+    856                              //
+    857                              // Indicate an error.
+    858                              //
+    859                              ConsoleDriver_WriteData("ERROR", 5);
+   \                     ??Console_Out_12: (+1)
+   \      0x1E6   0x2105             MOVS     R1,#+5
+   \      0x1E8   0x....             LDR.N    R0,??DataTable7_18
+   \      0x1EA   0x.... 0x....      BL       ConsoleDriver_WriteData
+    860          
+    861                              //
+    862                              // This command has been handled.
+    863                              //
+    864                              break;
+   \      0x1EE   0xE70E             B.N      ??Console_Out_0
+    865                          }
+    866                      }
+    867                  }
+    868              }
+    869          
+    870              //
+    871              // End the varargs processing.
+    872              //
+    873              va_end(vaArgP);
+    874          }
+   \                     ??Console_Out_1: (+1)
+   \      0x1F0   0xB006             ADD      SP,SP,#+24
+   \      0x1F2   0xE8BD 0x0FF0      POP      {R4-R11}
+   \      0x1F6   0xF85D 0xFB10      LDR      PC,[SP], #+16    ;; return
+    875          
+    876          /**
+    877           * @brief 输出一个字符串到控制台。
+    878           * @param str 要输出的字符串。
+    879           */
+
+   \                                 In section .text, align 2, keep-with-next
+    880          void Console_OutString(const char * str)
+    881          {
+   \                     Console_OutString: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+    882              ConsoleDriver_WriteData(str, strlen(str));
+   \        0x4   0x0020             MOVS     R0,R4
+   \        0x6   0x.... 0x....      BL       strlen
+   \        0xA   0x0001             MOVS     R1,R0
+   \        0xC   0x0020             MOVS     R0,R4
+   \        0xE   0x.... 0x....      BL       ConsoleDriver_WriteData
+    883          }
+   \       0x12   0xBD10             POP      {R4,PC}          ;; return
+    884          
+    885          
+    886          /**
+    887           * @brief 显示欢迎信息。
+    888           */
+
+   \                                 In section .text, align 2, keep-with-next
+    889          void Console_Welcome(void)
+    890          {
+   \                     Console_Welcome: (+1)
+   \        0x0   0xB580             PUSH     {R7,LR}
+    891          #if (CONSOLE_NEED_WELCOME_MSG == 1)
+    892          
+    893              // 打印欢迎信息
+    894              Console_Out("\n\n----------------\n");
+   \        0x2   0x....             LDR.N    R0,??DataTable7_19
+   \        0x4   0x.... 0x....      BL       Console_Out
+    895              Console_Out("Welcome to use %s Console\n", CONSOLE_WELCOME_PRODUCT);
+   \        0x8   0x....             LDR.N    R1,??DataTable7_20
+   \        0xA   0x....             LDR.N    R0,??DataTable7_21
+   \        0xC   0x.... 0x....      BL       Console_Out
+    896          
+    897              // 打印版本号
+    898          #if (CONSOLE_WELCOME_NEED_VERSION == 1)
+    899              Console_Out("Version: %u.%u.%u.%u\n",
+    900                      g_kCmdLineVersion.major,
+    901                      g_kCmdLineVersion.minor,
+    902                      g_kCmdLineVersion.revision,
+    903                      g_kCmdLineVersion.build
+    904                      );
+   \       0x10   0x....             LDR.N    R0,??DataTable7_22
+   \       0x12   0x88C1             LDRH     R1,[R0, #+6]
+   \       0x14   0x9100             STR      R1,[SP, #+0]
+   \       0x16   0x8883             LDRH     R3,[R0, #+4]
+   \       0x18   0x8842             LDRH     R2,[R0, #+2]
+   \       0x1A   0x8801             LDRH     R1,[R0, #+0]
+   \       0x1C   0x....             LDR.N    R0,??DataTable7_23
+   \       0x1E   0x.... 0x....      BL       Console_Out
+    905          #endif // CONSOLE_WELCOME_NEED_VERSION
+    906          
+    907          #ifdef CONSOLE_WELCOME_COPYRIGHT
+    908              Console_Out(CONSOLE_WELCOME_COPYRIGHT);
+   \       0x22   0x....             LDR.N    R0,??DataTable7_24
+   \       0x24   0x.... 0x....      BL       Console_Out
+    909          #endif // CONSOLE_WELCOME_COPYRIGHT
+    910          
+    911          #ifdef CONSOLE_WELCOME_OTHER
+    912              Console_Out("\n%s\n", CONSOLE_WELCOME_OTHER);
+   \       0x28   0x....             LDR.N    R1,??DataTable7_25
+   \       0x2A   0x....             LDR.N    R0,??DataTable7_26
+   \       0x2C   0x.... 0x....      BL       Console_Out
+    913          #endif // CONSOLE_WELCOME_OTHER
+    914          
+    915              Console_Out("\n\n");
+   \       0x30   0x....             ADR.N    R0,??DataTable7_1  ;; 0x0A, 0x0A, 0x00, 0x00
+   \       0x32   0x.... 0x....      BL       Console_Out
+    916              Console_Prompt();
+   \       0x36   0x.... 0x....      BL       Console_Prompt
+    917          
+    918          #endif // CONSOLE_NEED_WELCOME_MSG
+    919          }
+   \       0x3A   0xBD01             POP      {R0,PC}          ;; return
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable2:
+   \        0x0   0x08 0x20          DC8      "\b \b"
+   \              0x08 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable3:
+   \        0x0   0x0A 0x00          DC8      "\n",0x0,0x0
+   \              0x00 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7:
+   \        0x0   0x20 0x00          DC8      " ",0x0,0x0
+   \              0x00 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_1:
+   \        0x0   0x0A 0x0A          DC8      0x0A, 0x0A, 0x00, 0x00
+   \              0x00 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_2:
+   \        0x0   0x....'....        DC32     s_consoleEvent
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_3:
+   \        0x0   0x....'....        DC32     s_escStatus
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_4:
+   \        0x0   0x....'....        DC32     s_idxWriteRx
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_5:
+   \        0x0   0x....'....        DC32     s_idxCurLine
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_6:
+   \        0x0   0x....'....        DC32     s_bufLines
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_7:
+   \        0x0   0x....'....        DC32     s_idxViewLine
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_8:
+   \        0x0   0x....'....        DC32     s_lastChar
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_9:
+   \        0x0   0x....'....        DC32     s_bufRx
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_10:
+   \        0x0   0x....'....        DC32     s_bufLine
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_11:
+   \        0x0   0x....'....        DC32     ?_3
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_12:
+   \        0x0   0x....'....        DC32     ?_4
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_13:
+   \        0x0   0x....'....        DC32     ?_5
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_14:
+   \        0x0   0x....'....        DC32     ?_6
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_15:
+   \        0x0   0x....'....        DC32     `Console_ParseAndExecute::argv`
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_16:
+   \        0x0   0x....'....        DC32     g_kConsoleCmdTable
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_17:
+   \        0x0   0x....'....        DC32     s_kHexCharTable
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_18:
+   \        0x0   0x....'....        DC32     ?_8
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_19:
+   \        0x0   0x....'....        DC32     ?_9
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_20:
+   \        0x0   0x....'....        DC32     ?_11
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_21:
+   \        0x0   0x....'....        DC32     ?_10
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_22:
+   \        0x0   0x....'....        DC32     g_kCmdLineVersion
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_23:
+   \        0x0   0x....'....        DC32     ?_12
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_24:
+   \        0x0   0x....'....        DC32     ?_13
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_25:
+   \        0x0   0x....'....        DC32     ?_15
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_26:
+   \        0x0   0x....'....        DC32     ?_14
+
+   \                                 In section .rodata, align 4
+   \                     ?_0:
+   \        0x0   0x30 0x31          DC8 "0123456789abcdef"
+   \              0x32 0x33    
+   \              0x34 0x35    
+   \              0x36 0x37    
+   \              0x38 0x39    
+   \              0x61 0x62    
+   \              0x63 0x64    
+   \              0x65 0x66    
+   \              0x00         
+   \       0x11   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \        0x0   0x08 0x20          DC8 "\010 \010"
+   \              0x08 0x00    
+
+   \                                 In section .rodata, align 2
+   \        0x0   0x0A 0x00          DC8 "\012"
+
+   \                                 In section .rodata, align 4
+   \                     ?_3:
+   \        0x0   0x3C 0x55          DC8 "<UP> "
+   \              0x50 0x3E    
+   \              0x20 0x00    
+   \        0x6   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_4:
+   \        0x0   0x49 0x6E          DC8 "Invalid command: %s\012"
+   \              0x76 0x61    
+   \              0x6C 0x69    
+   \              0x64 0x20    
+   \              0x63 0x6F    
+   \              0x6D 0x6D    
+   \              0x61 0x6E    
+   \              0x64 0x3A    
+   \              0x20 0x25    
+   \              0x73 0x0A    
+   \              0x00         
+   \       0x15   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_5:
+   \        0x0   0x54 0x6F          DC8 "Too many arguments for command processor!\012"
+   \              0x6F 0x20    
+   \              0x6D 0x61    
+   \              0x6E 0x79    
+   \              0x20 0x61    
+   \              0x72 0x67    
+   \              0x75 0x6D    
+   \              0x65 0x6E    
+   \              0x74 0x73    
+   \              0x20 0x66    
+   \              0x6F 0x72    
+   \              0x20 0x63    
+   \              0x6F 0x6D    
+   \              0x6D 0x61    
+   \              0x6E 0x64    
+   \              0x20 0x70    
+   \              0x72 0x6F    
+   \              0x63 0x65    
+   \              0x73 0x73    
+   \              0x6F 0x72    
+   \              0x21 0x0A    
+   \              0x00         
+   \       0x2B   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_6:
+   \        0x0   0x43 0x6F          DC8 "Command returned error code: %d\012"
+   \              0x6D 0x6D    
+   \              0x61 0x6E    
+   \              0x64 0x20    
+   \              0x72 0x65    
+   \              0x74 0x75    
+   \              0x72 0x6E    
+   \              0x65 0x64    
+   \              0x20 0x65    
+   \              0x72 0x72    
+   \              0x6F 0x72    
+   \              0x20 0x63    
+   \              0x6F 0x64    
+   \              0x65 0x3A    
+   \              0x20 0x25    
+   \              0x64 0x0A    
+   \              0x00         
+   \       0x21   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 2
+   \        0x0   0x20 0x00          DC8 " "
+
+   \                                 In section .rodata, align 4
+   \                     ?_8:
+   \        0x0   0x45 0x52          DC8 "ERROR"
+   \              0x52 0x4F    
+   \              0x52 0x00    
+   \        0x6   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_9:
+   \        0x0   0x0A 0x0A          DC8 "\012\012----------------\012"
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_10:
+   \        0x0   0x57 0x65          DC8 "Welcome to use %s Console\012"
+   \              0x6C 0x63    
+   \              0x6F 0x6D    
+   \              0x65 0x20    
+   \              0x74 0x6F    
+   \              0x20 0x75    
+   \              0x73 0x65    
+   \              0x20 0x25    
+   \              0x73 0x20    
+   \              0x43 0x6F    
+   \              0x6E 0x73    
+   \              0x6F 0x6C    
+   \              0x65 0x0A    
+   \              0x00         
+   \       0x1B   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_11:
+   \        0x0   0x53 0x54          DC8 "STM32F4 Bootloader"
+   \              0x4D 0x33    
+   \              0x32 0x46    
+   \              0x34 0x20    
+   \              0x42 0x6F    
+   \              0x6F 0x74    
+   \              0x6C 0x6F    
+   \              0x61 0x64    
+   \              0x65 0x72    
+   \              0x00         
+   \       0x13   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_12:
+   \        0x0   0x56 0x65          DC8 "Version: %u.%u.%u.%u\012"
+   \              0x72 0x73    
+   \              0x69 0x6F    
+   \              0x6E 0x3A    
+   \              0x20 0x25    
+   \              0x75 0x2E    
+   \              0x25 0x75    
+   \              0x2E 0x25    
+   \              0x75 0x2E    
+   \              0x25 0x75    
+   \              0x0A 0x00    
+   \       0x16   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_13:
+   \        0x0   0x43 0x6F          DC8 "Copyright(C) LABSUN 2016-2017"
+   \              0x70 0x79    
+   \              0x72 0x69    
+   \              0x67 0x68    
+   \              0x74 0x28    
+   \              0x43 0x29    
+   \              0x20 0x4C    
+   \              0x41 0x42    
+   \              0x53 0x55    
+   \              0x4E 0x20    
+   \              0x32 0x30    
+   \              0x31 0x36    
+   \              0x2D 0x32    
+   \              0x30 0x31    
+   \              0x37 0x00    
+   \       0x1E   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_14:
+   \        0x0   0x0A 0x25          DC8 "\012%s\012"
+   \              0x73 0x0A    
+   \              0x00         
+   \        0x5   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_15:
+   \        0x0   0x43 0x6F          DC8 "Console for STM32F4 port"
+   \              0x6E 0x73    
+   \              0x6F 0x6C    
+   \              0x65 0x20    
+   \              0x66 0x6F    
+   \              0x72 0x20    
+   \              0x53 0x54    
+   \              0x4D 0x33    
+   \              0x32 0x46    
+   \              0x34 0x20    
+   \              0x70 0x6F    
+   \              0x72 0x74    
+   \              0x00         
+   \       0x19   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \        0x0   0x0A 0x0A          DC8 "\012\012"
+   \              0x00         
+   \        0x3   0x00               DC8 0
+    920          
+    921          /** @} */
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       8   Console_Init
+         8   -> ConsoleDriver_Init
+         8   -> ConsoleScheduler_Init
+         8   -> ConsoleUart_Init
+         8   -> Console_Welcome
+      32   Console_NewCharHandle
+        32   -> ConsoleDriver_WriteData
+        32   -> __aeabi_memcpy
+        32   -> strlen
+      72   Console_Out
+        72   -> ConsoleDriver_WriteData
+       8   Console_OutString
+         8   -> ConsoleDriver_WriteData
+         8   -> strlen
+      32   Console_ParseAndExecute
+        32   -- Indirect call
+        32   -> strcmp
+       8   Console_Prompt
+         8   -> Console_Out
+      16   Console_RoutineHandle
+        16   -> Console_Out
+        16   -> Console_ParseAndExecute
+        16   -> Console_SaveCmdLine
+       8   Console_SaveCmdLine
+       8   Console_Welcome
+         8   -> Console_Out
+         8   -> Console_Prompt
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable2
+       4  ??DataTable3
+       4  ??DataTable7
+       4  ??DataTable7_1
+       4  ??DataTable7_10
+       4  ??DataTable7_11
+       4  ??DataTable7_12
+       4  ??DataTable7_13
+       4  ??DataTable7_14
+       4  ??DataTable7_15
+       4  ??DataTable7_16
+       4  ??DataTable7_17
+       4  ??DataTable7_18
+       4  ??DataTable7_19
+       4  ??DataTable7_2
+       4  ??DataTable7_20
+       4  ??DataTable7_21
+       4  ??DataTable7_22
+       4  ??DataTable7_23
+       4  ??DataTable7_24
+       4  ??DataTable7_25
+       4  ??DataTable7_26
+       4  ??DataTable7_3
+       4  ??DataTable7_4
+       4  ??DataTable7_5
+       4  ??DataTable7_6
+       4  ??DataTable7_7
+       4  ??DataTable7_8
+       4  ??DataTable7_9
+      20  ?_0
+       4  ?_1
+      28  ?_10
+      20  ?_11
+      24  ?_12
+      32  ?_13
+       8  ?_14
+      28  ?_15
+       4  ?_16
+       2  ?_2
+       8  ?_3
+      24  ?_4
+      44  ?_5
+      36  ?_6
+       2  ?_7
+       8  ?_8
+      20  ?_9
+      92  Console_Init
+     494  Console_NewCharHandle
+     506  Console_Out
+      20  Console_OutString
+     160  Console_ParseAndExecute
+      10  Console_Prompt
+     172  Console_RoutineHandle
+     162  Console_SaveCmdLine
+      60  Console_Welcome
+      36  argv
+       4  g_kIfNewCharHandle
+     128  s_bufLine
+     640  s_bufLines
+     128  s_bufRx
+       1  s_consoleEvent
+       1  s_escStatus
+       1  s_idxCurLine
+       1  s_idxViewLine
+       4  s_idxWriteRx
+       4  s_kHexCharTable
+       1  s_lastChar
+
+ 
+   941 bytes in section .bss
+   320 bytes in section .rodata
+ 1 792 bytes in section .text
+ 
+ 1 792 bytes of CODE  memory
+   320 bytes of CONST memory
+   941 bytes of DATA  memory
+
+Errors: none
+Warnings: none

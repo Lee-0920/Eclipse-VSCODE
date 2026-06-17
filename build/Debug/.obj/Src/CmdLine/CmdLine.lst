@@ -1,0 +1,2693 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:42:04
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\Src\CmdLine\CmdLine.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\Src\CmdLine\CmdLine.lst --dependencies=m + -o
+#        .\build\Debug\.obj\Src\CmdLine\CmdLine.o .\Src\CmdLine\CmdLine.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\Src\CmdLine\CmdLine.lst
+#    Object file  =  .\build\Debug\.obj\Src\CmdLine\CmdLine.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\Src\CmdLine\CmdLine.c
+      1          /**
+      2           * @addtogroup module_CmdLine
+      3           * @{
+      4           */
+      5          
+      6          /**
+      7           * @file
+      8           * @brief 应用接口：命令行实现。
+      9           * @details 定义各应用命令及其处理函数。
+     10           * @version 1.0.0
+     11           * @author kim.xiejinqiang
+     12           * @date 2012-5-21
+     13           */
+     14          
+     15          
+     16          #include "FreeRTOS.h"
+     17          #include "task.h"
+     18          #include <string.h>
+     19          #include <stdlib.h>
+     20          #include "Tracer/Trace.h"
+     21          #include "Console/Console.h"
+     22          #include "Driver/System.h"
+     23          #include "CmdLine.h"
+     24          #include "SystemConfig.h"
+     25          #include "DeviceIndicatorLED.h"
+     26          #include "UpdateDriver.h"
+     27          #include "DeviceUpdate/UpdateHandle.h"
+     28          #include "McuFlash.h"
+     29          #include "Driver/HardwareType.h"
+     30          // 命令行版本定义，命令有变更时，需要相应更新本版本号
+
+   \                                 In section .rodata, align 4
+     31          const CmdLineVersion g_kCmdLineVersion =
+   \                     g_kCmdLineVersion:
+   \        0x0   0x0001 0x0000      DC16 1, 0, 0, 1
+   \               0x0000 0x000
+   \              1            
+     32          {
+     33                  1,      // 主版本号
+     34                  0,      // 次版本号
+     35                  0,      // 修订版本号
+     36                  1       // 编译版本号
+     37          };
+     38          
+     39          // 命令处理函数声明列表
+     40          static int Cmd_help(int argc, char *argv[]);
+     41          static int Cmd_welcome(int argc, char *argv[]);
+     42          static int Cmd_version(int argc, char *argv[]);
+     43          static int Cmd_showparam(int argc, char *argv[]);
+     44          static int Cmd_reset(int argc, char *argv[]);
+     45          static int Cmd_trace(int argc, char *argv[]);
+     46          static int Cmd_demo(int argc, char *argv[]);
+     47          
+     48          //系统命令
+     49          static int Cmd_flash(int argc, char *argv[]);
+     50          static int Cmd_IAP(int argc, char *argv[]);
+     51          static int Cmd_SetBlink(int argc, char *argv[]);
+     52          static int Cmd_Hardware(int argc, char *argv[]);
+     53          /**
+     54           * @brief 命令行命令表，保存命令关键字与其处理函数之间的对应关系。
+     55           * @details 每条命令对应一个结点，结点包括：命令关键字、处理函数、简短描述文本。
+     56           */
+
+   \                                 In section .rodata, align 4
+     57          const CmdLineEntry g_kConsoleCmdTable[] =
+   \                     g_kConsoleCmdTable:
+   \        0x0   0x....'....        DC32 ?_0, Cmd_demo, ?_1, ?_2, Cmd_trace, ?_3, ?_4, Cmd_welcome, ?_5
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \       0x24   0x....'....        DC32 ?_6, Cmd_version, ?_7, ?_8, Cmd_reset, ?_9, ?_10, Cmd_help, ?_11
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \       0x48   0x....'....        DC32 ?_12, Cmd_flash, ?_13, ?_14, Cmd_IAP, ?_15, ?_16, Cmd_SetBlink
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \       0x68   0x....'....        DC32 ?_17, ?_18, Cmd_Hardware, ?_19, ?_20, Cmd_help, 0H, ?_21, Cmd_help
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x....'....  
+   \              0x0000'0000  
+   \              0x....'....  
+   \              0x....'....  
+   \       0x8C   0x0000'0000        DC32 0H, ?_22, Cmd_showparam, 0H, 0H, 0H, 0H
+   \              0x....'....  
+   \              0x....'....  
+   \              0x0000'0000  
+   \              0x0000'0000  
+   \              0x0000'0000  
+   \              0x0000'0000  
+     58          {
+     59              { "demo",       Cmd_demo,       "\t\t: Demo for cmd implementation and param parse" },
+     60              { "trace",      Cmd_trace,      "\t\t: Trace level" },
+     61              { "welcome",    Cmd_welcome,    "\t\t: Display welcome message" },
+     62              { "version",    Cmd_version,    "\t\t: Display version infomation about this application" },
+     63              { "reset",      Cmd_reset,      "\t\t: Reset system" },
+     64              { "help",       Cmd_help,       "\t\t: Display list of commands. Short format: h or ?" },
+     65          
+     66              { "flash",      Cmd_flash,      "\t\t: Flash read write erase operation." },
+     67              { "iap",        Cmd_IAP,         "\t\t:Provides erase and jump operations." },
+     68              { "blink",      Cmd_SetBlink,    "\t\t:Set the duration of equipment indicator, on time and off time.Uint milliseconds." },
+     69              { "hardware",  Cmd_Hardware,  "\t\t: Read Hardware Info." },
+     70              { "?",          Cmd_help,       0 },
+     71              { "h",          Cmd_help,       0 },
+     72              { "showparam",  Cmd_showparam,  0 },
+     73              { 0, 0, 0 }
+     74          };
+     75          
+     76          
+     77          /**
+     78           * @brief 判断第一个字串等于第二个字串。
+     79           * @details 本函数与strcmp相比，预先做了有效性检查。
+     80           * @param str1 要比较的字串1。
+     81           * @param str2 要比较的字串2，不能为NULL。
+     82           * @return 是否相等。
+     83           */
+
+   \                                 In section .text, align 2, keep-with-next
+     84          Bool IsEqual(const char* str1, const char* str2)
+     85          {
+   \                     IsEqual: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+     86              return (0 == strcmp(str1, str2)) ? TRUE : FALSE;
+   \        0x6   0x0029             MOVS     R1,R5
+   \        0x8   0x0020             MOVS     R0,R4
+   \        0xA   0x.... 0x....      BL       strcmp
+   \        0xE   0x2800             CMP      R0,#+0
+   \       0x10   0xD101             BNE.N    ??IsEqual_0
+   \       0x12   0x2001             MOVS     R0,#+1
+   \       0x14   0xE000             B.N      ??IsEqual_1
+   \                     ??IsEqual_0: (+1)
+   \       0x16   0x2000             MOVS     R0,#+0
+   \                     ??IsEqual_1: (+1)
+   \       0x18   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x1A   0xBD32             POP      {R1,R4,R5,PC}    ;; return
+     87          }
+     88          
+
+   \                                 In section .text, align 2, keep-with-next
+     89          void CmdLine_Init(void)
+     90          {
+     91          
+     92          }
+   \                     CmdLine_Init: (+1)
+   \        0x0   0x4770             BX       LR               ;; return
+
+   \                                 In section .text, align 2, keep-with-next
+     93          int Cmd_Hardware(int argc, char *argv[])
+     94          {
+   \                     Cmd_Hardware: (+1)
+   \        0x0   0xB570             PUSH     {R4-R6,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+     95              Uint8 type = 0;
+   \        0x6   0x2600             MOVS     R6,#+0
+     96              if (IsEqual(argv[1], "type"))
+   \        0x8   0x.... 0x....      LDR.W    R1,??DataTable10_2
+   \        0xC   0x6868             LDR      R0,[R5, #+4]
+   \        0xE   0x.... 0x....      BL       IsEqual
+   \       0x12   0x2800             CMP      R0,#+0
+   \       0x14   0xD009             BEQ.N    ??Cmd_Hardware_0
+     97              {
+     98                  type = HardwareType_GetValue();
+   \       0x16   0x.... 0x....      BL       HardwareType_GetValue
+   \       0x1A   0x0006             MOVS     R6,R0
+     99                  Printf("Hardware Type: %d\n", type);
+   \       0x1C   0x0031             MOVS     R1,R6
+   \       0x1E   0xB2C9             UXTB     R1,R1            ;; ZeroExt  R1,R1,#+24,#+24
+   \       0x20   0x.... 0x....      LDR.W    R0,??DataTable10_3
+   \       0x24   0x.... 0x....      BL       Console_Out
+   \       0x28   0xE017             B.N      ??Cmd_Hardware_1
+    100              }
+    101              else if (0 == argv[1] || IsEqual(argv[1], "help") ||
+    102                       IsEqual(argv[1], "?"))
+   \                     ??Cmd_Hardware_0: (+1)
+   \       0x2A   0x6868             LDR      R0,[R5, #+4]
+   \       0x2C   0x2800             CMP      R0,#+0
+   \       0x2E   0xD00C             BEQ.N    ??Cmd_Hardware_2
+   \       0x30   0x.... 0x....      LDR.W    R1,??DataTable10_4
+   \       0x34   0x6868             LDR      R0,[R5, #+4]
+   \       0x36   0x.... 0x....      BL       IsEqual
+   \       0x3A   0x2800             CMP      R0,#+0
+   \       0x3C   0xD105             BNE.N    ??Cmd_Hardware_2
+   \       0x3E   0x....             ADR.N    R1,??DataTable3  ;; "?"
+   \       0x40   0x6868             LDR      R0,[R5, #+4]
+   \       0x42   0x.... 0x....      BL       IsEqual
+   \       0x46   0x2800             CMP      R0,#+0
+   \       0x48   0xD007             BEQ.N    ??Cmd_Hardware_1
+    103              {
+    104                  Printf("====== hardware commands ======\n");
+   \                     ??Cmd_Hardware_2: (+1)
+   \       0x4A   0x.... 0x....      LDR.W    R0,??DataTable10_5
+   \       0x4E   0x.... 0x....      BL       Console_Out
+    105                  Printf(" type : get hardware type value\n");
+   \       0x52   0x.... 0x....      LDR.W    R0,??DataTable10_6
+   \       0x56   0x.... 0x....      BL       Console_Out
+    106              }
+    107          }
+   \                     ??Cmd_Hardware_1: (+1)
+   \       0x5A   0xBD70             POP      {R4-R6,PC}       ;; return
+    108          
+
+   \                                 In section .text, align 2, keep-with-next
+    109          int Cmd_SetBlink(int argc, char *argv[])
+    110          {
+   \                     Cmd_SetBlink: (+1)
+   \        0x0   0xB5F8             PUSH     {R3-R7,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+    111              if (argv[1])
+   \        0x6   0x6868             LDR      R0,[R5, #+4]
+   \        0x8   0x2800             CMP      R0,#+0
+   \        0xA   0xD01C             BEQ.N    ??Cmd_SetBlink_0
+    112              {
+    113                  if (argv[2] && argv[3])
+   \        0xC   0x68A8             LDR      R0,[R5, #+8]
+   \        0xE   0x2800             CMP      R0,#+0
+   \       0x10   0xD014             BEQ.N    ??Cmd_SetBlink_1
+   \       0x12   0x68E8             LDR      R0,[R5, #+12]
+   \       0x14   0x2800             CMP      R0,#+0
+   \       0x16   0xD011             BEQ.N    ??Cmd_SetBlink_1
+    114                  {
+    115                      DeviceIndicatorLED_SetBlink(atoi(argv[1]), atoi(argv[2]), atoi(argv[3]));
+   \       0x18   0x68E8             LDR      R0,[R5, #+12]
+   \       0x1A   0x.... 0x....      BL       atoi
+   \       0x1E   0x0006             MOVS     R6,R0
+   \       0x20   0x68A8             LDR      R0,[R5, #+8]
+   \       0x22   0x.... 0x....      BL       atoi
+   \       0x26   0x0007             MOVS     R7,R0
+   \       0x28   0x6868             LDR      R0,[R5, #+4]
+   \       0x2A   0x.... 0x....      BL       atoi
+   \       0x2E   0x0032             MOVS     R2,R6
+   \       0x30   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0x32   0x0039             MOVS     R1,R7
+   \       0x34   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x36   0x.... 0x....      BL       DeviceIndicatorLED_SetBlink
+   \       0x3A   0xE01C             B.N      ??Cmd_SetBlink_2
+    116                  }
+    117                  else
+    118                  {
+    119                      Printf("Invalid param\n");
+   \                     ??Cmd_SetBlink_1: (+1)
+   \       0x3C   0x.... 0x....      LDR.W    R0,??DataTable10_7
+   \       0x40   0x.... 0x....      BL       Console_Out
+   \       0x44   0xE017             B.N      ??Cmd_SetBlink_2
+    120                  }
+    121              }
+    122              else if (0 == argv[1] || IsEqual(argv[1], "help") ||
+    123                       IsEqual(argv[1], "?"))
+   \                     ??Cmd_SetBlink_0: (+1)
+   \       0x46   0x6868             LDR      R0,[R5, #+4]
+   \       0x48   0x2800             CMP      R0,#+0
+   \       0x4A   0xD00C             BEQ.N    ??Cmd_SetBlink_3
+   \       0x4C   0x.... 0x....      LDR.W    R1,??DataTable10_4
+   \       0x50   0x6868             LDR      R0,[R5, #+4]
+   \       0x52   0x.... 0x....      BL       IsEqual
+   \       0x56   0x2800             CMP      R0,#+0
+   \       0x58   0xD105             BNE.N    ??Cmd_SetBlink_3
+   \       0x5A   0x....             ADR.N    R1,??DataTable3  ;; "?"
+   \       0x5C   0x6868             LDR      R0,[R5, #+4]
+   \       0x5E   0x.... 0x....      BL       IsEqual
+   \       0x62   0x2800             CMP      R0,#+0
+   \       0x64   0xD007             BEQ.N    ??Cmd_SetBlink_2
+    124              {
+    125                  Printf("====== blink commands ======\n");
+   \                     ??Cmd_SetBlink_3: (+1)
+   \       0x66   0x.... 0x....      LDR.W    R0,??DataTable10_8
+   \       0x6A   0x.... 0x....      BL       Console_Out
+    126                  Printf(" blink [DURATION] [ONTIME] [OFFTIME]:\n");
+   \       0x6E   0x.... 0x....      LDR.W    R0,??DataTable10_9
+   \       0x72   0x.... 0x....      BL       Console_Out
+    127              }
+    128          
+    129              return (0);
+   \                     ??Cmd_SetBlink_2: (+1)
+   \       0x76   0x2000             MOVS     R0,#+0
+   \       0x78   0xBDF2             POP      {R1,R4-R7,PC}    ;; return
+    130          }
+    131          
+
+   \                                 In section .text, align 2, keep-with-next
+    132          int Cmd_IAP(int argc, char *argv[])
+    133          {
+   \                     Cmd_IAP: (+1)
+   \        0x0   0xB570             PUSH     {R4-R6,LR}
+   \        0x2   0xB088             SUB      SP,SP,#+32
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+    134              if (IsEqual(argv[1], "erase"))
+   \        0x8   0x.... 0x....      LDR.W    R1,??DataTable10_10
+   \        0xC   0x6868             LDR      R0,[R5, #+4]
+   \        0xE   0x.... 0x....      BL       IsEqual
+   \       0x12   0x2800             CMP      R0,#+0
+   \       0x14   0xD002             BEQ.N    ??Cmd_IAP_0
+    135              {
+    136                  UpdateHandle_StartErase();
+   \       0x16   0x.... 0x....      BL       UpdateHandle_StartErase
+   \       0x1A   0xE0CE             B.N      ??Cmd_IAP_1
+    137              }
+    138              else if (IsEqual(argv[1], "write"))
+   \                     ??Cmd_IAP_0: (+1)
+   \       0x1C   0x.... 0x....      LDR.W    R1,??DataTable10_11
+   \       0x20   0x6868             LDR      R0,[R5, #+4]
+   \       0x22   0x.... 0x....      BL       IsEqual
+   \       0x26   0x2800             CMP      R0,#+0
+   \       0x28   0xD01C             BEQ.N    ??Cmd_IAP_2
+    139              {
+    140                  if (argv[2] && argv[3] && argv[4])
+   \       0x2A   0x68A8             LDR      R0,[R5, #+8]
+   \       0x2C   0x2800             CMP      R0,#+0
+   \       0x2E   0xD014             BEQ.N    ??Cmd_IAP_3
+   \       0x30   0x68E8             LDR      R0,[R5, #+12]
+   \       0x32   0x2800             CMP      R0,#+0
+   \       0x34   0xD011             BEQ.N    ??Cmd_IAP_3
+   \       0x36   0x6928             LDR      R0,[R5, #+16]
+   \       0x38   0x2800             CMP      R0,#+0
+   \       0x3A   0xD00E             BEQ.N    ??Cmd_IAP_3
+    141                  {
+    142                      UpdateHandle_WriteProgram((u8 *)argv[2], atoi(argv[3]), atoi(argv[4]));
+   \       0x3C   0x6928             LDR      R0,[R5, #+16]
+   \       0x3E   0x.... 0x....      BL       atoi
+   \       0x42   0x0006             MOVS     R6,R0
+   \       0x44   0x68E8             LDR      R0,[R5, #+12]
+   \       0x46   0x.... 0x....      BL       atoi
+   \       0x4A   0x0032             MOVS     R2,R6
+   \       0x4C   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0x4E   0x0001             MOVS     R1,R0
+   \       0x50   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x52   0x68A8             LDR      R0,[R5, #+8]
+   \       0x54   0x.... 0x....      BL       UpdateHandle_WriteProgram
+   \       0x58   0xE0AF             B.N      ??Cmd_IAP_1
+    143                  }
+    144                  else
+    145                  {
+    146                      Printf("Invalid param\n");
+   \                     ??Cmd_IAP_3: (+1)
+   \       0x5A   0x.... 0x....      LDR.W    R0,??DataTable10_7
+   \       0x5E   0x.... 0x....      BL       Console_Out
+   \       0x62   0xE0AA             B.N      ??Cmd_IAP_1
+    147                  }
+    148              }
+    149              else if (IsEqual(argv[1], "check"))
+   \                     ??Cmd_IAP_2: (+1)
+   \       0x64   0x.... 0x....      LDR.W    R1,??DataTable10_12
+   \       0x68   0x6868             LDR      R0,[R5, #+4]
+   \       0x6A   0x.... 0x....      BL       IsEqual
+   \       0x6E   0x2800             CMP      R0,#+0
+   \       0x70   0xD00E             BEQ.N    ??Cmd_IAP_4
+    150              {
+    151                  if (argv[2])
+   \       0x72   0x68A8             LDR      R0,[R5, #+8]
+   \       0x74   0x2800             CMP      R0,#+0
+   \       0x76   0xD006             BEQ.N    ??Cmd_IAP_5
+    152                  {
+    153                      UpdateHandle_CheckIntegrity(atoi(argv[2]));
+   \       0x78   0x68A8             LDR      R0,[R5, #+8]
+   \       0x7A   0x.... 0x....      BL       atoi
+   \       0x7E   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x80   0x.... 0x....      BL       UpdateHandle_CheckIntegrity
+   \       0x84   0xE099             B.N      ??Cmd_IAP_1
+    154                  }
+    155                  else
+    156                  {
+    157                      Printf("Invalid param\n");
+   \                     ??Cmd_IAP_5: (+1)
+   \       0x86   0x.... 0x....      LDR.W    R0,??DataTable10_7
+   \       0x8A   0x.... 0x....      BL       Console_Out
+   \       0x8E   0xE094             B.N      ??Cmd_IAP_1
+    158                  }
+    159              }
+    160              else if (IsEqual(argv[1], "read"))
+   \                     ??Cmd_IAP_4: (+1)
+   \       0x90   0x.... 0x....      LDR.W    R1,??DataTable10_13
+   \       0x94   0x6868             LDR      R0,[R5, #+4]
+   \       0x96   0x.... 0x....      BL       IsEqual
+   \       0x9A   0x2800             CMP      R0,#+0
+   \       0x9C   0xD02F             BEQ.N    ??Cmd_IAP_6
+    161              {
+    162                  if (argv[2] && argv[3])
+   \       0x9E   0x68A8             LDR      R0,[R5, #+8]
+   \       0xA0   0x2800             CMP      R0,#+0
+   \       0xA2   0xD027             BEQ.N    ??Cmd_IAP_7
+   \       0xA4   0x68E8             LDR      R0,[R5, #+12]
+   \       0xA6   0x2800             CMP      R0,#+0
+   \       0xA8   0xD024             BEQ.N    ??Cmd_IAP_7
+    163                  {
+    164                      uint8_t str[30]={""};
+   \       0xAA   0x4668             MOV      R0,SP
+   \       0xAC   0x211E             MOVS     R1,#+30
+   \       0xAE   0x.... 0x....      BL       __aeabi_memclr
+    165                      UpdateDriver_Read(atoi(argv[2]),atoi(argv[3]),str);
+   \       0xB2   0x68E8             LDR      R0,[R5, #+12]
+   \       0xB4   0x.... 0x....      BL       atoi
+   \       0xB8   0x0006             MOVS     R6,R0
+   \       0xBA   0x68A8             LDR      R0,[R5, #+8]
+   \       0xBC   0x.... 0x....      BL       atoi
+   \       0xC0   0x466A             MOV      R2,SP
+   \       0xC2   0x0031             MOVS     R1,R6
+   \       0xC4   0x.... 0x....      BL       UpdateDriver_Read
+    166                      Printf("\n");
+   \       0xC8   0x....             ADR.N    R0,??DataTable3_1  ;; "\n"
+   \       0xCA   0x.... 0x....      BL       Console_Out
+    167                      for(int i = 0; i< atoi(argv[3]); i++)
+   \       0xCE   0x2600             MOVS     R6,#+0
+   \                     ??Cmd_IAP_8: (+1)
+   \       0xD0   0x68E8             LDR      R0,[R5, #+12]
+   \       0xD2   0x.... 0x....      BL       atoi
+   \       0xD6   0x4286             CMP      R6,R0
+   \       0xD8   0xDA07             BGE.N    ??Cmd_IAP_9
+    168                      {
+    169                          Printf("0x%02x ",str[i]);
+   \       0xDA   0x4668             MOV      R0,SP
+   \       0xDC   0x5D81             LDRB     R1,[R0, R6]
+   \       0xDE   0x.... 0x....      LDR.W    R0,??DataTable10_14
+   \       0xE2   0x.... 0x....      BL       Console_Out
+    170                      }
+   \       0xE6   0x1C76             ADDS     R6,R6,#+1
+   \       0xE8   0xE7F2             B.N      ??Cmd_IAP_8
+    171                      Printf("\n%s",str);
+   \                     ??Cmd_IAP_9: (+1)
+   \       0xEA   0x4669             MOV      R1,SP
+   \       0xEC   0x....             ADR.N    R0,??DataTable3_2  ;; "\n%s"
+   \       0xEE   0x.... 0x....      BL       Console_Out
+   \       0xF2   0xE062             B.N      ??Cmd_IAP_1
+    172                  }
+    173                  else
+    174                  {
+    175                      Printf("Invalid param\n");
+   \                     ??Cmd_IAP_7: (+1)
+   \       0xF4   0x.... 0x....      LDR.W    R0,??DataTable10_7
+   \       0xF8   0x.... 0x....      BL       Console_Out
+   \       0xFC   0xE05D             B.N      ??Cmd_IAP_1
+    176                  }
+    177              }
+    178              else if (IsEqual(argv[1], "getmax"))
+   \                     ??Cmd_IAP_6: (+1)
+   \       0xFE   0x.... 0x....      LDR.W    R1,??DataTable10_15
+   \      0x102   0x6868             LDR      R0,[R5, #+4]
+   \      0x104   0x.... 0x....      BL       IsEqual
+   \      0x108   0x2800             CMP      R0,#+0
+   \      0x10A   0xD007             BEQ.N    ??Cmd_IAP_10
+    179              {
+    180                  Printf("%d\n", UpdateHandle_GetMaxFragmentSize());
+   \      0x10C   0x.... 0x....      BL       UpdateHandle_GetMaxFragmentSize
+   \      0x110   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \      0x112   0x0001             MOVS     R1,R0
+   \      0x114   0x....             ADR.N    R0,??DataTable3_3  ;; "%d\n"
+   \      0x116   0x.... 0x....      BL       Console_Out
+   \      0x11A   0xE04E             B.N      ??Cmd_IAP_1
+    181              }
+    182              else if (IsEqual(argv[1], "getmode"))
+   \                     ??Cmd_IAP_10: (+1)
+   \      0x11C   0x.... 0x....      LDR.W    R1,??DataTable10_16
+   \      0x120   0x6868             LDR      R0,[R5, #+4]
+   \      0x122   0x.... 0x....      BL       IsEqual
+   \      0x126   0x2800             CMP      R0,#+0
+   \      0x128   0xD008             BEQ.N    ??Cmd_IAP_11
+    183              {
+    184                  DeviceRunMode mode = UpdateHandle_GetRunMode();
+   \      0x12A   0x.... 0x....      BL       UpdateHandle_GetRunMode
+   \      0x12E   0x0006             MOVS     R6,R0
+    185                  Printf("%d\n", mode);
+   \      0x130   0x0031             MOVS     R1,R6
+   \      0x132   0xB249             SXTB     R1,R1            ;; SignExt  R1,R1,#+24,#+24
+   \      0x134   0x....             ADR.N    R0,??DataTable3_3  ;; "%d\n"
+   \      0x136   0x.... 0x....      BL       Console_Out
+   \      0x13A   0xE03E             B.N      ??Cmd_IAP_1
+    186              }
+    187          #ifdef _CS_APP
+    188              else if (IsEqual(argv[1], "updater"))
+    189              {
+    190                  UpdateHandle_EnterUpdater();
+    191              }
+    192          #else
+    193              else if (IsEqual(argv[1], "app"))
+   \                     ??Cmd_IAP_11: (+1)
+   \      0x13C   0x....             ADR.N    R1,??DataTable4  ;; "app"
+   \      0x13E   0x6868             LDR      R0,[R5, #+4]
+   \      0x140   0x.... 0x....      BL       IsEqual
+   \      0x144   0x2800             CMP      R0,#+0
+   \      0x146   0xD002             BEQ.N    ??Cmd_IAP_12
+    194              {
+    195                  UpdateHandle_EnterApplication();
+   \      0x148   0x.... 0x....      BL       UpdateHandle_EnterApplication
+   \      0x14C   0xE035             B.N      ??Cmd_IAP_1
+    196              }
+    197          #endif
+    198              else if (0 == argv[1] || IsEqual(argv[1], "help") ||
+    199                       IsEqual(argv[1], "?"))
+   \                     ??Cmd_IAP_12: (+1)
+   \      0x14E   0x6868             LDR      R0,[R5, #+4]
+   \      0x150   0x2800             CMP      R0,#+0
+   \      0x152   0xD00C             BEQ.N    ??Cmd_IAP_13
+   \      0x154   0x.... 0x....      LDR.W    R1,??DataTable10_4
+   \      0x158   0x6868             LDR      R0,[R5, #+4]
+   \      0x15A   0x.... 0x....      BL       IsEqual
+   \      0x15E   0x2800             CMP      R0,#+0
+   \      0x160   0xD105             BNE.N    ??Cmd_IAP_13
+   \      0x162   0x....             ADR.N    R1,??DataTable3  ;; "?"
+   \      0x164   0x6868             LDR      R0,[R5, #+4]
+   \      0x166   0x.... 0x....      BL       IsEqual
+   \      0x16A   0x2800             CMP      R0,#+0
+   \      0x16C   0xD020             BEQ.N    ??Cmd_IAP_14
+    200              {
+    201                  Printf("====== iap commands ======\n");
+   \                     ??Cmd_IAP_13: (+1)
+   \      0x16E   0x.... 0x....      LDR.W    R0,??DataTable10_17
+   \      0x172   0x.... 0x....      BL       Console_Out
+    202                  Printf(" iap erase: \n");
+   \      0x176   0x.... 0x....      LDR.W    R0,??DataTable10_18
+   \      0x17A   0x.... 0x....      BL       Console_Out
+    203                  Printf(" iap write [TEXT]   [NUM]  [SEQ]: \n");
+   \      0x17E   0x.... 0x....      LDR.W    R0,??DataTable10_19
+   \      0x182   0x.... 0x....      BL       Console_Out
+    204                  Printf(" iap check [CRC16]              : \n");
+   \      0x186   0x.... 0x....      LDR.W    R0,??DataTable10_20
+   \      0x18A   0x.... 0x....      BL       Console_Out
+    205                  Printf(" iap read  [OFFSET] [NUM]       : \n");
+   \      0x18E   0x.... 0x....      LDR.W    R0,??DataTable10_21
+   \      0x192   0x.... 0x....      BL       Console_Out
+    206          #ifdef _CS_APP
+    207                  Printf(" iap updater                    : \n");
+    208          #else
+    209                  Printf(" iap app                        : \n");
+   \      0x196   0x.... 0x....      LDR.W    R0,??DataTable10_22
+   \      0x19A   0x.... 0x....      BL       Console_Out
+    210          #endif
+    211                  Printf(" iap getmax                     : \n");
+   \      0x19E   0x.... 0x....      LDR.W    R0,??DataTable10_23
+   \      0x1A2   0x.... 0x....      BL       Console_Out
+    212                  Printf(" iap getmode                    : \n");
+   \      0x1A6   0x.... 0x....      LDR.W    R0,??DataTable10_24
+   \      0x1AA   0x.... 0x....      BL       Console_Out
+   \      0x1AE   0xE004             B.N      ??Cmd_IAP_1
+    213              }
+    214              else
+    215              {
+    216                  Printf("Invalid param: %s\n", argv[1]);
+   \                     ??Cmd_IAP_14: (+1)
+   \      0x1B0   0x6869             LDR      R1,[R5, #+4]
+   \      0x1B2   0x.... 0x....      LDR.W    R0,??DataTable10_25
+   \      0x1B6   0x.... 0x....      BL       Console_Out
+    217              }
+    218              return (0);
+   \                     ??Cmd_IAP_1: (+1)
+   \      0x1BA   0x2000             MOVS     R0,#+0
+   \      0x1BC   0xB008             ADD      SP,SP,#+32
+   \      0x1BE   0xBD70             POP      {R4-R6,PC}       ;; return
+    219          }
+    220          
+
+   \                                 In section .text, align 2, keep-with-next
+    221          int Cmd_flash(int argc, char *argv[])
+    222          {
+   \                     Cmd_flash: (+1)
+   \        0x0   0xB570             PUSH     {R4-R6,LR}
+   \        0x2   0xB088             SUB      SP,SP,#+32
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+    223              if (IsEqual(argv[1], "deletewrite"))//不保留原始数据的写
+   \        0x8   0x.... 0x....      LDR.W    R1,??DataTable10_26
+   \        0xC   0x6868             LDR      R0,[R5, #+4]
+   \        0xE   0x.... 0x....      BL       IsEqual
+   \       0x12   0x2800             CMP      R0,#+0
+   \       0x14   0xD01F             BEQ.N    ??Cmd_flash_0
+    224              {
+    225                  if (argv[2] && argv[3] && argv[4])
+   \       0x16   0x68A8             LDR      R0,[R5, #+8]
+   \       0x18   0x2800             CMP      R0,#+0
+   \       0x1A   0xD018             BEQ.N    ??Cmd_flash_1
+   \       0x1C   0x68E8             LDR      R0,[R5, #+12]
+   \       0x1E   0x2800             CMP      R0,#+0
+   \       0x20   0xD015             BEQ.N    ??Cmd_flash_1
+   \       0x22   0x6928             LDR      R0,[R5, #+16]
+   \       0x24   0x2800             CMP      R0,#+0
+   \       0x26   0xD012             BEQ.N    ??Cmd_flash_1
+    226                  {
+    227                      McuFlash_DeleteWrite(atoi(argv[2]), atoi(argv[3]),(u8 *)argv[4]);
+   \       0x28   0x68E8             LDR      R0,[R5, #+12]
+   \       0x2A   0x.... 0x....      BL       atoi
+   \       0x2E   0x0006             MOVS     R6,R0
+   \       0x30   0x68A8             LDR      R0,[R5, #+8]
+   \       0x32   0x.... 0x....      BL       atoi
+   \       0x36   0x692A             LDR      R2,[R5, #+16]
+   \       0x38   0x0031             MOVS     R1,R6
+   \       0x3A   0x.... 0x....      BL       McuFlash_DeleteWrite
+    228                      Printf("\nWriteAddr 0x%x ",atoi(argv[2]));
+   \       0x3E   0x68A8             LDR      R0,[R5, #+8]
+   \       0x40   0x.... 0x....      BL       atoi
+   \       0x44   0x0001             MOVS     R1,R0
+   \       0x46   0x....             LDR.N    R0,??DataTable10_27
+   \       0x48   0x.... 0x....      BL       Console_Out
+   \       0x4C   0xE09E             B.N      ??Cmd_flash_2
+    229                  }
+    230                  else
+    231                  {
+    232                      Printf("Invalid param\n");
+   \                     ??Cmd_flash_1: (+1)
+   \       0x4E   0x....             LDR.N    R0,??DataTable10_7
+   \       0x50   0x.... 0x....      BL       Console_Out
+   \       0x54   0xE09A             B.N      ??Cmd_flash_2
+    233                  }
+    234              }
+    235              else if (IsEqual(argv[1], "write"))//保留原始数据的写
+   \                     ??Cmd_flash_0: (+1)
+   \       0x56   0x....             LDR.N    R1,??DataTable10_11
+   \       0x58   0x6868             LDR      R0,[R5, #+4]
+   \       0x5A   0x.... 0x....      BL       IsEqual
+   \       0x5E   0x2800             CMP      R0,#+0
+   \       0x60   0xD01F             BEQ.N    ??Cmd_flash_3
+    236              {
+    237                  if (argv[2] && argv[3] && argv[4])
+   \       0x62   0x68A8             LDR      R0,[R5, #+8]
+   \       0x64   0x2800             CMP      R0,#+0
+   \       0x66   0xD018             BEQ.N    ??Cmd_flash_4
+   \       0x68   0x68E8             LDR      R0,[R5, #+12]
+   \       0x6A   0x2800             CMP      R0,#+0
+   \       0x6C   0xD015             BEQ.N    ??Cmd_flash_4
+   \       0x6E   0x6928             LDR      R0,[R5, #+16]
+   \       0x70   0x2800             CMP      R0,#+0
+   \       0x72   0xD012             BEQ.N    ??Cmd_flash_4
+    238                  {
+    239                      McuFlash_Write(atoi(argv[2]), atoi(argv[3]),(u8 *)argv[4]);
+   \       0x74   0x68E8             LDR      R0,[R5, #+12]
+   \       0x76   0x.... 0x....      BL       atoi
+   \       0x7A   0x0006             MOVS     R6,R0
+   \       0x7C   0x68A8             LDR      R0,[R5, #+8]
+   \       0x7E   0x.... 0x....      BL       atoi
+   \       0x82   0x692A             LDR      R2,[R5, #+16]
+   \       0x84   0x0031             MOVS     R1,R6
+   \       0x86   0x.... 0x....      BL       McuFlash_Write
+    240                      Printf("\nWriteAddr 0x%x ",atoi(argv[2]));
+   \       0x8A   0x68A8             LDR      R0,[R5, #+8]
+   \       0x8C   0x.... 0x....      BL       atoi
+   \       0x90   0x0001             MOVS     R1,R0
+   \       0x92   0x....             LDR.N    R0,??DataTable10_27
+   \       0x94   0x.... 0x....      BL       Console_Out
+   \       0x98   0xE078             B.N      ??Cmd_flash_2
+    241                  }
+    242                  else
+    243                  {
+    244                      Printf("Invalid param\n");
+   \                     ??Cmd_flash_4: (+1)
+   \       0x9A   0x....             LDR.N    R0,??DataTable10_7
+   \       0x9C   0x.... 0x....      BL       Console_Out
+   \       0xA0   0xE074             B.N      ??Cmd_flash_2
+    245                  }
+    246              }
+    247              else if (IsEqual(argv[1], "read"))//读FLASH数据
+   \                     ??Cmd_flash_3: (+1)
+   \       0xA2   0x....             LDR.N    R1,??DataTable10_13
+   \       0xA4   0x6868             LDR      R0,[R5, #+4]
+   \       0xA6   0x.... 0x....      BL       IsEqual
+   \       0xAA   0x2800             CMP      R0,#+0
+   \       0xAC   0xD031             BEQ.N    ??Cmd_flash_5
+    248              {
+    249                  if (argv[2] && argv[3])
+   \       0xAE   0x68A8             LDR      R0,[R5, #+8]
+   \       0xB0   0x2800             CMP      R0,#+0
+   \       0xB2   0xD02A             BEQ.N    ??Cmd_flash_6
+   \       0xB4   0x68E8             LDR      R0,[R5, #+12]
+   \       0xB6   0x2800             CMP      R0,#+0
+   \       0xB8   0xD027             BEQ.N    ??Cmd_flash_6
+    250                  {
+    251                      uint8_t str[30]={""};
+   \       0xBA   0x4668             MOV      R0,SP
+   \       0xBC   0x211E             MOVS     R1,#+30
+   \       0xBE   0x.... 0x....      BL       __aeabi_memclr
+    252                      McuFlash_Read(atoi(argv[2]),atoi(argv[3]),str);
+   \       0xC2   0x68E8             LDR      R0,[R5, #+12]
+   \       0xC4   0x.... 0x....      BL       atoi
+   \       0xC8   0x0006             MOVS     R6,R0
+   \       0xCA   0x68A8             LDR      R0,[R5, #+8]
+   \       0xCC   0x.... 0x....      BL       atoi
+   \       0xD0   0x466A             MOV      R2,SP
+   \       0xD2   0x0031             MOVS     R1,R6
+   \       0xD4   0x.... 0x....      BL       McuFlash_Read
+    253                      Printf("\nReadAddr 0x%x\n",atoi(argv[2]));
+   \       0xD8   0x68A8             LDR      R0,[R5, #+8]
+   \       0xDA   0x.... 0x....      BL       atoi
+   \       0xDE   0x0001             MOVS     R1,R0
+   \       0xE0   0x....             LDR.N    R0,??DataTable10_28
+   \       0xE2   0x.... 0x....      BL       Console_Out
+    254                      for(int i = 0; i< atoi(argv[3]); i++)
+   \       0xE6   0x2600             MOVS     R6,#+0
+   \                     ??Cmd_flash_7: (+1)
+   \       0xE8   0x68E8             LDR      R0,[R5, #+12]
+   \       0xEA   0x.... 0x....      BL       atoi
+   \       0xEE   0x4286             CMP      R6,R0
+   \       0xF0   0xDA06             BGE.N    ??Cmd_flash_8
+    255                      {
+    256                          Printf("0x%02x ",str[i]);
+   \       0xF2   0x4668             MOV      R0,SP
+   \       0xF4   0x5D81             LDRB     R1,[R0, R6]
+   \       0xF6   0x....             LDR.N    R0,??DataTable10_14
+   \       0xF8   0x.... 0x....      BL       Console_Out
+    257                      }
+   \       0xFC   0x1C76             ADDS     R6,R6,#+1
+   \       0xFE   0xE7F3             B.N      ??Cmd_flash_7
+    258                      Printf("\n%s",str);
+   \                     ??Cmd_flash_8: (+1)
+   \      0x100   0x4669             MOV      R1,SP
+   \      0x102   0x....             ADR.N    R0,??DataTable9  ;; "\n%s"
+   \      0x104   0x.... 0x....      BL       Console_Out
+   \      0x108   0xE040             B.N      ??Cmd_flash_2
+    259                  }
+    260                  else
+    261                  {
+    262                      Printf("Invalid param\n");
+   \                     ??Cmd_flash_6: (+1)
+   \      0x10A   0x....             LDR.N    R0,??DataTable10_7
+   \      0x10C   0x.... 0x....      BL       Console_Out
+   \      0x110   0xE03C             B.N      ??Cmd_flash_2
+    263                  }
+    264              }
+    265              else if (IsEqual(argv[1], "erase"))//擦除
+   \                     ??Cmd_flash_5: (+1)
+   \      0x112   0x....             LDR.N    R1,??DataTable10_10
+   \      0x114   0x6868             LDR      R0,[R5, #+4]
+   \      0x116   0x.... 0x....      BL       IsEqual
+   \      0x11A   0x2800             CMP      R0,#+0
+   \      0x11C   0xD013             BEQ.N    ??Cmd_flash_9
+    266              {
+    267                  if (argv[2])
+   \      0x11E   0x68A8             LDR      R0,[R5, #+8]
+   \      0x120   0x2800             CMP      R0,#+0
+   \      0x122   0xD00C             BEQ.N    ??Cmd_flash_10
+    268                  {
+    269                     McuFlash_EraseSector(atoi(argv[2]));
+   \      0x124   0x68A8             LDR      R0,[R5, #+8]
+   \      0x126   0x.... 0x....      BL       atoi
+   \      0x12A   0x.... 0x....      BL       McuFlash_EraseSector
+    270                     Printf("\nEraseAddr 0x%x", atoi(argv[2]));
+   \      0x12E   0x68A8             LDR      R0,[R5, #+8]
+   \      0x130   0x.... 0x....      BL       atoi
+   \      0x134   0x0001             MOVS     R1,R0
+   \      0x136   0x....             LDR.N    R0,??DataTable10_29
+   \      0x138   0x.... 0x....      BL       Console_Out
+   \      0x13C   0xE026             B.N      ??Cmd_flash_2
+    271                  }
+    272                  else
+    273                  {
+    274                      Printf("Invalid param\n");
+   \                     ??Cmd_flash_10: (+1)
+   \      0x13E   0x....             LDR.N    R0,??DataTable10_7
+   \      0x140   0x.... 0x....      BL       Console_Out
+   \      0x144   0xE022             B.N      ??Cmd_flash_2
+    275                  }
+    276          
+    277              }
+    278              else if (0 == argv[1] || IsEqual(argv[1], "help") ||
+    279                       IsEqual(argv[1], "?"))
+   \                     ??Cmd_flash_9: (+1)
+   \      0x146   0x6868             LDR      R0,[R5, #+4]
+   \      0x148   0x2800             CMP      R0,#+0
+   \      0x14A   0xD00B             BEQ.N    ??Cmd_flash_11
+   \      0x14C   0x....             LDR.N    R1,??DataTable10_4
+   \      0x14E   0x6868             LDR      R0,[R5, #+4]
+   \      0x150   0x.... 0x....      BL       IsEqual
+   \      0x154   0x2800             CMP      R0,#+0
+   \      0x156   0xD105             BNE.N    ??Cmd_flash_11
+   \      0x158   0x....             ADR.N    R1,??DataTable10  ;; "?"
+   \      0x15A   0x6868             LDR      R0,[R5, #+4]
+   \      0x15C   0x.... 0x....      BL       IsEqual
+   \      0x160   0x2800             CMP      R0,#+0
+   \      0x162   0xD00F             BEQ.N    ??Cmd_flash_12
+    280              {
+    281                  Printf("====== flash commands ======\n");
+   \                     ??Cmd_flash_11: (+1)
+   \      0x164   0x....             LDR.N    R0,??DataTable10_30
+   \      0x166   0x.... 0x....      BL       Console_Out
+    282                  Printf(" flash deletewrite [ADDR] [NUM] [TEXT]: \n");
+   \      0x16A   0x....             LDR.N    R0,??DataTable10_31
+   \      0x16C   0x.... 0x....      BL       Console_Out
+    283                  Printf(" flash write       [ADDR] [NUM] [TEXT]: \n");
+   \      0x170   0x....             LDR.N    R0,??DataTable10_32
+   \      0x172   0x.... 0x....      BL       Console_Out
+    284                  Printf(" flash read        [ADDR] [NUM]       : \n");
+   \      0x176   0x....             LDR.N    R0,??DataTable10_33
+   \      0x178   0x.... 0x....      BL       Console_Out
+    285                  Printf(" flash erase       [ADDR]             : \n");
+   \      0x17C   0x....             LDR.N    R0,??DataTable10_34
+   \      0x17E   0x.... 0x....      BL       Console_Out
+   \      0x182   0xE003             B.N      ??Cmd_flash_2
+    286              }
+    287              else
+    288              {
+    289                  Printf("Invalid param: %s\n", argv[1]);
+   \                     ??Cmd_flash_12: (+1)
+   \      0x184   0x6869             LDR      R1,[R5, #+4]
+   \      0x186   0x....             LDR.N    R0,??DataTable10_25
+   \      0x188   0x.... 0x....      BL       Console_Out
+    290              }
+    291              return (0);
+   \                     ??Cmd_flash_2: (+1)
+   \      0x18C   0x2000             MOVS     R0,#+0
+   \      0x18E   0xB008             ADD      SP,SP,#+32
+   \      0x190   0xBD70             POP      {R4-R6,PC}       ;; return
+    292          }
+    293          
+    294          //*****************************************************************************
+    295          //
+    296          // 命令处理函数
+    297          //
+    298          //*****************************************************************************
+    299          // 显示帮助，简单显示命令列表
+
+   \                                 In section .text, align 2, keep-with-next
+    300          int Cmd_help(int argc, char *argv[])
+    301          {
+   \                     Cmd_help: (+1)
+   \        0x0   0xB570             PUSH     {R4-R6,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+    302              CmdLineEntry *cmdEntry;
+    303          
+    304              ConsoleOut("\nAvailable commands\n");
+   \        0x6   0x....             LDR.N    R0,??DataTable10_35
+   \        0x8   0x.... 0x....      BL       Console_Out
+    305              ConsoleOut("------------------\n");
+   \        0xC   0x....             LDR.N    R0,??DataTable10_36
+   \        0xE   0x.... 0x....      BL       Console_Out
+    306          
+    307              cmdEntry = (CmdLineEntry *) &g_kConsoleCmdTable[0];
+   \       0x12   0x....             LDR.N    R6,??DataTable10_37
+    308          
+    309              // 遍历整个命令表，打印出有提示信息的命令
+    310              while (cmdEntry->cmdKeyword)
+   \                     ??Cmd_help_0: (+1)
+   \       0x14   0x6830             LDR      R0,[R6, #+0]
+   \       0x16   0x2800             CMP      R0,#+0
+   \       0x18   0xD00C             BEQ.N    ??Cmd_help_1
+    311              {
+    312                  // 延时一下，等待控制台缓冲区空出足够的空间
+    313                  System_Delay(10);
+   \       0x1A   0x200A             MOVS     R0,#+10
+   \       0x1C   0x.... 0x....      BL       System_Delay
+    314          
+    315                  if (cmdEntry->cmdHelp)
+   \       0x20   0x68B0             LDR      R0,[R6, #+8]
+   \       0x22   0x2800             CMP      R0,#+0
+   \       0x24   0xD004             BEQ.N    ??Cmd_help_2
+    316                      ConsoleOut("%s%s\n", cmdEntry->cmdKeyword, cmdEntry->cmdHelp);
+   \       0x26   0x68B2             LDR      R2,[R6, #+8]
+   \       0x28   0x6831             LDR      R1,[R6, #+0]
+   \       0x2A   0x....             LDR.N    R0,??DataTable10_38
+   \       0x2C   0x.... 0x....      BL       Console_Out
+    317          
+    318                  cmdEntry++;
+   \                     ??Cmd_help_2: (+1)
+   \       0x30   0x360C             ADDS     R6,R6,#+12
+   \       0x32   0xE7EF             B.N      ??Cmd_help_0
+    319              }
+    320          
+    321              return (0);
+   \                     ??Cmd_help_1: (+1)
+   \       0x34   0x2000             MOVS     R0,#+0
+   \       0x36   0xBD70             POP      {R4-R6,PC}       ;; return
+    322          }
+    323          
+
+   \                                 In section .text, align 2, keep-with-next
+    324          int Cmd_version(int argc, char *argv[])
+    325          {
+   \                     Cmd_version: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+    326              ConsoleOut("Version: %d.%d.%d.%d\n",
+    327                      g_kCmdLineVersion.major,
+    328                      g_kCmdLineVersion.minor,
+    329                      g_kCmdLineVersion.revision,
+    330                      g_kCmdLineVersion.build
+    331                      );
+   \        0x6   0x....             LDR.N    R0,??DataTable10_39
+   \        0x8   0x88C1             LDRH     R1,[R0, #+6]
+   \        0xA   0x9100             STR      R1,[SP, #+0]
+   \        0xC   0x8883             LDRH     R3,[R0, #+4]
+   \        0xE   0x8842             LDRH     R2,[R0, #+2]
+   \       0x10   0x8801             LDRH     R1,[R0, #+0]
+   \       0x12   0x....             LDR.N    R0,??DataTable10_40
+   \       0x14   0x.... 0x....      BL       Console_Out
+    332              return(0);
+   \       0x18   0x2000             MOVS     R0,#+0
+   \       0x1A   0xBD32             POP      {R1,R4,R5,PC}    ;; return
+    333          }
+    334          
+
+   \                                 In section .text, align 2, keep-with-next
+    335          int Cmd_welcome(int argc, char *argv[])
+    336          {
+   \                     Cmd_welcome: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+    337              Console_Welcome();
+   \        0x6   0x.... 0x....      BL       Console_Welcome
+    338              return(0);
+   \        0xA   0x2000             MOVS     R0,#+0
+   \        0xC   0xBD32             POP      {R1,R4,R5,PC}    ;; return
+    339          }
+    340          
+    341          
+    342          // 显示参数
+
+   \                                 In section .text, align 2, keep-with-next
+    343          int Cmd_showparam(int argc, char *argv[])
+    344          {
+   \                     Cmd_showparam: (+1)
+   \        0x0   0xB5F8             PUSH     {R3-R7,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+    345              int i = 0;
+   \        0x6   0x2600             MOVS     R6,#+0
+    346          
+    347              ConsoleOut("The params is:\n");
+   \        0x8   0x....             LDR.N    R0,??DataTable10_41
+   \        0xA   0x.... 0x....      BL       Console_Out
+    348              for (i = 1; i < argc; i++)
+   \        0xE   0x2701             MOVS     R7,#+1
+   \                     ??Cmd_showparam_0: (+1)
+   \       0x10   0x42A7             CMP      R7,R4
+   \       0x12   0xDA07             BGE.N    ??Cmd_showparam_1
+    349              {
+    350                  ConsoleOut("    Param %d: %s\n", i, argv[i]);
+   \       0x14   0xF855 0x2027      LDR      R2,[R5, R7, LSL #+2]
+   \       0x18   0x0039             MOVS     R1,R7
+   \       0x1A   0x....             LDR.N    R0,??DataTable10_42
+   \       0x1C   0x.... 0x....      BL       Console_Out
+    351              }
+   \       0x20   0x1C7F             ADDS     R7,R7,#+1
+   \       0x22   0xE7F5             B.N      ??Cmd_showparam_0
+    352          
+    353              return(0);
+   \                     ??Cmd_showparam_1: (+1)
+   \       0x24   0x2000             MOVS     R0,#+0
+   \       0x26   0xBDF2             POP      {R1,R4-R7,PC}    ;; return
+    354          }
+    355          
+    356          
+
+   \                                 In section .text, align 2, keep-with-next
+    357          int Cmd_reset(int argc, char *argv[])
+    358          {
+   \                     Cmd_reset: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+    359              Printf("\n\n\n");
+   \        0x6   0x....             ADR.N    R0,??DataTable10_1  ;; "\n\n\n"
+   \        0x8   0x.... 0x....      BL       Console_Out
+    360              System_Delay(10);
+   \        0xC   0x200A             MOVS     R0,#+10
+   \        0xE   0x.... 0x....      BL       System_Delay
+    361              System_Reset();
+   \       0x12   0x.... 0x....      BL       System_Reset
+    362              return (0);
+   \       0x16   0x2000             MOVS     R0,#+0
+   \       0x18   0xBD32             POP      {R1,R4,R5,PC}    ;; return
+    363          }
+    364          
+
+   \                                 In section .text, align 2, keep-with-next
+    365          int Cmd_trace(int argc, char *argv[])
+    366          {
+   \                     Cmd_trace: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+    367              if (argv[1])
+   \        0x6   0x6868             LDR      R0,[R5, #+4]
+   \        0x8   0x2800             CMP      R0,#+0
+   \        0xA   0xD006             BEQ.N    ??Cmd_trace_0
+    368              {
+    369                  Trace_SetLevel(atoi(argv[1]));
+   \        0xC   0x6868             LDR      R0,[R5, #+4]
+   \        0xE   0x.... 0x....      BL       atoi
+   \       0x12   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x14   0x.... 0x....      BL       Trace_SetLevel
+   \       0x18   0xE006             B.N      ??Cmd_trace_1
+    370              }
+    371              else
+    372              {
+    373                  Printf("L: %d\n", Trace_GetLevel());
+   \                     ??Cmd_trace_0: (+1)
+   \       0x1A   0x.... 0x....      BL       Trace_GetLevel
+   \       0x1E   0x0001             MOVS     R1,R0
+   \       0x20   0xB2C9             UXTB     R1,R1            ;; ZeroExt  R1,R1,#+24,#+24
+   \       0x22   0x....             LDR.N    R0,??DataTable10_43
+   \       0x24   0x.... 0x....      BL       Console_Out
+    374              }
+    375          
+    376              return (0);
+   \                     ??Cmd_trace_1: (+1)
+   \       0x28   0x2000             MOVS     R0,#+0
+   \       0x2A   0xBD32             POP      {R1,R4,R5,PC}    ;; return
+    377          }
+    378          
+    379          // 命令处理函数示例
+
+   \                                 In section .text, align 2, keep-with-next
+    380          int Cmd_demo(int argc, char *argv[])
+    381          {
+   \                     Cmd_demo: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+    382              if (IsEqual(argv[1], "subcmd1"))
+   \        0x6   0x....             LDR.N    R1,??DataTable10_44
+   \        0x8   0x6868             LDR      R0,[R5, #+4]
+   \        0xA   0x.... 0x....      BL       IsEqual
+   \        0xE   0x2800             CMP      R0,#+0
+   \       0x10   0xD009             BEQ.N    ??Cmd_demo_0
+    383              {
+    384                  if (IsEqual(argv[2], "param"))
+   \       0x12   0x....             LDR.N    R1,??DataTable10_45
+   \       0x14   0x68A8             LDR      R0,[R5, #+8]
+   \       0x16   0x.... 0x....      BL       IsEqual
+   \       0x1A   0x2800             CMP      R0,#+0
+   \       0x1C   0xD02A             BEQ.N    ??Cmd_demo_1
+    385                  {
+    386                      // 调用相关功能函数
+    387                      Printf("Exc: subcmd1 param");
+   \       0x1E   0x....             LDR.N    R0,??DataTable10_46
+   \       0x20   0x.... 0x....      BL       Console_Out
+   \       0x24   0xE026             B.N      ??Cmd_demo_1
+    388                  }
+    389              }
+    390              else if (IsEqual(argv[1], "subcmd2"))
+   \                     ??Cmd_demo_0: (+1)
+   \       0x26   0x....             LDR.N    R1,??DataTable10_47
+   \       0x28   0x6868             LDR      R0,[R5, #+4]
+   \       0x2A   0x.... 0x....      BL       IsEqual
+   \       0x2E   0x2800             CMP      R0,#+0
+   \       0x30   0xD003             BEQ.N    ??Cmd_demo_2
+    391              {
+    392                  Printf("Exc: subcmd2");
+   \       0x32   0x....             LDR.N    R0,??DataTable10_48
+   \       0x34   0x.... 0x....      BL       Console_Out
+   \       0x38   0xE01C             B.N      ??Cmd_demo_1
+    393              }
+    394              else if (0 == argv[1] || IsEqual(argv[1], "help") ||
+    395                       IsEqual(argv[1], "?"))
+   \                     ??Cmd_demo_2: (+1)
+   \       0x3A   0x6868             LDR      R0,[R5, #+4]
+   \       0x3C   0x2800             CMP      R0,#+0
+   \       0x3E   0xD00B             BEQ.N    ??Cmd_demo_3
+   \       0x40   0x....             LDR.N    R1,??DataTable10_4
+   \       0x42   0x6868             LDR      R0,[R5, #+4]
+   \       0x44   0x.... 0x....      BL       IsEqual
+   \       0x48   0x2800             CMP      R0,#+0
+   \       0x4A   0xD105             BNE.N    ??Cmd_demo_3
+   \       0x4C   0x....             ADR.N    R1,??DataTable10  ;; "?"
+   \       0x4E   0x6868             LDR      R0,[R5, #+4]
+   \       0x50   0x.... 0x....      BL       IsEqual
+   \       0x54   0x2800             CMP      R0,#+0
+   \       0x56   0xD009             BEQ.N    ??Cmd_demo_4
+    396              {
+    397                  Printf("====== Sub commands ======\n");
+   \                     ??Cmd_demo_3: (+1)
+   \       0x58   0x....             LDR.N    R0,??DataTable10_49
+   \       0x5A   0x.... 0x....      BL       Console_Out
+    398                  Printf(" mycmd subcmd1 param : Sub command description\n");
+   \       0x5E   0x....             LDR.N    R0,??DataTable10_50
+   \       0x60   0x.... 0x....      BL       Console_Out
+    399                  Printf(" mycmd subcmd2       : Sub command description\n");
+   \       0x64   0x....             LDR.N    R0,??DataTable10_51
+   \       0x66   0x.... 0x....      BL       Console_Out
+   \       0x6A   0xE003             B.N      ??Cmd_demo_1
+    400              }
+    401              else
+    402              {
+    403                  Printf("Invalid param: %s\n", argv[1]);
+   \                     ??Cmd_demo_4: (+1)
+   \       0x6C   0x6869             LDR      R1,[R5, #+4]
+   \       0x6E   0x....             LDR.N    R0,??DataTable10_25
+   \       0x70   0x.... 0x....      BL       Console_Out
+    404              }
+    405          
+    406              return (0);
+   \                     ??Cmd_demo_1: (+1)
+   \       0x74   0x2000             MOVS     R0,#+0
+   \       0x76   0xBD32             POP      {R1,R4,R5,PC}    ;; return
+    407          }
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable3:
+   \        0x0   0x3F 0x00          DC8      "?",0x0,0x0
+   \              0x00 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable3_1:
+   \        0x0   0x0A 0x00          DC8      "\n",0x0,0x0
+   \              0x00 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable3_2:
+   \        0x0   0x0A 0x25          DC8      "\n%s"
+   \              0x73 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable3_3:
+   \        0x0   0x25 0x64          DC8      "%d\n"
+   \              0x0A 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4:
+   \        0x0   0x61 0x70          DC8      "app"
+   \              0x70 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable9:
+   \        0x0   0x0A 0x25          DC8      "\n%s"
+   \              0x73 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10:
+   \        0x0   0x3F 0x00          DC8      "?",0x0,0x0
+   \              0x00 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_1:
+   \        0x0   0x0A 0x0A          DC8      "\n\n\n"
+   \              0x0A 0x00    
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_2:
+   \        0x0   0x....'....        DC32     ?_23
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_3:
+   \        0x0   0x....'....        DC32     ?_24
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_4:
+   \        0x0   0x....'....        DC32     ?_10
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_5:
+   \        0x0   0x....'....        DC32     ?_25
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_6:
+   \        0x0   0x....'....        DC32     ?_26
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_7:
+   \        0x0   0x....'....        DC32     ?_27
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_8:
+   \        0x0   0x....'....        DC32     ?_28
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_9:
+   \        0x0   0x....'....        DC32     ?_29
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_10:
+   \        0x0   0x....'....        DC32     ?_30
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_11:
+   \        0x0   0x....'....        DC32     ?_31
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_12:
+   \        0x0   0x....'....        DC32     ?_32
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_13:
+   \        0x0   0x....'....        DC32     ?_33
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_14:
+   \        0x0   0x....'....        DC32     ?_36
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_15:
+   \        0x0   0x....'....        DC32     ?_38
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_16:
+   \        0x0   0x....'....        DC32     ?_40
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_17:
+   \        0x0   0x....'....        DC32     ?_42
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_18:
+   \        0x0   0x....'....        DC32     ?_43
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_19:
+   \        0x0   0x....'....        DC32     ?_44
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_20:
+   \        0x0   0x....'....        DC32     ?_45
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_21:
+   \        0x0   0x....'....        DC32     ?_46
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_22:
+   \        0x0   0x....'....        DC32     ?_47
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_23:
+   \        0x0   0x....'....        DC32     ?_48
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_24:
+   \        0x0   0x....'....        DC32     ?_49
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_25:
+   \        0x0   0x....'....        DC32     ?_50
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_26:
+   \        0x0   0x....'....        DC32     ?_51
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_27:
+   \        0x0   0x....'....        DC32     ?_52
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_28:
+   \        0x0   0x....'....        DC32     ?_54
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_29:
+   \        0x0   0x....'....        DC32     ?_55
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_30:
+   \        0x0   0x....'....        DC32     ?_56
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_31:
+   \        0x0   0x....'....        DC32     ?_57
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_32:
+   \        0x0   0x....'....        DC32     ?_58
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_33:
+   \        0x0   0x....'....        DC32     ?_59
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_34:
+   \        0x0   0x....'....        DC32     ?_60
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_35:
+   \        0x0   0x....'....        DC32     ?_61
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_36:
+   \        0x0   0x....'....        DC32     ?_62
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_37:
+   \        0x0   0x....'....        DC32     g_kConsoleCmdTable
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_38:
+   \        0x0   0x....'....        DC32     ?_63
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_39:
+   \        0x0   0x....'....        DC32     g_kCmdLineVersion
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_40:
+   \        0x0   0x....'....        DC32     ?_64
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_41:
+   \        0x0   0x....'....        DC32     ?_65
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_42:
+   \        0x0   0x....'....        DC32     ?_66
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_43:
+   \        0x0   0x....'....        DC32     ?_68
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_44:
+   \        0x0   0x....'....        DC32     ?_69
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_45:
+   \        0x0   0x....'....        DC32     ?_70
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_46:
+   \        0x0   0x....'....        DC32     ?_71
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_47:
+   \        0x0   0x....'....        DC32     ?_72
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_48:
+   \        0x0   0x....'....        DC32     ?_73
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_49:
+   \        0x0   0x....'....        DC32     ?_74
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_50:
+   \        0x0   0x....'....        DC32     ?_75
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_51:
+   \        0x0   0x....'....        DC32     ?_76
+
+   \                                 In section .rodata, align 4
+   \                     ?_0:
+   \        0x0   0x64 0x65          DC8 "demo"
+   \              0x6D 0x6F    
+   \              0x00         
+   \        0x5   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_1:
+   \        0x0   0x09 0x09          DC8 "\t\t: Demo for cmd implementation and param parse"
+   \              0x3A 0x20    
+   \              0x44 0x65    
+   \              0x6D 0x6F    
+   \              0x20 0x66    
+   \              0x6F 0x72    
+   \              0x20 0x63    
+   \              0x6D 0x64    
+   \              0x20 0x69    
+   \              0x6D 0x70    
+   \              0x6C 0x65    
+   \              0x6D 0x65    
+   \              0x6E 0x74    
+   \              0x61 0x74    
+   \              0x69 0x6F    
+   \              0x6E 0x20    
+   \              0x61 0x6E    
+   \              0x64 0x20    
+   \              0x70 0x61    
+   \              0x72 0x61    
+   \              0x6D 0x20    
+   \              0x70 0x61    
+   \              0x72 0x73    
+   \              0x65 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_2:
+   \        0x0   0x74 0x72          DC8 "trace"
+   \              0x61 0x63    
+   \              0x65 0x00    
+   \        0x6   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_3:
+   \        0x0   0x09 0x09          DC8 "\t\t: Trace level"
+   \              0x3A 0x20    
+   \              0x54 0x72    
+   \              0x61 0x63    
+   \              0x65 0x20    
+   \              0x6C 0x65    
+   \              0x76 0x65    
+   \              0x6C 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_4:
+   \        0x0   0x77 0x65          DC8 "welcome"
+   \              0x6C 0x63    
+   \              0x6F 0x6D    
+   \              0x65 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_5:
+   \        0x0   0x09 0x09          DC8 "\t\t: Display welcome message"
+   \              0x3A 0x20    
+   \              0x44 0x69    
+   \              0x73 0x70    
+   \              0x6C 0x61    
+   \              0x79 0x20    
+   \              0x77 0x65    
+   \              0x6C 0x63    
+   \              0x6F 0x6D    
+   \              0x65 0x20    
+   \              0x6D 0x65    
+   \              0x73 0x73    
+   \              0x61 0x67    
+   \              0x65 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_6:
+   \        0x0   0x76 0x65          DC8 "version"
+   \              0x72 0x73    
+   \              0x69 0x6F    
+   \              0x6E 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_7:
+   \        0x0   0x09 0x09          DC8 9, 9, 3AH, 20H, 44H, 69H, 73H, 70H
+   \              0x3A 0x20    
+   \              0x44 0x69    
+   \              0x73 0x70    
+   \        0x8   0x6C 0x61          DC8 6CH, 61H, 79H, 20H, 76H, 65H, 72H, 73H
+   \              0x79 0x20    
+   \              0x76 0x65    
+   \              0x72 0x73    
+   \       0x10   0x69 0x6F          DC8 69H, 6FH, 6EH, 20H, 69H, 6EH, 66H, 6FH
+   \              0x6E 0x20    
+   \              0x69 0x6E    
+   \              0x66 0x6F    
+   \       0x18   0x6D 0x61          DC8 6DH, 61H, 74H, 69H, 6FH, 6EH, 20H, 61H
+   \              0x74 0x69    
+   \              0x6F 0x6E    
+   \              0x20 0x61    
+   \       0x20   0x62 0x6F          DC8 62H, 6FH, 75H, 74H, 20H, 74H, 68H, 69H
+   \              0x75 0x74    
+   \              0x20 0x74    
+   \              0x68 0x69    
+   \       0x28   0x73 0x20          DC8 73H, 20H, 61H, 70H, 70H, 6CH, 69H, 63H
+   \              0x61 0x70    
+   \              0x70 0x6C    
+   \              0x69 0x63    
+   \       0x30   0x61 0x74          DC8 61H, 74H, 69H, 6FH, 6EH, 0
+   \              0x69 0x6F    
+   \              0x6E 0x00    
+   \       0x36   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_8:
+   \        0x0   0x72 0x65          DC8 "reset"
+   \              0x73 0x65    
+   \              0x74 0x00    
+   \        0x6   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_9:
+   \        0x0   0x09 0x09          DC8 "\t\t: Reset system"
+   \              0x3A 0x20    
+   \              0x52 0x65    
+   \              0x73 0x65    
+   \              0x74 0x20    
+   \              0x73 0x79    
+   \              0x73 0x74    
+   \              0x65 0x6D    
+   \              0x00         
+   \       0x11   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_10:
+   \        0x0   0x68 0x65          DC8 "help"
+   \              0x6C 0x70    
+   \              0x00         
+   \        0x5   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_11:
+   \        0x0   0x09 0x09          DC8 9, 9, 3AH, 20H, 44H, 69H, 73H, 70H
+   \              0x3A 0x20    
+   \              0x44 0x69    
+   \              0x73 0x70    
+   \        0x8   0x6C 0x61          DC8 6CH, 61H, 79H, 20H, 6CH, 69H, 73H, 74H
+   \              0x79 0x20    
+   \              0x6C 0x69    
+   \              0x73 0x74    
+   \       0x10   0x20 0x6F          DC8 20H, 6FH, 66H, 20H, 63H, 6FH, 6DH, 6DH
+   \              0x66 0x20    
+   \              0x63 0x6F    
+   \              0x6D 0x6D    
+   \       0x18   0x61 0x6E          DC8 61H, 6EH, 64H, 73H, 2EH, 20H, 53H, 68H
+   \              0x64 0x73    
+   \              0x2E 0x20    
+   \              0x53 0x68    
+   \       0x20   0x6F 0x72          DC8 6FH, 72H, 74H, 20H, 66H, 6FH, 72H, 6DH
+   \              0x74 0x20    
+   \              0x66 0x6F    
+   \              0x72 0x6D    
+   \       0x28   0x61 0x74          DC8 61H, 74H, 3AH, 20H, 68H, 20H, 6FH, 72H
+   \              0x3A 0x20    
+   \              0x68 0x20    
+   \              0x6F 0x72    
+   \       0x30   0x20 0x3F          DC8 20H, 3FH, 0
+   \              0x00         
+   \       0x33   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_12:
+   \        0x0   0x66 0x6C          DC8 "flash"
+   \              0x61 0x73    
+   \              0x68 0x00    
+   \        0x6   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_13:
+   \        0x0   0x09 0x09          DC8 "\t\t: Flash read write erase operation."
+   \              0x3A 0x20    
+   \              0x46 0x6C    
+   \              0x61 0x73    
+   \              0x68 0x20    
+   \              0x72 0x65    
+   \              0x61 0x64    
+   \              0x20 0x77    
+   \              0x72 0x69    
+   \              0x74 0x65    
+   \              0x20 0x65    
+   \              0x72 0x61    
+   \              0x73 0x65    
+   \              0x20 0x6F    
+   \              0x70 0x65    
+   \              0x72 0x61    
+   \              0x74 0x69    
+   \              0x6F 0x6E    
+   \              0x2E 0x00    
+   \       0x26   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_14:
+   \        0x0   0x69 0x61          DC8 "iap"
+   \              0x70 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_15:
+   \        0x0   0x09 0x09          DC8 "\t\t:Provides erase and jump operations."
+   \              0x3A 0x50    
+   \              0x72 0x6F    
+   \              0x76 0x69    
+   \              0x64 0x65    
+   \              0x73 0x20    
+   \              0x65 0x72    
+   \              0x61 0x73    
+   \              0x65 0x20    
+   \              0x61 0x6E    
+   \              0x64 0x20    
+   \              0x6A 0x75    
+   \              0x6D 0x70    
+   \              0x20 0x6F    
+   \              0x70 0x65    
+   \              0x72 0x61    
+   \              0x74 0x69    
+   \              0x6F 0x6E    
+   \              0x73 0x2E    
+   \              0x00         
+   \       0x27   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_16:
+   \        0x0   0x62 0x6C          DC8 "blink"
+   \              0x69 0x6E    
+   \              0x6B 0x00    
+   \        0x6   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_17:
+   \        0x0   0x09 0x09          DC8 9, 9, 3AH, 53H, 65H, 74H, 20H, 74H
+   \              0x3A 0x53    
+   \              0x65 0x74    
+   \              0x20 0x74    
+   \        0x8   0x68 0x65          DC8 68H, 65H, 20H, 64H, 75H, 72H, 61H, 74H
+   \              0x20 0x64    
+   \              0x75 0x72    
+   \              0x61 0x74    
+   \       0x10   0x69 0x6F          DC8 69H, 6FH, 6EH, 20H, 6FH, 66H, 20H, 65H
+   \              0x6E 0x20    
+   \              0x6F 0x66    
+   \              0x20 0x65    
+   \       0x18   0x71 0x75          DC8 71H, 75H, 69H, 70H, 6DH, 65H, 6EH, 74H
+   \              0x69 0x70    
+   \              0x6D 0x65    
+   \              0x6E 0x74    
+   \       0x20   0x20 0x69          DC8 20H, 69H, 6EH, 64H, 69H, 63H, 61H, 74H
+   \              0x6E 0x64    
+   \              0x69 0x63    
+   \              0x61 0x74    
+   \       0x28   0x6F 0x72          DC8 6FH, 72H, 2CH, 20H, 6FH, 6EH, 20H, 74H
+   \              0x2C 0x20    
+   \              0x6F 0x6E    
+   \              0x20 0x74    
+   \       0x30   0x69 0x6D          DC8 69H, 6DH, 65H, 20H, 61H, 6EH, 64H, 20H
+   \              0x65 0x20    
+   \              0x61 0x6E    
+   \              0x64 0x20    
+   \       0x38   0x6F 0x66          DC8 6FH, 66H, 66H, 20H, 74H, 69H, 6DH, 65H
+   \              0x66 0x20    
+   \              0x74 0x69    
+   \              0x6D 0x65    
+   \       0x40   0x2E 0x55          DC8 2EH, 55H, 69H, 6EH, 74H, 20H, 6DH, 69H
+   \              0x69 0x6E    
+   \              0x74 0x20    
+   \              0x6D 0x69    
+   \       0x48   0x6C 0x6C          DC8 6CH, 6CH, 69H, 73H, 65H, 63H, 6FH, 6EH
+   \              0x69 0x73    
+   \              0x65 0x63    
+   \              0x6F 0x6E    
+   \       0x50   0x64 0x73          DC8 64H, 73H, 2EH, 0
+   \              0x2E 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_18:
+   \        0x0   0x68 0x61          DC8 "hardware"
+   \              0x72 0x64    
+   \              0x77 0x61    
+   \              0x72 0x65    
+   \              0x00         
+   \        0x9   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_19:
+   \        0x0   0x09 0x09          DC8 "\t\t: Read Hardware Info."
+   \              0x3A 0x20    
+   \              0x52 0x65    
+   \              0x61 0x64    
+   \              0x20 0x48    
+   \              0x61 0x72    
+   \              0x64 0x77    
+   \              0x61 0x72    
+   \              0x65 0x20    
+   \              0x49 0x6E    
+   \              0x66 0x6F    
+   \              0x2E 0x00    
+
+   \                                 In section .rodata, align 2
+   \                     ?_20:
+   \        0x0   0x3F 0x00          DC8 "?"
+
+   \                                 In section .rodata, align 2
+   \                     ?_21:
+   \        0x0   0x68 0x00          DC8 "h"
+
+   \                                 In section .rodata, align 4
+   \                     ?_22:
+   \        0x0   0x73 0x68          DC8 "showparam"
+   \              0x6F 0x77    
+   \              0x70 0x61    
+   \              0x72 0x61    
+   \              0x6D 0x00    
+   \        0xA   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_23:
+   \        0x0   0x74 0x79          DC8 "type"
+   \              0x70 0x65    
+   \              0x00         
+   \        0x5   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_24:
+   \        0x0   0x48 0x61          DC8 "Hardware Type: %d\012"
+   \              0x72 0x64    
+   \              0x77 0x61    
+   \              0x72 0x65    
+   \              0x20 0x54    
+   \              0x79 0x70    
+   \              0x65 0x3A    
+   \              0x20 0x25    
+   \              0x64 0x0A    
+   \              0x00         
+   \       0x13   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_25:
+   \        0x0   0x3D 0x3D          DC8 "====== hardware commands ======\012"
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x20 0x68    
+   \              0x61 0x72    
+   \              0x64 0x77    
+   \              0x61 0x72    
+   \              0x65 0x20    
+   \              0x63 0x6F    
+   \              0x6D 0x6D    
+   \              0x61 0x6E    
+   \              0x64 0x73    
+   \              0x20 0x3D    
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x3D 0x0A    
+   \              0x00         
+   \       0x21   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_26:
+   \        0x0   0x20 0x74          DC8 " type : get hardware type value\012"
+   \              0x79 0x70    
+   \              0x65 0x20    
+   \              0x3A 0x20    
+   \              0x67 0x65    
+   \              0x74 0x20    
+   \              0x68 0x61    
+   \              0x72 0x64    
+   \              0x77 0x61    
+   \              0x72 0x65    
+   \              0x20 0x74    
+   \              0x79 0x70    
+   \              0x65 0x20    
+   \              0x76 0x61    
+   \              0x6C 0x75    
+   \              0x65 0x0A    
+   \              0x00         
+   \       0x21   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_27:
+   \        0x0   0x49 0x6E          DC8 "Invalid param\012"
+   \              0x76 0x61    
+   \              0x6C 0x69    
+   \              0x64 0x20    
+   \              0x70 0x61    
+   \              0x72 0x61    
+   \              0x6D 0x0A    
+   \              0x00         
+   \        0xF   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_28:
+   \        0x0   0x3D 0x3D          DC8 "====== blink commands ======\012"
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x20 0x62    
+   \              0x6C 0x69    
+   \              0x6E 0x6B    
+   \              0x20 0x63    
+   \              0x6F 0x6D    
+   \              0x6D 0x61    
+   \              0x6E 0x64    
+   \              0x73 0x20    
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x0A 0x00    
+   \       0x1E   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_29:
+   \        0x0   0x20 0x62          DC8 " blink [DURATION] [ONTIME] [OFFTIME]:\012"
+   \              0x6C 0x69    
+   \              0x6E 0x6B    
+   \              0x20 0x5B    
+   \              0x44 0x55    
+   \              0x52 0x41    
+   \              0x54 0x49    
+   \              0x4F 0x4E    
+   \              0x5D 0x20    
+   \              0x5B 0x4F    
+   \              0x4E 0x54    
+   \              0x49 0x4D    
+   \              0x45 0x5D    
+   \              0x20 0x5B    
+   \              0x4F 0x46    
+   \              0x46 0x54    
+   \              0x49 0x4D    
+   \              0x45 0x5D    
+   \              0x3A 0x0A    
+   \              0x00         
+   \       0x27   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_30:
+   \        0x0   0x65 0x72          DC8 "erase"
+   \              0x61 0x73    
+   \              0x65 0x00    
+   \        0x6   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_31:
+   \        0x0   0x77 0x72          DC8 "write"
+   \              0x69 0x74    
+   \              0x65 0x00    
+   \        0x6   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_32:
+   \        0x0   0x63 0x68          DC8 "check"
+   \              0x65 0x63    
+   \              0x6B 0x00    
+   \        0x6   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_33:
+   \        0x0   0x72 0x65          DC8 "read"
+   \              0x61 0x64    
+   \              0x00         
+   \        0x5   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \        0x0   0x00               DC8 ""
+   \        0x1   0x00 0x00          DC8 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \       0x11   0x00 0x00          DC8 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00         
+
+   \                                 In section .rodata, align 2
+   \        0x0   0x0A 0x00          DC8 "\012"
+
+   \                                 In section .rodata, align 4
+   \                     ?_36:
+   \        0x0   0x30 0x78          DC8 "0x%02x "
+   \              0x25 0x30    
+   \              0x32 0x78    
+   \              0x20 0x00    
+
+   \                                 In section .rodata, align 4
+   \        0x0   0x0A 0x25          DC8 "\012%s"
+   \              0x73 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_38:
+   \        0x0   0x67 0x65          DC8 "getmax"
+   \              0x74 0x6D    
+   \              0x61 0x78    
+   \              0x00         
+   \        0x7   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \        0x0   0x25 0x64          DC8 "%d\012"
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_40:
+   \        0x0   0x67 0x65          DC8 "getmode"
+   \              0x74 0x6D    
+   \              0x6F 0x64    
+   \              0x65 0x00    
+
+   \                                 In section .rodata, align 4
+   \        0x0   0x61 0x70          DC8 "app"
+   \              0x70 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_42:
+   \        0x0   0x3D 0x3D          DC8 "====== iap commands ======\012"
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x20 0x69    
+   \              0x61 0x70    
+   \              0x20 0x63    
+   \              0x6F 0x6D    
+   \              0x6D 0x61    
+   \              0x6E 0x64    
+   \              0x73 0x20    
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_43:
+   \        0x0   0x20 0x69          DC8 " iap erase: \012"
+   \              0x61 0x70    
+   \              0x20 0x65    
+   \              0x72 0x61    
+   \              0x73 0x65    
+   \              0x3A 0x20    
+   \              0x0A 0x00    
+   \        0xE   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_44:
+   \        0x0   0x20 0x69          DC8 " iap write [TEXT]   [NUM]  [SEQ]: \012"
+   \              0x61 0x70    
+   \              0x20 0x77    
+   \              0x72 0x69    
+   \              0x74 0x65    
+   \              0x20 0x5B    
+   \              0x54 0x45    
+   \              0x58 0x54    
+   \              0x5D 0x20    
+   \              0x20 0x20    
+   \              0x5B 0x4E    
+   \              0x55 0x4D    
+   \              0x5D 0x20    
+   \              0x20 0x5B    
+   \              0x53 0x45    
+   \              0x51 0x5D    
+   \              0x3A 0x20    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_45:
+   \        0x0   0x20 0x69          DC8 " iap check [CRC16]              : \012"
+   \              0x61 0x70    
+   \              0x20 0x63    
+   \              0x68 0x65    
+   \              0x63 0x6B    
+   \              0x20 0x5B    
+   \              0x43 0x52    
+   \              0x43 0x31    
+   \              0x36 0x5D    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x3A 0x20    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_46:
+   \        0x0   0x20 0x69          DC8 " iap read  [OFFSET] [NUM]       : \012"
+   \              0x61 0x70    
+   \              0x20 0x72    
+   \              0x65 0x61    
+   \              0x64 0x20    
+   \              0x20 0x5B    
+   \              0x4F 0x46    
+   \              0x46 0x53    
+   \              0x45 0x54    
+   \              0x5D 0x20    
+   \              0x5B 0x4E    
+   \              0x55 0x4D    
+   \              0x5D 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x3A 0x20    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_47:
+   \        0x0   0x20 0x69          DC8 " iap app                        : \012"
+   \              0x61 0x70    
+   \              0x20 0x61    
+   \              0x70 0x70    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x3A 0x20    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_48:
+   \        0x0   0x20 0x69          DC8 " iap getmax                     : \012"
+   \              0x61 0x70    
+   \              0x20 0x67    
+   \              0x65 0x74    
+   \              0x6D 0x61    
+   \              0x78 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x3A 0x20    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_49:
+   \        0x0   0x20 0x69          DC8 " iap getmode                    : \012"
+   \              0x61 0x70    
+   \              0x20 0x67    
+   \              0x65 0x74    
+   \              0x6D 0x6F    
+   \              0x64 0x65    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x3A 0x20    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_50:
+   \        0x0   0x49 0x6E          DC8 "Invalid param: %s\012"
+   \              0x76 0x61    
+   \              0x6C 0x69    
+   \              0x64 0x20    
+   \              0x70 0x61    
+   \              0x72 0x61    
+   \              0x6D 0x3A    
+   \              0x20 0x25    
+   \              0x73 0x0A    
+   \              0x00         
+   \       0x13   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_51:
+   \        0x0   0x64 0x65          DC8 "deletewrite"
+   \              0x6C 0x65    
+   \              0x74 0x65    
+   \              0x77 0x72    
+   \              0x69 0x74    
+   \              0x65 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_52:
+   \        0x0   0x0A 0x57          DC8 "\012WriteAddr 0x%x "
+   \              0x72 0x69    
+   \              0x74 0x65    
+   \              0x41 0x64    
+   \              0x64 0x72    
+   \              0x20 0x30    
+   \              0x78 0x25    
+   \              0x78 0x20    
+   \              0x00         
+   \       0x11   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \        0x0   0x00               DC8 ""
+   \        0x1   0x00 0x00          DC8 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \       0x11   0x00 0x00          DC8 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_54:
+   \        0x0   0x0A 0x52          DC8 "\012ReadAddr 0x%x\012"
+   \              0x65 0x61    
+   \              0x64 0x41    
+   \              0x64 0x64    
+   \              0x72 0x20    
+   \              0x30 0x78    
+   \              0x25 0x78    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_55:
+   \        0x0   0x0A 0x45          DC8 "\012EraseAddr 0x%x"
+   \              0x72 0x61    
+   \              0x73 0x65    
+   \              0x41 0x64    
+   \              0x64 0x72    
+   \              0x20 0x30    
+   \              0x78 0x25    
+   \              0x78 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_56:
+   \        0x0   0x3D 0x3D          DC8 "====== flash commands ======\012"
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x20 0x66    
+   \              0x6C 0x61    
+   \              0x73 0x68    
+   \              0x20 0x63    
+   \              0x6F 0x6D    
+   \              0x6D 0x61    
+   \              0x6E 0x64    
+   \              0x73 0x20    
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x0A 0x00    
+   \       0x1E   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_57:
+   \        0x0   0x20 0x66          DC8 " flash deletewrite [ADDR] [NUM] [TEXT]: \012"
+   \              0x6C 0x61    
+   \              0x73 0x68    
+   \              0x20 0x64    
+   \              0x65 0x6C    
+   \              0x65 0x74    
+   \              0x65 0x77    
+   \              0x72 0x69    
+   \              0x74 0x65    
+   \              0x20 0x5B    
+   \              0x41 0x44    
+   \              0x44 0x52    
+   \              0x5D 0x20    
+   \              0x5B 0x4E    
+   \              0x55 0x4D    
+   \              0x5D 0x20    
+   \              0x5B 0x54    
+   \              0x45 0x58    
+   \              0x54 0x5D    
+   \              0x3A 0x20    
+   \              0x0A 0x00    
+   \       0x2A   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_58:
+   \        0x0   0x20 0x66          DC8 " flash write       [ADDR] [NUM] [TEXT]: \012"
+   \              0x6C 0x61    
+   \              0x73 0x68    
+   \              0x20 0x77    
+   \              0x72 0x69    
+   \              0x74 0x65    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x5B    
+   \              0x41 0x44    
+   \              0x44 0x52    
+   \              0x5D 0x20    
+   \              0x5B 0x4E    
+   \              0x55 0x4D    
+   \              0x5D 0x20    
+   \              0x5B 0x54    
+   \              0x45 0x58    
+   \              0x54 0x5D    
+   \              0x3A 0x20    
+   \              0x0A 0x00    
+   \       0x2A   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_59:
+   \        0x0   0x20 0x66          DC8 " flash read        [ADDR] [NUM]       : \012"
+   \              0x6C 0x61    
+   \              0x73 0x68    
+   \              0x20 0x72    
+   \              0x65 0x61    
+   \              0x64 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x5B    
+   \              0x41 0x44    
+   \              0x44 0x52    
+   \              0x5D 0x20    
+   \              0x5B 0x4E    
+   \              0x55 0x4D    
+   \              0x5D 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x3A 0x20    
+   \              0x0A 0x00    
+   \       0x2A   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_60:
+   \        0x0   0x20 0x66          DC8 " flash erase       [ADDR]             : \012"
+   \              0x6C 0x61    
+   \              0x73 0x68    
+   \              0x20 0x65    
+   \              0x72 0x61    
+   \              0x73 0x65    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x5B    
+   \              0x41 0x44    
+   \              0x44 0x52    
+   \              0x5D 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x3A 0x20    
+   \              0x0A 0x00    
+   \       0x2A   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_61:
+   \        0x0   0x0A 0x41          DC8 "\012Available commands\012"
+   \              0x76 0x61    
+   \              0x69 0x6C    
+   \              0x61 0x62    
+   \              0x6C 0x65    
+   \              0x20 0x63    
+   \              0x6F 0x6D    
+   \              0x6D 0x61    
+   \              0x6E 0x64    
+   \              0x73 0x0A    
+   \              0x00         
+   \       0x15   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_62:
+   \        0x0   0x2D 0x2D          DC8 "------------------\012"
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x2D 0x2D    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_63:
+   \        0x0   0x25 0x73          DC8 "%s%s\012"
+   \              0x25 0x73    
+   \              0x0A 0x00    
+   \        0x6   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_64:
+   \        0x0   0x56 0x65          DC8 "Version: %d.%d.%d.%d\012"
+   \              0x72 0x73    
+   \              0x69 0x6F    
+   \              0x6E 0x3A    
+   \              0x20 0x25    
+   \              0x64 0x2E    
+   \              0x25 0x64    
+   \              0x2E 0x25    
+   \              0x64 0x2E    
+   \              0x25 0x64    
+   \              0x0A 0x00    
+   \       0x16   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_65:
+   \        0x0   0x54 0x68          DC8 "The params is:\012"
+   \              0x65 0x20    
+   \              0x70 0x61    
+   \              0x72 0x61    
+   \              0x6D 0x73    
+   \              0x20 0x69    
+   \              0x73 0x3A    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_66:
+   \        0x0   0x20 0x20          DC8 "    Param %d: %s\012"
+   \              0x20 0x20    
+   \              0x50 0x61    
+   \              0x72 0x61    
+   \              0x6D 0x20    
+   \              0x25 0x64    
+   \              0x3A 0x20    
+   \              0x25 0x73    
+   \              0x0A 0x00    
+   \       0x12   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \        0x0   0x0A 0x0A          DC8 "\012\012\012"
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_68:
+   \        0x0   0x4C 0x3A          DC8 "L: %d\012"
+   \              0x20 0x25    
+   \              0x64 0x0A    
+   \              0x00         
+   \        0x7   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_69:
+   \        0x0   0x73 0x75          DC8 "subcmd1"
+   \              0x62 0x63    
+   \              0x6D 0x64    
+   \              0x31 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_70:
+   \        0x0   0x70 0x61          DC8 "param"
+   \              0x72 0x61    
+   \              0x6D 0x00    
+   \        0x6   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_71:
+   \        0x0   0x45 0x78          DC8 "Exc: subcmd1 param"
+   \              0x63 0x3A    
+   \              0x20 0x73    
+   \              0x75 0x62    
+   \              0x63 0x6D    
+   \              0x64 0x31    
+   \              0x20 0x70    
+   \              0x61 0x72    
+   \              0x61 0x6D    
+   \              0x00         
+   \       0x13   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_72:
+   \        0x0   0x73 0x75          DC8 "subcmd2"
+   \              0x62 0x63    
+   \              0x6D 0x64    
+   \              0x32 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_73:
+   \        0x0   0x45 0x78          DC8 "Exc: subcmd2"
+   \              0x63 0x3A    
+   \              0x20 0x73    
+   \              0x75 0x62    
+   \              0x63 0x6D    
+   \              0x64 0x32    
+   \              0x00         
+   \        0xD   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_74:
+   \        0x0   0x3D 0x3D          DC8 "====== Sub commands ======\012"
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x20 0x53    
+   \              0x75 0x62    
+   \              0x20 0x63    
+   \              0x6F 0x6D    
+   \              0x6D 0x61    
+   \              0x6E 0x64    
+   \              0x73 0x20    
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x3D 0x3D    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_75:
+   \        0x0   0x20 0x6D          DC8 " mycmd subcmd1 param : Sub command description\012"
+   \              0x79 0x63    
+   \              0x6D 0x64    
+   \              0x20 0x73    
+   \              0x75 0x62    
+   \              0x63 0x6D    
+   \              0x64 0x31    
+   \              0x20 0x70    
+   \              0x61 0x72    
+   \              0x61 0x6D    
+   \              0x20 0x3A    
+   \              0x20 0x53    
+   \              0x75 0x62    
+   \              0x20 0x63    
+   \              0x6F 0x6D    
+   \              0x6D 0x61    
+   \              0x6E 0x64    
+   \              0x20 0x64    
+   \              0x65 0x73    
+   \              0x63 0x72    
+   \              0x69 0x70    
+   \              0x74 0x69    
+   \              0x6F 0x6E    
+   \              0x0A 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_76:
+   \        0x0   0x20 0x6D          DC8 " mycmd subcmd2       : Sub command description\012"
+   \              0x79 0x63    
+   \              0x6D 0x64    
+   \              0x20 0x73    
+   \              0x75 0x62    
+   \              0x63 0x6D    
+   \              0x64 0x32    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x20    
+   \              0x20 0x3A    
+   \              0x20 0x53    
+   \              0x75 0x62    
+   \              0x20 0x63    
+   \              0x6F 0x6D    
+   \              0x6D 0x61    
+   \              0x6E 0x64    
+   \              0x20 0x64    
+   \              0x65 0x73    
+   \              0x63 0x72    
+   \              0x69 0x70    
+   \              0x74 0x69    
+   \              0x6F 0x6E    
+   \              0x0A 0x00    
+    408          
+    409          
+    410          /** @} */
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       0   CmdLine_Init
+      16   Cmd_Hardware
+        16   -> Console_Out
+        16   -> HardwareType_GetValue
+        16   -> IsEqual
+      48   Cmd_IAP
+        48   -> Console_Out
+        48   -> IsEqual
+        48   -> UpdateDriver_Read
+        48   -> UpdateHandle_CheckIntegrity
+        48   -> UpdateHandle_EnterApplication
+        48   -> UpdateHandle_GetMaxFragmentSize
+        48   -> UpdateHandle_GetRunMode
+        48   -> UpdateHandle_StartErase
+        48   -> UpdateHandle_WriteProgram
+        48   -> __aeabi_memclr
+        48   -> atoi
+      24   Cmd_SetBlink
+        24   -> Console_Out
+        24   -> DeviceIndicatorLED_SetBlink
+        24   -> IsEqual
+        24   -> atoi
+      16   Cmd_demo
+        16   -> Console_Out
+        16   -> IsEqual
+      48   Cmd_flash
+        48   -> Console_Out
+        48   -> IsEqual
+        48   -> McuFlash_DeleteWrite
+        48   -> McuFlash_EraseSector
+        48   -> McuFlash_Read
+        48   -> McuFlash_Write
+        48   -> __aeabi_memclr
+        48   -> atoi
+      16   Cmd_help
+        16   -> Console_Out
+        16   -> System_Delay
+      16   Cmd_reset
+        16   -> Console_Out
+        16   -> System_Delay
+        16   -> System_Reset
+      24   Cmd_showparam
+        24   -> Console_Out
+      16   Cmd_trace
+        16   -> Console_Out
+        16   -> Trace_GetLevel
+        16   -> Trace_SetLevel
+        16   -> atoi
+      16   Cmd_version
+        16   -> Console_Out
+      16   Cmd_welcome
+        16   -> Console_Welcome
+      16   IsEqual
+        16   -> strcmp
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable10
+       4  ??DataTable10_1
+       4  ??DataTable10_10
+       4  ??DataTable10_11
+       4  ??DataTable10_12
+       4  ??DataTable10_13
+       4  ??DataTable10_14
+       4  ??DataTable10_15
+       4  ??DataTable10_16
+       4  ??DataTable10_17
+       4  ??DataTable10_18
+       4  ??DataTable10_19
+       4  ??DataTable10_2
+       4  ??DataTable10_20
+       4  ??DataTable10_21
+       4  ??DataTable10_22
+       4  ??DataTable10_23
+       4  ??DataTable10_24
+       4  ??DataTable10_25
+       4  ??DataTable10_26
+       4  ??DataTable10_27
+       4  ??DataTable10_28
+       4  ??DataTable10_29
+       4  ??DataTable10_3
+       4  ??DataTable10_30
+       4  ??DataTable10_31
+       4  ??DataTable10_32
+       4  ??DataTable10_33
+       4  ??DataTable10_34
+       4  ??DataTable10_35
+       4  ??DataTable10_36
+       4  ??DataTable10_37
+       4  ??DataTable10_38
+       4  ??DataTable10_39
+       4  ??DataTable10_4
+       4  ??DataTable10_40
+       4  ??DataTable10_41
+       4  ??DataTable10_42
+       4  ??DataTable10_43
+       4  ??DataTable10_44
+       4  ??DataTable10_45
+       4  ??DataTable10_46
+       4  ??DataTable10_47
+       4  ??DataTable10_48
+       4  ??DataTable10_49
+       4  ??DataTable10_5
+       4  ??DataTable10_50
+       4  ??DataTable10_51
+       4  ??DataTable10_6
+       4  ??DataTable10_7
+       4  ??DataTable10_8
+       4  ??DataTable10_9
+       4  ??DataTable3
+       4  ??DataTable3_1
+       4  ??DataTable3_2
+       4  ??DataTable3_3
+       4  ??DataTable4
+       4  ??DataTable9
+       8  ?_0
+      48  ?_1
+       8  ?_10
+      52  ?_11
+       8  ?_12
+      40  ?_13
+       4  ?_14
+      40  ?_15
+       8  ?_16
+      84  ?_17
+      12  ?_18
+      24  ?_19
+       8  ?_2
+       2  ?_20
+       2  ?_21
+      12  ?_22
+       8  ?_23
+      20  ?_24
+      36  ?_25
+      36  ?_26
+      16  ?_27
+      32  ?_28
+      40  ?_29
+      16  ?_3
+       8  ?_30
+       8  ?_31
+       8  ?_32
+       8  ?_33
+      32  ?_34
+       2  ?_35
+       8  ?_36
+       4  ?_37
+       8  ?_38
+       4  ?_39
+       8  ?_4
+       8  ?_40
+       4  ?_41
+      28  ?_42
+      16  ?_43
+      36  ?_44
+      36  ?_45
+      36  ?_46
+      36  ?_47
+      36  ?_48
+      36  ?_49
+      28  ?_5
+      20  ?_50
+      12  ?_51
+      20  ?_52
+      32  ?_53
+      16  ?_54
+      16  ?_55
+      32  ?_56
+      44  ?_57
+      44  ?_58
+      44  ?_59
+       8  ?_6
+      44  ?_60
+      24  ?_61
+      20  ?_62
+       8  ?_63
+      24  ?_64
+      16  ?_65
+      20  ?_66
+       4  ?_67
+       8  ?_68
+       8  ?_69
+      56  ?_7
+       8  ?_70
+      20  ?_71
+       8  ?_72
+      16  ?_73
+      28  ?_74
+      48  ?_75
+      48  ?_76
+       8  ?_8
+      20  ?_9
+       2  CmdLine_Init
+      92  Cmd_Hardware
+     448  Cmd_IAP
+     122  Cmd_SetBlink
+     120  Cmd_demo
+     402  Cmd_flash
+      56  Cmd_help
+      26  Cmd_reset
+      40  Cmd_showparam
+      44  Cmd_trace
+      28  Cmd_version
+      14  Cmd_welcome
+      28  IsEqual
+       8  g_kCmdLineVersion
+     168  g_kConsoleCmdTable
+
+ 
+ 1 862 bytes in section .rodata
+ 1 654 bytes in section .text
+ 
+ 1 654 bytes of CODE  memory
+ 1 862 bytes of CONST memory
+
+Errors: none
+Warnings: 1

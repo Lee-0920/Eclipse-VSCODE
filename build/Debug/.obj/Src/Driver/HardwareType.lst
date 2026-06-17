@@ -1,0 +1,588 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:13
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\Src\Driver\HardwareType.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\Src\Driver\HardwareType.lst --dependencies=m +
+#        -o .\build\Debug\.obj\Src\Driver\HardwareType.o
+#        .\Src\Driver\HardwareType.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\Src\Driver\HardwareType.lst
+#    Object file  =  .\build\Debug\.obj\Src\Driver\HardwareType.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\Src\Driver\HardwareType.c
+      1          /*
+      2           * HardwareFlag.c
+      3           *
+      4           *  Created on: 2020年4月10日
+      5           *      Author: Administrator
+      6           */
+      7          
+      8          #include "stm32f4xx.h"
+      9          #include <HardwareType.h>
+     10          
+     11          #define ADC_CHANNEL_NUM           1
+     12          #define ADDR_COLLECT_COUNT        10                 // 采集AD次数
+     13          #define DATA_FILTER_NUM(x)       (x/5)               // 数据过滤比例
+
+   \                                 In section .bss, align 4
+     14          static vu16 s_ADCData[ADDR_COLLECT_COUNT][ADC_CHANNEL_NUM];
+   \                     s_ADCData:
+   \        0x0                      DS8 20
+     15          
+     16          #define ADCx                      ADC1
+     17          #define ADCx_CLK                  RCC_APB2Periph_ADC1
+     18          
+     19          #define ADCx_CHANNELA_GPIO_CLK    RCC_AHB1Periph_GPIOC
+     20          #define ADC_CHANNELA              ADC_Channel_14
+     21          
+     22          #define GPIO_CHANNELA_PIN         GPIO_Pin_4
+     23          #define GPIO_CHANNELA_PORT        GPIOC
+     24          
+     25          
+     26          #define DMA_CHANNELx              DMA_Channel_0
+     27          #define DMA_STREAMx               DMA2_Stream4
+     28          #define DMA_STREAMx_IRQn          DMA2_Stream4_IRQn
+     29          #define DMA_STREAMx_IRQHANDLER    DMA2_Stream4_IRQHandler
+     30          
+     31          //#define HARDWARETYPE_BIT0_RCC       RCC_AHB1Periph_GPIOC
+     32          //#define HARDWARETYPE_BIT0_PORT      GPIOC
+     33          //#define HARDWARETYPE_BIT0_PIN       GPIO_Pin_4
+     34          //
+     35          //#define HARDWARETYPE_BIT1_RCC       RCC_AHB1Periph_GPIOC
+     36          //#define HARDWARETYPE_BIT1_PORT  	GPIOC
+     37          //#define HARDWARETYPE_BIT1_PIN       GPIO_Pin_13
+     38          
+     39          
+
+   \                                 In section .text, align 2, keep-with-next
+     40          static void ADDR_RCCConfiguration(void)
+     41          {
+   \                     ADDR_RCCConfiguration: (+1)
+   \        0x0   0xB580             PUSH     {R7,LR}
+     42              RCC_AHB1PeriphClockCmd(ADCx_CHANNELA_GPIO_CLK, ENABLE);
+   \        0x2   0x2101             MOVS     R1,#+1
+   \        0x4   0x2004             MOVS     R0,#+4
+   \        0x6   0x.... 0x....      BL       RCC_AHB1PeriphClockCmd
+     43              RCC_APB2PeriphClockCmd(ADCx_CLK, ENABLE);
+   \        0xA   0x2101             MOVS     R1,#+1
+   \        0xC   0xF44F 0x7080      MOV      R0,#+256
+   \       0x10   0x.... 0x....      BL       RCC_APB2PeriphClockCmd
+     44              RCC_AHB1PeriphClockCmd(RCC_AHB1Periph_DMA2, ENABLE);
+   \       0x14   0x2101             MOVS     R1,#+1
+   \       0x16   0xF45F 0x0080      MOVS     R0,#+4194304
+   \       0x1A   0x.... 0x....      BL       RCC_AHB1PeriphClockCmd
+     45          
+     46              RCC_APB2PeriphResetCmd(ADCx_CLK, ENABLE);
+   \       0x1E   0x2101             MOVS     R1,#+1
+   \       0x20   0xF44F 0x7080      MOV      R0,#+256
+   \       0x24   0x.... 0x....      BL       RCC_APB2PeriphResetCmd
+     47              RCC_APB2PeriphResetCmd(ADCx_CLK, DISABLE);
+   \       0x28   0x2100             MOVS     R1,#+0
+   \       0x2A   0xF44F 0x7080      MOV      R0,#+256
+   \       0x2E   0x.... 0x....      BL       RCC_APB2PeriphResetCmd
+     48          }
+   \       0x32   0xBD01             POP      {R0,PC}          ;; return
+     49          
+
+   \                                 In section .text, align 2, keep-with-next
+     50          static void ADDR_GPIOConfiguration(void)
+     51          {
+   \                     ADDR_GPIOConfiguration: (+1)
+   \        0x0   0xB5E0             PUSH     {R5-R7,LR}
+     52              GPIO_InitTypeDef GPIO_InitStructure;
+     53          
+     54              GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AN;
+   \        0x2   0x2003             MOVS     R0,#+3
+   \        0x4   0xF88D 0x0004      STRB     R0,[SP, #+4]
+     55              GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_NOPULL;
+   \        0x8   0x2000             MOVS     R0,#+0
+   \        0xA   0xF88D 0x0007      STRB     R0,[SP, #+7]
+     56              GPIO_InitStructure.GPIO_Pin = GPIO_CHANNELA_PIN;
+   \        0xE   0x2010             MOVS     R0,#+16
+   \       0x10   0x9000             STR      R0,[SP, #+0]
+     57              GPIO_Init(GPIO_CHANNELA_PORT, &GPIO_InitStructure);
+   \       0x12   0x4669             MOV      R1,SP
+   \       0x14   0x....             LDR.N    R0,??DataTable4  ;; 0x40020800
+   \       0x16   0x.... 0x....      BL       GPIO_Init
+     58          
+     59          }
+   \       0x1A   0xBD07             POP      {R0-R2,PC}       ;; return
+     60          
+
+   \                                 In section .text, align 2, keep-with-next
+     61          static void ADDR_DMAConfiguration(void)
+     62          {
+   \                     ADDR_DMAConfiguration: (+1)
+   \        0x0   0xB518             PUSH     {R3,R4,LR}
+   \        0x2   0xB08F             SUB      SP,SP,#+60
+     63              DMA_InitTypeDef DMA_InitStructure;
+     64          
+     65              DMA_DeInit(DMA_STREAMx);
+   \        0x4   0x....             LDR.N    R4,??DataTable4_1  ;; 0x40026470
+   \        0x6   0x0020             MOVS     R0,R4
+   \        0x8   0x.... 0x....      BL       DMA_DeInit
+     66              while (DMA_GetCmdStatus(DMA_STREAMx) != DISABLE)
+   \                     ??ADDR_DMAConfiguration_0: (+1)
+   \        0xC   0x0020             MOVS     R0,R4
+   \        0xE   0x.... 0x....      BL       DMA_GetCmdStatus
+   \       0x12   0x2800             CMP      R0,#+0
+   \       0x14   0xD1FA             BNE.N    ??ADDR_DMAConfiguration_0
+     67                  ; //等待 DMA 可配置
+     68          
+     69              DMA_InitStructure.DMA_Channel = DMA_CHANNELx; //设置 DMA 数据流对应的通道
+   \       0x16   0x2000             MOVS     R0,#+0
+   \       0x18   0x9000             STR      R0,[SP, #+0]
+     70              DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t) &ADC1->DR; //设置 DMA 传输的外设基地址
+   \       0x1A   0x....             LDR.N    R0,??DataTable4_2  ;; 0x4001204c
+   \       0x1C   0x9001             STR      R0,[SP, #+4]
+     71              DMA_InitStructure.DMA_Memory0BaseAddr = (uint32_t) &s_ADCData; //存放 DMA 传输数据的内存地址
+   \       0x1E   0x....             LDR.N    R0,??DataTable4_3
+   \       0x20   0x9002             STR      R0,[SP, #+8]
+     72              DMA_InitStructure.DMA_DIR = DMA_DIR_PeripheralToMemory; //设置数据传输方向
+   \       0x22   0x2000             MOVS     R0,#+0
+   \       0x24   0x9003             STR      R0,[SP, #+12]
+     73              DMA_InitStructure.DMA_BufferSize = ADC_CHANNEL_NUM * ADDR_COLLECT_COUNT; //设置一次传输数据量
+   \       0x26   0x200A             MOVS     R0,#+10
+   \       0x28   0x9004             STR      R0,[SP, #+16]
+     74              DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable; //设置传输数据的时候外设地址是不变
+   \       0x2A   0x2000             MOVS     R0,#+0
+   \       0x2C   0x9005             STR      R0,[SP, #+20]
+     75              DMA_InitStructure.DMA_MemoryInc = DMA_MemoryInc_Enable; //设置传输数据时候内存地址递增
+   \       0x2E   0xF44F 0x6080      MOV      R0,#+1024
+   \       0x32   0x9006             STR      R0,[SP, #+24]
+     76              DMA_InitStructure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_HalfWord; //设置外设的数据长度
+   \       0x34   0xF44F 0x6000      MOV      R0,#+2048
+   \       0x38   0x9007             STR      R0,[SP, #+28]
+     77              DMA_InitStructure.DMA_MemoryDataSize = DMA_MemoryDataSize_HalfWord; //设置内存的数据长度
+   \       0x3A   0xF44F 0x5000      MOV      R0,#+8192
+   \       0x3E   0x9008             STR      R0,[SP, #+32]
+     78              DMA_InitStructure.DMA_Mode = DMA_Mode_Circular; //设置 DMA 模式循环采集
+   \       0x40   0xF44F 0x7080      MOV      R0,#+256
+   \       0x44   0x9009             STR      R0,[SP, #+36]
+     79              DMA_InitStructure.DMA_Priority = DMA_Priority_Medium; //设置 DMA 通道的优先级
+   \       0x46   0xF45F 0x3080      MOVS     R0,#+65536
+   \       0x4A   0x900A             STR      R0,[SP, #+40]
+     80              DMA_InitStructure.DMA_FIFOMode = DMA_FIFOMode_Disable; //是否开启 FIFO 模式
+   \       0x4C   0x2000             MOVS     R0,#+0
+   \       0x4E   0x900B             STR      R0,[SP, #+44]
+     81              DMA_InitStructure.DMA_FIFOThreshold = DMA_FIFOThreshold_HalfFull; //用来选择 FIFO 阈值
+   \       0x50   0x2001             MOVS     R0,#+1
+   \       0x52   0x900C             STR      R0,[SP, #+48]
+     82              DMA_InitStructure.DMA_MemoryBurst = DMA_MemoryBurst_Single; //配置存储器突发传输配置
+   \       0x54   0x2000             MOVS     R0,#+0
+   \       0x56   0x900D             STR      R0,[SP, #+52]
+     83              DMA_InitStructure.DMA_PeripheralBurst = DMA_PeripheralBurst_Single; //配置外设突发传输配置
+   \       0x58   0x2000             MOVS     R0,#+0
+   \       0x5A   0x900E             STR      R0,[SP, #+56]
+     84              DMA_Init(DMA_STREAMx, &DMA_InitStructure);
+   \       0x5C   0x4669             MOV      R1,SP
+   \       0x5E   0x0020             MOVS     R0,R4
+   \       0x60   0x.... 0x....      BL       DMA_Init
+     85              DMA_Cmd(DMA_STREAMx, ENABLE);
+   \       0x64   0x2101             MOVS     R1,#+1
+   \       0x66   0x0020             MOVS     R0,R4
+   \       0x68   0x.... 0x....      BL       DMA_Cmd
+     86              while ((DMA_GetCmdStatus(DMA_STREAMx) != ENABLE))
+   \                     ??ADDR_DMAConfiguration_1: (+1)
+   \       0x6C   0x0020             MOVS     R0,R4
+   \       0x6E   0x.... 0x....      BL       DMA_GetCmdStatus
+   \       0x72   0x2801             CMP      R0,#+1
+   \       0x74   0xD1FA             BNE.N    ??ADDR_DMAConfiguration_1
+     87              {
+     88              }
+     89          }
+   \       0x76   0xB010             ADD      SP,SP,#+64
+   \       0x78   0xBD10             POP      {R4,PC}          ;; return
+     90          
+     91          
+     92          //ADC 的转换时间可以由以下公式计算： Tcovn = 采样时间 + 12 个周期
+     93          // 0.045us * (480 + 12 + 20) = 23.04us。
+
+   \                                 In section .text, align 2, keep-with-next
+     94          static void ADDR_ADCConfiguration(void)
+     95          {
+   \                     ADDR_ADCConfiguration: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0xB08A             SUB      SP,SP,#+40
+     96              ADC_CommonInitTypeDef ADC_CommonInitStructure;
+     97              ADC_InitTypeDef ADC_InitStructure;
+     98          
+     99              ADC_CommonInitStructure.ADC_Mode = ADC_Mode_Independent;//独立模式
+   \        0x4   0x2000             MOVS     R0,#+0
+   \        0x6   0x9006             STR      R0,[SP, #+24]
+    100              ADC_CommonInitStructure.ADC_TwoSamplingDelay = ADC_TwoSamplingDelay_20Cycles;//设置两个采样阶段之间的延迟周期数
+   \        0x8   0xF44F 0x6070      MOV      R0,#+3840
+   \        0xC   0x9009             STR      R0,[SP, #+36]
+    101              ADC_CommonInitStructure.ADC_DMAAccessMode = ADC_DMAAccessMode_Disabled;//DMA 模式禁止
+   \        0xE   0x2000             MOVS     R0,#+0
+   \       0x10   0x9008             STR      R0,[SP, #+32]
+    102              ADC_CommonInitStructure.ADC_Prescaler = ADC_Prescaler_Div8;//预分频为8分频，180M / 8 = 22.5M , 0.045us 最好不要超过36M
+   \       0x12   0xF45F 0x3040      MOVS     R0,#+196608
+   \       0x16   0x9007             STR      R0,[SP, #+28]
+    103              ADC_CommonInit(&ADC_CommonInitStructure);
+   \       0x18   0xA806             ADD      R0,SP,#+24
+   \       0x1A   0x.... 0x....      BL       ADC_CommonInit
+    104          
+    105              ADC_InitStructure.ADC_Resolution = ADC_Resolution_12b;//12 位模式
+   \       0x1E   0x2000             MOVS     R0,#+0
+   \       0x20   0x9000             STR      R0,[SP, #+0]
+    106              ADC_InitStructure.ADC_ScanConvMode = ENABLE;//扫描模式
+   \       0x22   0x2001             MOVS     R0,#+1
+   \       0x24   0xF88D 0x0004      STRB     R0,[SP, #+4]
+    107              ADC_InitStructure.ADC_ContinuousConvMode = ENABLE;//连续转换
+   \       0x28   0x2001             MOVS     R0,#+1
+   \       0x2A   0xF88D 0x0005      STRB     R0,[SP, #+5]
+    108              ADC_InitStructure.ADC_ExternalTrigConvEdge = ADC_ExternalTrigConvEdge_None;//禁止触发检测，使用软件触发
+   \       0x2E   0x2000             MOVS     R0,#+0
+   \       0x30   0x9002             STR      R0,[SP, #+8]
+    109              ADC_InitStructure.ADC_ExternalTrigConv = ADC_ExternalTrigConv_T1_CC1;
+   \       0x32   0x2000             MOVS     R0,#+0
+   \       0x34   0x9003             STR      R0,[SP, #+12]
+    110              ADC_InitStructure.ADC_DataAlign = ADC_DataAlign_Right;//右对齐
+   \       0x36   0x2000             MOVS     R0,#+0
+   \       0x38   0x9004             STR      R0,[SP, #+16]
+    111              ADC_InitStructure.ADC_NbrOfConversion = ADC_CHANNEL_NUM;//1 个转换在规则序列中
+   \       0x3A   0x2001             MOVS     R0,#+1
+   \       0x3C   0xF88D 0x0014      STRB     R0,[SP, #+20]
+    112              ADC_Init(ADCx, &ADC_InitStructure);
+   \       0x40   0x....             LDR.N    R4,??DataTable4_4  ;; 0x40012000
+   \       0x42   0x4669             MOV      R1,SP
+   \       0x44   0x0020             MOVS     R0,R4
+   \       0x46   0x.... 0x....      BL       ADC_Init
+    113          
+    114              ADC_RegularChannelConfig(ADCx, ADC_CHANNELA, 1, ADC_SampleTime_480Cycles);
+   \       0x4A   0x2307             MOVS     R3,#+7
+   \       0x4C   0x2201             MOVS     R2,#+1
+   \       0x4E   0x210E             MOVS     R1,#+14
+   \       0x50   0x0020             MOVS     R0,R4
+   \       0x52   0x.... 0x....      BL       ADC_RegularChannelConfig
+    115          
+    116              ADC_DMARequestAfterLastTransferCmd(ADCx, ENABLE);
+   \       0x56   0x2101             MOVS     R1,#+1
+   \       0x58   0x0020             MOVS     R0,R4
+   \       0x5A   0x.... 0x....      BL       ADC_DMARequestAfterLastTransferCmd
+    117          
+    118              ADC_DMACmd(ADCx, ENABLE);
+   \       0x5E   0x2101             MOVS     R1,#+1
+   \       0x60   0x0020             MOVS     R0,R4
+   \       0x62   0x.... 0x....      BL       ADC_DMACmd
+    119          
+    120              ADC_Cmd(ADCx, ENABLE);
+   \       0x66   0x2101             MOVS     R1,#+1
+   \       0x68   0x0020             MOVS     R0,R4
+   \       0x6A   0x.... 0x....      BL       ADC_Cmd
+    121          
+    122              ADC_SoftwareStartConv(ADCx);//使能指定ADC软件转换启动功能
+   \       0x6E   0x0020             MOVS     R0,R4
+   \       0x70   0x.... 0x....      BL       ADC_SoftwareStartConv
+    123          }
+   \       0x74   0xB00A             ADD      SP,SP,#+40
+   \       0x76   0xBD10             POP      {R4,PC}          ;; return
+    124          /**
+    125           * @brief 地址检测初始化
+    126           * @param
+    127           */
+
+   \                                 In section .text, align 2, keep-with-next
+    128          void ADDR_Init(void)
+    129          {
+   \                     ADDR_Init: (+1)
+   \        0x0   0xB580             PUSH     {R7,LR}
+    130          	ADDR_RCCConfiguration();
+   \        0x2   0x.... 0x....      BL       ADDR_RCCConfiguration
+    131          	ADDR_DMAConfiguration();
+   \        0x6   0x.... 0x....      BL       ADDR_DMAConfiguration
+    132          	ADDR_GPIOConfiguration();
+   \        0xA   0x.... 0x....      BL       ADDR_GPIOConfiguration
+    133          	ADDR_ADCConfiguration();
+   \        0xE   0x.... 0x....      BL       ADDR_ADCConfiguration
+    134          
+    135          }
+   \       0x12   0xBD01             POP      {R0,PC}          ;; return
+    136          
+    137          /**
+    138           * @brief 地址检测AD值
+    139           * @param
+    140           */
+
+   \                                 In section .text, align 2, keep-with-next
+    141          static uint16_t ADDR_ADFilter(uint16_t *temperatureAD)
+    142          {
+   \                     ADDR_ADFilter: (+1)
+   \        0x0   0xB4F0             PUSH     {R4-R7}
+   \        0x2   0x0001             MOVS     R1,R0
+    143              uint32_t i, j = 0;
+   \        0x4   0x2200             MOVS     R2,#+0
+    144              uint32_t temp = 0;
+   \        0x6   0x2300             MOVS     R3,#+0
+    145              uint32_t sumdata = 0;
+   \        0x8   0x2000             MOVS     R0,#+0
+    146              uint32_t filternum = 0;
+   \        0xA   0x2600             MOVS     R6,#+0
+    147          
+    148              filternum = DATA_FILTER_NUM(ADDR_COLLECT_COUNT);
+   \        0xC   0x2402             MOVS     R4,#+2
+    149          
+    150              // 冒泡
+    151              for (i = 1; i < ADDR_COLLECT_COUNT; i++)
+   \        0xE   0x2501             MOVS     R5,#+1
+   \                     ??ADDR_ADFilter_0: (+1)
+   \       0x10   0x2D0A             CMP      R5,#+10
+   \       0x12   0xD21C             BCS.N    ??ADDR_ADFilter_1
+    152              {
+    153                  for (j = ADDR_COLLECT_COUNT - 1; j >= i; j--)
+   \       0x14   0x2609             MOVS     R6,#+9
+   \       0x16   0x0032             MOVS     R2,R6
+   \                     ??ADDR_ADFilter_2: (+1)
+   \       0x18   0x42AA             CMP      R2,R5
+   \       0x1A   0xD316             BCC.N    ??ADDR_ADFilter_3
+    154                  {
+    155                      if (temperatureAD[j] < temperatureAD[j - 1])
+   \       0x1C   0xF831 0x6012      LDRH     R6,[R1, R2, LSL #+1]
+   \       0x20   0xEB01 0x0742      ADD      R7,R1,R2, LSL #+1
+   \       0x24   0xF837 0x7C02      LDRH     R7,[R7, #-2]
+   \       0x28   0x42BE             CMP      R6,R7
+   \       0x2A   0xD20C             BCS.N    ??ADDR_ADFilter_4
+    156                      {
+    157                          temp = temperatureAD[j - 1];
+   \       0x2C   0xEB01 0x0642      ADD      R6,R1,R2, LSL #+1
+   \       0x30   0xF836 0x6C02      LDRH     R6,[R6, #-2]
+   \       0x34   0x0033             MOVS     R3,R6
+    158                          temperatureAD[j - 1] = temperatureAD[j];
+   \       0x36   0xF831 0x6012      LDRH     R6,[R1, R2, LSL #+1]
+   \       0x3A   0xEB01 0x0742      ADD      R7,R1,R2, LSL #+1
+   \       0x3E   0xF827 0x6C02      STRH     R6,[R7, #-2]
+    159                          temperatureAD[j] = temp;
+   \       0x42   0xF821 0x3012      STRH     R3,[R1, R2, LSL #+1]
+    160                      }
+    161                  }
+   \                     ??ADDR_ADFilter_4: (+1)
+   \       0x46   0x1E52             SUBS     R2,R2,#+1
+   \       0x48   0xE7E6             B.N      ??ADDR_ADFilter_2
+    162              }
+   \                     ??ADDR_ADFilter_3: (+1)
+   \       0x4A   0x1C6D             ADDS     R5,R5,#+1
+   \       0x4C   0xE7E0             B.N      ??ADDR_ADFilter_0
+    163          
+    164              // 取平均值
+    165              for (i = filternum; i < ADDR_COLLECT_COUNT - filternum; i++)
+   \                     ??ADDR_ADFilter_1: (+1)
+   \       0x4E   0x0026             MOVS     R6,R4
+   \                     ??ADDR_ADFilter_5: (+1)
+   \       0x50   0xF1D4 0x050A      RSBS     R5,R4,#+10
+   \       0x54   0x42AE             CMP      R6,R5
+   \       0x56   0xD204             BCS.N    ??ADDR_ADFilter_6
+    166              {
+    167                  sumdata += temperatureAD[i];
+   \       0x58   0xF831 0x5016      LDRH     R5,[R1, R6, LSL #+1]
+   \       0x5C   0x1940             ADDS     R0,R0,R5
+    168              }
+   \       0x5E   0x1C76             ADDS     R6,R6,#+1
+   \       0x60   0xE7F6             B.N      ??ADDR_ADFilter_5
+    169              return (sumdata / (ADDR_COLLECT_COUNT - filternum * 2));
+   \                     ??ADDR_ADFilter_6: (+1)
+   \       0x62   0x0064             LSLS     R4,R4,#+1
+   \       0x64   0xF1D4 0x040A      RSBS     R4,R4,#+10
+   \       0x68   0xFBB0 0xF0F4      UDIV     R0,R0,R4
+   \       0x6C   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x6E   0xBCF0             POP      {R4-R7}
+   \       0x70   0x4770             BX       LR               ;; return
+    170          }
+    171          
+    172          
+    173          /**
+    174           * @brief 获取地址AD。
+    175           * @param
+    176           */
+
+   \                                 In section .text, align 2, keep-with-next
+    177          uint16_t ADDR_GetAD(uint8_t index)
+    178          {
+   \                     ADDR_GetAD: (+1)
+   \        0x0   0xB518             PUSH     {R3,R4,LR}
+   \        0x2   0xB085             SUB      SP,SP,#+20
+   \        0x4   0x0004             MOVS     R4,R0
+    179              uint16_t temperatureAD[ADDR_COLLECT_COUNT];
+    180              for (uint32_t i = 0; i < ADDR_COLLECT_COUNT; i++)
+   \        0x6   0x2000             MOVS     R0,#+0
+   \                     ??ADDR_GetAD_0: (+1)
+   \        0x8   0x280A             CMP      R0,#+10
+   \        0xA   0xD20B             BCS.N    ??ADDR_GetAD_1
+    181              {
+    182                  temperatureAD[i] = s_ADCData[i][index];
+   \        0xC   0x....             LDR.N    R1,??DataTable4_3
+   \        0xE   0xEB01 0x0140      ADD      R1,R1,R0, LSL #+1
+   \       0x12   0x0022             MOVS     R2,R4
+   \       0x14   0xB2D2             UXTB     R2,R2            ;; ZeroExt  R2,R2,#+24,#+24
+   \       0x16   0xF831 0x1012      LDRH     R1,[R1, R2, LSL #+1]
+   \       0x1A   0x466A             MOV      R2,SP
+   \       0x1C   0xF822 0x1010      STRH     R1,[R2, R0, LSL #+1]
+    183              }
+   \       0x20   0x1C40             ADDS     R0,R0,#+1
+   \       0x22   0xE7F1             B.N      ??ADDR_GetAD_0
+    184              return ADDR_ADFilter(temperatureAD);
+   \                     ??ADDR_GetAD_1: (+1)
+   \       0x24   0x4668             MOV      R0,SP
+   \       0x26   0x.... 0x....      BL       ADDR_ADFilter
+   \       0x2A   0xB006             ADD      SP,SP,#+24
+   \       0x2C   0xBD10             POP      {R4,PC}          ;; return
+    185          }
+    186          
+    187          
+    188          /**
+    189           * @brief 硬件板卡类型标记初始化
+    190           */
+
+   \                                 In section .text, align 2, keep-with-next
+    191          void HardwareType_Init(void)
+    192          {
+   \                     HardwareType_Init: (+1)
+   \        0x0   0xB580             PUSH     {R7,LR}
+    193          	ADDR_Init();
+   \        0x2   0x.... 0x....      BL       ADDR_Init
+    194          
+    195          }
+   \        0x6   0xBD01             POP      {R0,PC}          ;; return
+    196          
+    197          /**
+    198           * @brief 读取硬件版本标记
+    199           * @return 标记值
+    200           */
+
+   \                                 In section .text, align 2, keep-with-next
+    201          Uint8 HardwareType_GetValue(void)
+    202          {
+   \                     HardwareType_GetValue: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+    203              Uint8 value = 0;
+   \        0x2   0x2400             MOVS     R4,#+0
+    204              Uint16 AD = ADDR_GetAD(ADC_CHANNEL_NUM);
+   \        0x4   0x2001             MOVS     R0,#+1
+   \        0x6   0x.... 0x....      BL       ADDR_GetAD
+   \        0xA   0x0001             MOVS     R1,R0
+    205          
+    206              if(AD > (4095 * 0.2))
+   \        0xC   0x0008             MOVS     R0,R1
+   \        0xE   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x10   0xF5B0 0x7F4D      CMP      R0,#+820
+   \       0x14   0xD300             BCC.N    ??HardwareType_GetValue_0
+    207              {
+    208              	value += 1;
+   \       0x16   0x1C64             ADDS     R4,R4,#+1
+    209              }
+    210          
+    211              return value;
+   \                     ??HardwareType_GetValue_0: (+1)
+   \       0x18   0x0020             MOVS     R0,R4
+   \       0x1A   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x1C   0xBD10             POP      {R4,PC}          ;; return
+    212          }
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4:
+   \        0x0   0x4002'0800        DC32     0x40020800
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4_1:
+   \        0x0   0x4002'6470        DC32     0x40026470
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4_2:
+   \        0x0   0x4001'204C        DC32     0x4001204c
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4_3:
+   \        0x0   0x....'....        DC32     s_ADCData
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4_4:
+   \        0x0   0x4001'2000        DC32     0x40012000
+    213          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+      48   ADDR_ADCConfiguration
+        48   -> ADC_Cmd
+        48   -> ADC_CommonInit
+        48   -> ADC_DMACmd
+        48   -> ADC_DMARequestAfterLastTransferCmd
+        48   -> ADC_Init
+        48   -> ADC_RegularChannelConfig
+        48   -> ADC_SoftwareStartConv
+      16   ADDR_ADFilter
+      72   ADDR_DMAConfiguration
+        72   -> DMA_Cmd
+        72   -> DMA_DeInit
+        72   -> DMA_GetCmdStatus
+        72   -> DMA_Init
+      16   ADDR_GPIOConfiguration
+        16   -> GPIO_Init
+      32   ADDR_GetAD
+        32   -> ADDR_ADFilter
+       8   ADDR_Init
+         8   -> ADDR_ADCConfiguration
+         8   -> ADDR_DMAConfiguration
+         8   -> ADDR_GPIOConfiguration
+         8   -> ADDR_RCCConfiguration
+       8   ADDR_RCCConfiguration
+         8   -> RCC_AHB1PeriphClockCmd
+         8   -> RCC_APB2PeriphClockCmd
+         8   -> RCC_APB2PeriphResetCmd
+       8   HardwareType_GetValue
+         8   -> ADDR_GetAD
+       8   HardwareType_Init
+         8   -> ADDR_Init
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable4
+       4  ??DataTable4_1
+       4  ??DataTable4_2
+       4  ??DataTable4_3
+       4  ??DataTable4_4
+     120  ADDR_ADCConfiguration
+     114  ADDR_ADFilter
+     122  ADDR_DMAConfiguration
+      28  ADDR_GPIOConfiguration
+      46  ADDR_GetAD
+      20  ADDR_Init
+      52  ADDR_RCCConfiguration
+      30  HardwareType_GetValue
+       8  HardwareType_Init
+      20  s_ADCData
+
+ 
+  20 bytes in section .bss
+ 560 bytes in section .text
+ 
+ 560 bytes of CODE memory
+  20 bytes of DATA memory
+
+Errors: none
+Warnings: none

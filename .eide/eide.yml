@@ -1,0 +1,189 @@
+version: "4.1"
+name: DriveControllerBoot-PT72-COD
+type: ARM
+deviceName: STM32F427VITx
+packDir: .pack/Keil/STM32F4xx_DFP.2.14.0
+srcDirs:
+  - eCek
+  - FreeRTOS
+  - settings
+  - Src
+  - ../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/src
+virtualFolder:
+  name: <virtual_root>
+  files:
+    - path: startup_stm32f427x.s
+  folders: []
+dependenceList: []
+outDir: build
+miscInfo:
+  uid: ea4eb3e2e8c71b7117cb07aaa02b36fd
+targets:
+  Debug:
+    cppPreprocessAttrs:
+      defineList:
+        - USE_STDPERIPH_DRIVER=1
+        - STM32F427_437xx=1
+        - _CS_DEBUG
+        - _CS_TRACE_LEVEL=7
+        - bool=char
+        - STM32F427xx
+      incList:
+        - .
+        - ../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+        - ../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+        - ../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+        - c:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc
+        - c:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc/c
+        - FreeRTOS/include
+        - FreeRTOS/portable/IAR/ARM_CM4F
+        - Src
+        - eCek
+        - Src/CmdLine
+        - Src/DncpStack
+        - Src/DeviceUpdate
+        - Src/Driver
+        - Src/Manufacture
+        - Src/LuipApi
+      libList: []
+    excludeList:
+      - ../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/src/stm32f4xx_fsmc.c
+    settings: {}
+    toolchain: IAR_ARM
+    toolchainConfigMap:
+      GCC:
+        archExtensions: ""
+        cpuType: Cortex-M4
+        floatingPointHardware: none
+        options:
+          version: 5
+          afterBuildTasks: []
+          asm-compiler:
+            ASM_FLAGS: ""
+          beforeBuildTasks: []
+          c/cpp-compiler:
+            CXX_FLAGS: ""
+            C_FLAGS: ""
+            language-c: c11
+            language-cpp: c++11
+            one-elf-section-per-data: true
+            one-elf-section-per-function: true
+            optimization: level-debug
+            warnings: all-warnings
+          global:
+            $float-abi-type: hard
+            misc-control: []
+            not-use-syscalls: true
+            output-debug-info: enable
+            use-newlib-nano: true
+          linker:
+            $outputTaskExcludes:
+              - .bin
+            LD_FLAGS: ""
+            LIB_FLAGS: ""
+            output-format: elf
+            remove-unused-input-sections: true
+        scatterFilePath: ""
+        storageLayout:
+          RAM: []
+          ROM: []
+        useCustomScatterFile: true
+      IAR_ARM:
+        archExtensions: ""
+        cpuType: Cortex-M4
+        floatingPointHardware: single
+        options:
+          version: 1
+          afterBuildTasks: []
+          asm-compiler:
+            case-sensitive-user-symbols: true
+          beforeBuildTasks: []
+          c/cpp-compiler:
+            destroy-cpp-static-object: true
+            optimization: no
+          global:
+            endian-mode: little
+            output-debug-info: enable
+            printf-formatter: auto
+            runtime-lib: normal
+            scanf-formatter: auto
+          linker:
+            $outputTaskExcludes:
+              - .bin
+            auto-search-runtime-lib: true
+            config-defines: []
+            output-format: elf
+            perform-cpp-virtual-func-elimination: enable
+        scatterFilePath: stm32f4xx_flash.icf
+        storageLayout:
+          RAM: []
+          ROM: []
+        useCustomScatterFile: true
+    uploadConfigMap:
+      JLink:
+        baseAddr: ""
+        bin: ""
+        cpuInfo:
+          cpuName: "GD32F450VI"
+          vendor: "null"
+        otherCmds: ""
+        proType: 1
+        speed: 8000
+    uploader: JLink
+  Release:
+    cppPreprocessAttrs:
+      defineList: []
+      incList: []
+      libList: []
+    excludeList: []
+    settings: {}
+    toolchain: GCC
+    toolchainConfigMap:
+      GCC:
+        archExtensions: ""
+        cpuType: Cortex-M3
+        floatingPointHardware: none
+        options:
+          version: 5
+          afterBuildTasks: []
+          asm-compiler:
+            ASM_FLAGS: ""
+          beforeBuildTasks: []
+          c/cpp-compiler:
+            CXX_FLAGS: ""
+            C_FLAGS: ""
+            language-c: c11
+            language-cpp: c++11
+            one-elf-section-per-data: true
+            one-elf-section-per-function: true
+            optimization: level-debug
+            warnings: all-warnings
+          global:
+            $float-abi-type: hard
+            misc-control: []
+            not-use-syscalls: true
+            output-debug-info: enable
+            use-newlib-nano: true
+          linker:
+            $outputTaskExcludes:
+              - .bin
+            LD_FLAGS: ""
+            LIB_FLAGS: ""
+            output-format: elf
+            remove-unused-input-sections: true
+        scatterFilePath: ""
+        storageLayout:
+          RAM: []
+          ROM: []
+        useCustomScatterFile: true
+    uploadConfigMap:
+      JLink:
+        baseAddr: ""
+        bin: ""
+        cpuInfo:
+          cpuName: "null"
+          vendor: "null"
+        otherCmds: ""
+        proType: 1
+        speed: 8000
+    uploader: JLink

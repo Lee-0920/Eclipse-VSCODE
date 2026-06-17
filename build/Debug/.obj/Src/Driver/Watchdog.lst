@@ -1,0 +1,257 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:14
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\Src\Driver\Watchdog.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\Src\Driver\Watchdog.lst --dependencies=m + -o
+#        .\build\Debug\.obj\Src\Driver\Watchdog.o .\Src\Driver\Watchdog.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\Src\Driver\Watchdog.lst
+#    Object file  =  .\build\Debug\.obj\Src\Driver\Watchdog.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\Src\Driver\Watchdog.c
+      1          /*
+      2           * Watchdog.c
+      3           *
+      4           *  Created on: 2016年10月14日
+      5           *      Author: LIANG
+      6           */
+      7          
+      8          #include "stm32F4xx.h"
+      9          #include "Common/Types.h"
+     10          #include "SystemConfig.h"
+     11          #include <string.h>
+     12          
+     13          #define WATCHDOG_PRER    6//分频数:低3位有效
+     14          //分频因子 = 4 * 2 ^ PRER 最大值为256
+     15          #define WATCHDOG_RLR     1250//重装载值:低11位有效
+     16          //时间计算:tout = ((4 * 2 ^ PRER) * RLR) / 32 (ms)
+     17          
+     18          #define TIM_PERIOD         2499
+     19          #define TIM_PRESCALER      8999
+     20          #define WATCHDOG_TIM       TIM5
+     21          #define TIM_RCC            RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM5,ENABLE)
+     22          #define TIM_IRQN           TIM5_IRQn
+     23          #define TIM_HANDLER        TIM5_IRQHandler
+     24          //中断时间计算
+     25          //Tout= ((TIM_PERIOD + 1) * (TIM_PRESCALER + 1)) / Tclk
+     26          //Tclk 定时器的输入时钟频率（单位为 Mhz）,APB1为90M, APB2为180M
+     27          //TIM_PERIOD 重装载寄存器周期值
+     28          //TIM_PRESCALER 时钟频率的预分频值
+
+   \                                 In section .text, align 2, keep-with-next
+     29          static void Watchdog_Config(void)
+     30          {
+   \                     Watchdog_Config: (+1)
+   \        0x0   0xB580             PUSH     {R7,LR}
+     31              IWDG_WriteAccessCmd(IWDG_WriteAccess_Enable);//使能对寄存器 I 写操作
+   \        0x2   0xF245 0x5055      MOVW     R0,#+21845
+   \        0x6   0x.... 0x....      BL       IWDG_WriteAccessCmd
+     32              IWDG_SetPrescaler(WATCHDOG_PRER);//设置 IWDG 预分频值
+   \        0xA   0x2006             MOVS     R0,#+6
+   \        0xC   0x.... 0x....      BL       IWDG_SetPrescaler
+     33              IWDG_SetReload(WATCHDOG_RLR);//设置 IWDG 重装载值
+   \       0x10   0xF240 0x40E2      MOVW     R0,#+1250
+   \       0x14   0x.... 0x....      BL       IWDG_SetReload
+     34              IWDG_ReloadCounter();//按照 IWDG 重装载寄存器的值重装载 IWDG 计数器
+   \       0x18   0x.... 0x....      BL       IWDG_ReloadCounter
+     35              IWDG_Enable();
+   \       0x1C   0x.... 0x....      BL       IWDG_Enable
+     36          }
+   \       0x20   0xBD01             POP      {R0,PC}          ;; return
+     37          
+
+   \                                 In section .text, align 2, keep-with-next
+     38          static void Watchdog_Feed(void)
+     39          {
+   \                     Watchdog_Feed: (+1)
+   \        0x0   0xB580             PUSH     {R7,LR}
+     40              IWDG_ReloadCounter();
+   \        0x2   0x.... 0x....      BL       IWDG_ReloadCounter
+     41          }
+   \        0x6   0xBD01             POP      {R0,PC}          ;; return
+     42          
+
+   \                                 In section .text, align 2, keep-with-next
+     43          static void Watchdog_TIMInit(void)
+     44          {
+   \                     Watchdog_TIMInit: (+1)
+   \        0x0   0xB57F             PUSH     {R0-R6,LR}
+     45              TIM_TimeBaseInitTypeDef TIM_TimeBaseStructure;
+     46              NVIC_InitTypeDef NVIC_InitStructure;
+     47          
+     48              memset(&TIM_TimeBaseStructure, 0, sizeof(TIM_TimeBaseStructure));
+   \        0x2   0x240C             MOVS     R4,#+12
+   \        0x4   0x2500             MOVS     R5,#+0
+   \        0x6   0xAE01             ADD      R6,SP,#+4
+   \        0x8   0x002A             MOVS     R2,R5
+   \        0xA   0x0021             MOVS     R1,R4
+   \        0xC   0x0030             MOVS     R0,R6
+   \        0xE   0x.... 0x....      BL       __aeabi_memset
+     49              TIM_RCC;
+   \       0x12   0x2101             MOVS     R1,#+1
+   \       0x14   0x2008             MOVS     R0,#+8
+   \       0x16   0x.... 0x....      BL       RCC_APB1PeriphClockCmd
+     50          
+     51              TIM_TimeBaseStructure.TIM_Period = TIM_PERIOD;
+   \       0x1A   0xF640 0x10C3      MOVW     R0,#+2499
+   \       0x1E   0x9002             STR      R0,[SP, #+8]
+     52              TIM_TimeBaseStructure.TIM_CounterMode = TIM_CounterMode_Up;
+   \       0x20   0x2000             MOVS     R0,#+0
+   \       0x22   0xF8AD 0x0006      STRH     R0,[SP, #+6]
+     53              TIM_TimeBaseStructure.TIM_ClockDivision = 0;
+   \       0x26   0x2000             MOVS     R0,#+0
+   \       0x28   0xF8AD 0x000C      STRH     R0,[SP, #+12]
+     54              TIM_TimeBaseStructure.TIM_Prescaler = TIM_PRESCALER;
+   \       0x2C   0xF242 0x3027      MOVW     R0,#+8999
+   \       0x30   0xF8AD 0x0004      STRH     R0,[SP, #+4]
+     55              TIM_TimeBaseInit(WATCHDOG_TIM, &TIM_TimeBaseStructure);
+   \       0x34   0x....             LDR.N    R6,??DataTable2  ;; 0x40000c00
+   \       0x36   0xA901             ADD      R1,SP,#+4
+   \       0x38   0x0030             MOVS     R0,R6
+   \       0x3A   0x.... 0x....      BL       TIM_TimeBaseInit
+     56              TIM_ClearFlag(WATCHDOG_TIM, TIM_IT_Update); //避免定时器启动时进入中断服务程序
+   \       0x3E   0x2101             MOVS     R1,#+1
+   \       0x40   0x0030             MOVS     R0,R6
+   \       0x42   0x.... 0x....      BL       TIM_ClearFlag
+     57              TIM_ITConfig(WATCHDOG_TIM, TIM_IT_Update, ENABLE);
+   \       0x46   0x2201             MOVS     R2,#+1
+   \       0x48   0x2101             MOVS     R1,#+1
+   \       0x4A   0x0030             MOVS     R0,R6
+   \       0x4C   0x.... 0x....      BL       TIM_ITConfig
+     58          
+     59              NVIC_InitStructure.NVIC_IRQChannel = TIM_IRQN;
+   \       0x50   0x2032             MOVS     R0,#+50
+   \       0x52   0xF88D 0x0000      STRB     R0,[SP, #+0]
+     60              NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
+   \       0x56   0x2001             MOVS     R0,#+1
+   \       0x58   0xF88D 0x0003      STRB     R0,[SP, #+3]
+     61              NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = WATCHDOG_IRQ_PRIORITY;
+   \       0x5C   0x2003             MOVS     R0,#+3
+   \       0x5E   0xF88D 0x0001      STRB     R0,[SP, #+1]
+     62              NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;
+   \       0x62   0x2000             MOVS     R0,#+0
+   \       0x64   0xF88D 0x0002      STRB     R0,[SP, #+2]
+     63              NVIC_Init(&NVIC_InitStructure);
+   \       0x68   0x4668             MOV      R0,SP
+   \       0x6A   0x.... 0x....      BL       NVIC_Init
+     64          
+     65              TIM_Cmd(WATCHDOG_TIM,ENABLE);
+   \       0x6E   0x2101             MOVS     R1,#+1
+   \       0x70   0x0030             MOVS     R0,R6
+   \       0x72   0x.... 0x....      BL       TIM_Cmd
+     66          }
+   \       0x76   0xBD7F             POP      {R0-R6,PC}       ;; return
+     67          
+
+   \                                 In section .text, align 2, keep-with-next
+     68          void Watchdog_Init(void)
+     69          {
+   \                     Watchdog_Init: (+1)
+   \        0x0   0xB580             PUSH     {R7,LR}
+     70              Watchdog_Config();
+   \        0x2   0x.... 0x....      BL       Watchdog_Config
+     71              Watchdog_TIMInit();
+   \        0x6   0x.... 0x....      BL       Watchdog_TIMInit
+     72          }
+   \        0xA   0xBD01             POP      {R0,PC}          ;; return
+     73          
+
+   \                                 In section .text, align 2, keep-with-next
+     74          void TIM_HANDLER(void)
+     75          {
+   \                     TIM5_IRQHandler: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+     76              if(TIM_GetITStatus(WATCHDOG_TIM, TIM_IT_Update) != RESET)
+   \        0x2   0x....             LDR.N    R4,??DataTable2  ;; 0x40000c00
+   \        0x4   0x2101             MOVS     R1,#+1
+   \        0x6   0x0020             MOVS     R0,R4
+   \        0x8   0x.... 0x....      BL       TIM_GetITStatus
+   \        0xC   0x2800             CMP      R0,#+0
+   \        0xE   0xD005             BEQ.N    ??TIM5_IRQHandler_0
+     77              {
+     78                  TIM_ClearITPendingBit(WATCHDOG_TIM, TIM_IT_Update);
+   \       0x10   0x2101             MOVS     R1,#+1
+   \       0x12   0x0020             MOVS     R0,R4
+   \       0x14   0x.... 0x....      BL       TIM_ClearITPendingBit
+     79                  Watchdog_Feed();
+   \       0x18   0x.... 0x....      BL       Watchdog_Feed
+     80              }
+     81          }
+   \                     ??TIM5_IRQHandler_0: (+1)
+   \       0x1C   0xBD10             POP      {R4,PC}          ;; return
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable2:
+   \        0x0   0x4000'0C00        DC32     0x40000c00
+     82          
+     83          
+     84          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       8   TIM5_IRQHandler
+         8   -> TIM_ClearITPendingBit
+         8   -> TIM_GetITStatus
+         8   -> Watchdog_Feed
+       8   Watchdog_Config
+         8   -> IWDG_Enable
+         8   -> IWDG_ReloadCounter
+         8   -> IWDG_SetPrescaler
+         8   -> IWDG_SetReload
+         8   -> IWDG_WriteAccessCmd
+       8   Watchdog_Feed
+         8   -> IWDG_ReloadCounter
+       8   Watchdog_Init
+         8   -> Watchdog_Config
+         8   -> Watchdog_TIMInit
+      32   Watchdog_TIMInit
+        32   -> NVIC_Init
+        32   -> RCC_APB1PeriphClockCmd
+        32   -> TIM_ClearFlag
+        32   -> TIM_Cmd
+        32   -> TIM_ITConfig
+        32   -> TIM_TimeBaseInit
+        32   -> __aeabi_memset
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable2
+      30  TIM5_IRQHandler
+      34  Watchdog_Config
+       8  Watchdog_Feed
+      12  Watchdog_Init
+     120  Watchdog_TIMInit
+
+ 
+ 208 bytes in section .text
+ 
+ 208 bytes of CODE memory
+
+Errors: none
+Warnings: none

@@ -1,0 +1,291 @@
+###############################################################################
+#                                                                             #
+#     IAR Assembler V8.30.1.114/W32 for ARM 17/Jun/2026  09:42:04             #
+#     Copyright 1999-2018 IAR Systems AB.                                     #
+#                                                                             #
+#           Source file   =  d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\FreeRTOS\portable\IAR\ARM_CM4F\portasm.s#
+#           List file     =  d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F\portasm.lst#
+#           Object file   =  d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F\portasm.o#
+#           Command line  =  -S -w+ -I.                                       #
+#                            -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include #
+#                            -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include #
+#                            -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc #
+#                            -Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc #
+#                            -Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc/c #
+#                            -IFreeRTOS/include                               #
+#                            -IFreeRTOS/portable/IAR/ARM_CM4F -ISrc -IeCek    #
+#                            -ISrc/CmdLine -ISrc/DncpStack                    #
+#                            -ISrc/DeviceUpdate -ISrc/Driver                  #
+#                            -ISrc/Manufacture -ISrc/LuipApi                  #
+#                            -Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib #
+#                            --thumb --cpu Cortex-M4 --fpu VFPv4_sp --endian  #
+#                            little -r -s+ -l                                 #
+#                            .\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F\portasm.lst #
+#                            -o                                               #
+#                            .\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F\portasm.o #
+#                            .\FreeRTOS\portable\IAR\ARM_CM4F\portasm.s       #
+#                                                                             #
+###############################################################################
+
+    1                           /*
+    2                               FreeRTOS V8.2.1 - Copyright (C) 2015 Real
+                                 Time Engineers Ltd.
+    3                               All rights reserved
+    4                           
+    5                               VISIT http://www.FreeRTOS.org TO ENSURE
+                                 YOU ARE USING THE LATEST VERSION.
+    6                           
+    7                               This file is part of the FreeRTOS
+                                 distribution.
+    8                           
+    9                               FreeRTOS is free software; you can
+                                 redistribute it and/or modify it under
+   10                               the terms of the GNU General Public
+                                 License (version 2) as published by the
+   11                               Free Software Foundation >>!AND MODIFIED
+                                 BY!<< the FreeRTOS exception.
+   12                           
+   13                               ******************************************
+                                *********************************
+   14                               >>!   NOTE: The modification to the GPL is
+                                 included to allow you to     !<<
+   15                               >>!   distribute a combined work that
+                                 includes FreeRTOS without being   !<<
+   16                               >>!   obliged to provide the source code
+                                 for proprietary components     !<<
+   17                               >>!   outside of the FreeRTOS kernel.     
+                                                              !<<
+   18                               ******************************************
+                                *********************************
+   19                           
+   20                               FreeRTOS is distributed in the hope that
+                                 it will be useful, but WITHOUT ANY
+   21                               WARRANTY; without even the implied
+                                 warranty of MERCHANTABILITY or FITNESS
+   22                               FOR A PARTICULAR PURPOSE.  Full license
+                                 text is available on the following
+   23                               link: http://www.freertos.org/a00114.html
+   24                           
+   25                               ******************************************
+                                *********************************
+   26                                *                                        
+                                                               *
+   27                                *    FreeRTOS provides completely free
+                                 yet professionally developed,    *
+   28                                *    robust, strictly quality controlled,
+                                 supported, and cross          *
+   29                                *    platform software that is more than
+                                 just the market leader, it     *
+   30                                *    is the industry's de facto standard.
+                                                               *
+   31                                *                                        
+                                                               *
+   32                                *    Help yourself get started quickly
+                                 while simultaneously helping     *
+   33                                *    to support the FreeRTOS project by
+                                 purchasing a FreeRTOS           *
+   34                                *    tutorial book, reference manual, or
+                                 both:                          *
+   35                                *    http://www.FreeRTOS.org/Documentatio
+                                n                              *
+   36                                *                                        
+                                                               *
+   37                               ******************************************
+                                *********************************
+   38                           
+   39                               http://www.FreeRTOS.org/FAQHelp.html -
+                                 Having a problem?  Start by reading
+   40                               the FAQ page "My application does not run,
+                                 what could be wrong?".  Have you
+   41                               defined configASSERT()?
+   42                           
+   43                               http://www.FreeRTOS.org/support - In
+                                 return for receiving this top quality
+   44                               embedded software for free we request you
+                                 assist our global community by
+   45                               participating in the support forum.
+   46                           
+   47                               http://www.FreeRTOS.org/training -
+                                 Investing in training allows your team
+                                 to
+   48                               be as productive as possible as early as
+                                 possible.  Now you can receive
+   49                               FreeRTOS training directly from Richard
+                                 Barry, CEO of Real Time Engineers
+   50                               Ltd, and the world's leading authority on
+                                 the world's leading RTOS.
+   51                           
+   52                               http://www.FreeRTOS.org/plus - A selection
+                                 of FreeRTOS ecosystem products,
+   53                               including FreeRTOS+Trace - an indispensabl
+                                e productivity tool, a DOS
+   54                               compatible FAT file system, and our tiny
+                                 thread aware UDP/IP stack.
+   55                           
+   56                               http://www.FreeRTOS.org/labs - Where new
+                                 FreeRTOS products go to incubate.
+   57                               Come and try FreeRTOS+TCP, our new open
+                                 source TCP/IP stack for FreeRTOS.
+   58                           
+   59                               http://www.OpenRTOS.com - Real Time
+                                 Engineers ltd. license FreeRTOS to High
+   60                               Integrity Systems ltd. to sell under the
+                                 OpenRTOS brand.  Low cost OpenRTOS
+   61                               licenses offer ticketed support,
+                                 indemnification and commercial middleware.
+   62                           
+   63                               http://www.SafeRTOS.com - High Integrity
+                                 Systems also provide a safety
+   64                               engineered and independently SIL3
+                                 certified version for use in safety and
+   65                               mission critical applications that require
+                                 provable dependability.
+   66                           
+   67                               1 tab == 4 spaces!
+   68                           */
+   69                           
+   70                           #include <FreeRTOSConfig.h>
+   71                           
+   72                                   RSEG    CODE:CODE(2)
+   73                                   thumb
+   74                           
+   75                                   EXTERN pxCurrentTCB
+   76                                   EXTERN vTaskSwitchContext
+   77                           
+   78                                   PUBLIC xPortPendSVHandler
+   79                                   PUBLIC vPortSVCHandler
+   80                                   PUBLIC vPortStartFirstTask
+   81                                   PUBLIC vPortEnableVFP
+   82                           
+   83                           
+   84                           /*--------------------------------------------
+                                ---------------*/
+   85                           
+   86                           xPortPendSVHandler:
+   87    00000000 EFF30980              mrs r0, psp
+   88    00000004 BFF36F8F              isb
+   89                                   /* Get the location of the current
+                                 TCB. */
+   90    00000008 244B                  ldr     r3, =pxCurrentTCB
+   91    0000000A 1A68                  ldr     r2, [r3]
+   92                           
+   93                                   /* Is the task using the FPU context? 
+                                 If so, push high vfp registers. */
+   94    0000000C 1EF0100F              tst r14, #0x10
+   95    00000010 08BF                  it eq
+   96    00000012 20ED108A              vstmdbeq r0!, {s16-s31}
+   97                           
+   98                                   /* Save the core registers. */
+   99    00000016 20E9F04F              stmdb r0!, {r4-r11, r14}
+  100                           
+  101                                   /* Save the new top of stack into the
+                                 first member of the TCB. */
+  102    0000001A 1060                  str r0, [r2]
+  103                           
+  104    0000001C 08B4                  stmdb sp!, {r3}
+  105    0000001E 4FF05000              mov r0, #configMAX_SYSCALL_INTERRUPT_PR
+                                                 IORITY
+  106    00000022 80F31188              msr basepri, r0
+  107    00000026 BFF34F8F              dsb
+  108    0000002A BFF36F8F              isb
+  109    0000002E ........              bl vTaskSwitchContext
+  110    00000032 4FF00000              mov r0, #0
+  111    00000036 80F31188              msr basepri, r0
+  112    0000003A 08BC                  ldmia sp!, {r3}
+  113                           
+  114                                   /* The first item in pxCurrentTCB is
+                                 the task top of stack. */
+  115    0000003C 1968                  ldr r1, [r3]
+  116    0000003E 0868                  ldr r0, [r1]
+  117                           
+  118                                   /* Pop the core registers. */
+  119    00000040 B0E8F04F              ldmia r0!, {r4-r11, r14}
+  120                           
+  121                                   /* Is the task using the FPU context? 
+                                 If so, pop the high vfp registers
+  122                                   too. */
+  123    00000044 1EF0100F              tst r14, #0x10
+  124    00000048 08BF                  it eq
+  125    0000004A B0EC108A              vldmiaeq r0!, {s16-s31}
+  126                           
+  127    0000004E 80F30988              msr psp, r0
+  128    00000052 BFF36F8F              isb
+  129                                   #ifdef WORKAROUND_PMU_CM001 /* XMC4000
+                                 specific errata */
+  130                                           #if WORKAROUND_PMU_CM001 ==
+                                 1
+  133                                           #endif
+  134                                   #endif
+  135                           
+  136    00000056 7047                  bx r14
+  137                           
+  138                           
+  139                           /*--------------------------------------------
+                                ---------------*/
+  140                           
+  141                           vPortSVCHandler:
+  142                                   /* Get the location of the current
+                                 TCB. */
+  143    00000058 104B                  ldr     r3, =pxCurrentTCB
+  144    0000005A 1968                  ldr r1, [r3]
+  145    0000005C 0868                  ldr r0, [r1]
+  146                                   /* Pop the core registers. */
+  147    0000005E B0E8F04F              ldmia r0!, {r4-r11, r14}
+  148    00000062 80F30988              msr psp, r0
+  149    00000066 BFF36F8F              isb
+  150    0000006A 4FF00000              mov r0, #0
+  151    0000006E 80F31188              msr     basepri, r0
+  152    00000072 7047                  bx r14
+  153                           
+  154                           /*--------------------------------------------
+                                ---------------*/
+  155                           
+  156                           vPortStartFirstTask
+  157                                   /* Use the NVIC offset register to
+                                 locate the stack. */
+  158    00000074 0A48                  ldr r0, =0xE000ED08
+  159    00000076 0068                  ldr r0, [r0]
+  160    00000078 0068                  ldr r0, [r0]
+  161                                   /* Set the msp back to the start of
+                                 the stack. */
+  162    0000007A 80F30888              msr msp, r0
+  163                                   /* Call SVC to start the first task.
+                                 */
+  164    0000007E 62B6                  cpsie i
+  165    00000080 61B6                  cpsie f
+  166    00000082 BFF34F8F              dsb
+  167    00000086 BFF36F8F              isb
+  168    0000008A 00DF                  svc 0
+  169                           
+  170                           /*--------------------------------------------
+                                ---------------*/
+  171                           
+  172                           vPortEnableVFP:
+  173                                   /* The FPU enable bits are in the
+                                 CPACR. */
+  174    0000008C DFF81400              ldr.w r0, =0xE000ED88
+  175    00000090 0168                  ldr     r1, [r0]
+  176                           
+  177                                   /* Enable CP10 and CP11 coprocessors,
+                                 then save back. */
+  178    00000092 41F47001              orr     r1, r1, #( 0xf << 20 )
+  179    00000096 0160                  str r1, [r0]
+  180    00000098 7047                  bx      r14
+  181                           
+  182                           
+  183                           
+  183.1                                  TABLE
+  183.2  0000009C ........              Reference on line 90,143
+  183.3  000000A0 08ED00E0              Reference on line 158
+  183.4  000000A4 88ED00E0              Reference on line 174
+  184                                   END
+##############################
+#           CRC:0            #
+#        Errors:   0         #
+#        Warnings: 0         #
+#         Bytes: 168         #
+##############################
+
+
+
+

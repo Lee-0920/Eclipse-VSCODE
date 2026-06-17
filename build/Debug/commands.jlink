@@ -1,0 +1,6 @@
+r
+halt
+loadfile "d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\DriveControllerBoot-PT72-COD.hex"
+r
+go
+exit

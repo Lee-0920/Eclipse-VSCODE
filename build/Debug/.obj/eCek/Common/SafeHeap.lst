@@ -1,0 +1,111 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:14
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\eCek\Common\SafeHeap.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\eCek\Common\SafeHeap.lst --dependencies=m + -o
+#        .\build\Debug\.obj\eCek\Common\SafeHeap.o .\eCek\Common\SafeHeap.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\eCek\Common\SafeHeap.lst
+#    Object file  =  .\build\Debug\.obj\eCek\Common\SafeHeap.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\eCek\Common\SafeHeap.c
+      1          /**
+      2           * @addtogroup module_Common
+      3           * @{
+      4           */
+      5          
+      6          /**
+      7          * @file
+      8          * @brief 安全堆管理。
+      9          * @details 提供安全堆内存管理（如分配和释放）接口。
+     10           * @version 1.0.0
+     11           * @author kim.xiejinqiang
+     12           * @date 2012-12-29
+     13           */
+     14          
+     15          #include <stdlib.h>
+     16          
+     17          #include "Common/SafeHeap.h"
+     18          
+     19          
+
+   \                                 In section .text, align 2, keep-with-next
+     20          void * SafeHeap_Alloc(unsigned int bytes)
+     21          {
+   \                     SafeHeap_Alloc: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+     22              void * data;
+     23          
+     24              // 关中断保护（嵌入式C库内存分配函数不可重入）
+     25              data = malloc(bytes);
+   \        0x4   0x0020             MOVS     R0,R4
+   \        0x6   0x.... 0x....      BL       malloc
+     26          
+     27              return data;
+   \        0xA   0xBD10             POP      {R4,PC}          ;; return
+     28          }
+     29          
+     30          
+
+   \                                 In section .text, align 2, keep-with-next
+     31          void SafeHeap_Free(void * data)
+     32          {
+   \                     SafeHeap_Free: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+     33              // 关中断保护（嵌入式C库内存分配函数不可重入）
+     34              free(data);
+   \        0x4   0x0020             MOVS     R0,R4
+   \        0x6   0x.... 0x....      BL       free
+     35          }
+   \        0xA   0xBD10             POP      {R4,PC}          ;; return
+     36          
+     37          
+     38          /** @} */
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       8   SafeHeap_Alloc
+         8   -> malloc
+       8   SafeHeap_Free
+         8   -> free
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+      12  SafeHeap_Alloc
+      12  SafeHeap_Free
+
+ 
+ 24 bytes in section .text
+ 
+ 24 bytes of CODE memory
+
+Errors: none
+Warnings: none

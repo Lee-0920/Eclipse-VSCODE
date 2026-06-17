@@ -1,0 +1,946 @@
+###############################################################################
+#                                                                             #
+#     IAR Assembler V8.30.1.114/W32 for ARM 17/Jun/2026  09:42:04             #
+#     Copyright 1999-2018 IAR Systems AB.                                     #
+#                                                                             #
+#           Source file   =  d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\startup_stm32f427x.s#
+#           List file     =  d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\startup_stm32f427x.lst#
+#           Object file   =  d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\startup_stm32f427x.o#
+#           Command line  =  -S -w+ -I.                                       #
+#                            -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include #
+#                            -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include #
+#                            -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc #
+#                            -Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc #
+#                            -Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc/c #
+#                            -IFreeRTOS/include                               #
+#                            -IFreeRTOS/portable/IAR/ARM_CM4F -ISrc -IeCek    #
+#                            -ISrc/CmdLine -ISrc/DncpStack                    #
+#                            -ISrc/DeviceUpdate -ISrc/Driver                  #
+#                            -ISrc/Manufacture -ISrc/LuipApi                  #
+#                            -Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib #
+#                            --thumb --cpu Cortex-M4 --fpu VFPv4_sp --endian  #
+#                            little -r -s+ -l                                 #
+#                            .\build\Debug\.obj\startup_stm32f427x.lst -o     #
+#                            .\build\Debug\.obj\startup_stm32f427x.o          #
+#                            .\startup_stm32f427x.s                           #
+#                                                                             #
+###############################################################################
+
+    1                           ;/******************** (C) COPYRIGHT 2015
+                                 STMicroelectronics ********************
+    2                           ;* File Name          : startup_stm32f427x.s
+    3                           ;* Author             : MCD Application
+                                 Team
+    4                           ;* @version           : V1.6.1
+    5                           ;* @date              : 21-October-2015
+    6                           ;* Description        : STM32F427xx/437xx
+                                 devices vector table for EWARM toolchain.
+    7                           ;*                      Same as startup_stm32f
+                                42_43xxx.s and maintained for legacy purpose
+    8                           ;*                      This module performs:
+    9                           ;*                      - Set the initial
+                                 SP
+   10                           ;*                      - Set the initial PC
+                                 == _iar_program_start,
+   11                           ;*                      - Set the vector table
+                                 entries with the exceptions ISR 
+   12                           ;*                        address.
+   13                           ;*                      - Configure the system
+                                 clock and the external SRAM/SDRAM mounted
+                                 
+   14                           ;*                        on STM324x7I-EVAL
+                                 boards to be used as data memory  
+   15                           ;*                        (optional, to be
+                                 enabled by user)
+   16                           ;*                      - Branches to main in
+                                 the C library (which eventually
+   17                           ;*                        calls main()).
+   18                           ;*                      After Reset the
+                                 Cortex-M4 processor is in Thread mode,
+   19                           ;*                      priority is Privileged
+                                , and the Stack is set to Main.
+   20                           ;*********************************************
+                                ***********************************
+   21                           ;* 
+   22                           ;* Licensed under MCD-ST Liberty SW License
+                                 Agreement V2, (the "License");
+   23                           ;* You may not use this file except in
+                                 compliance with the License.
+   24                           ;* You may obtain a copy of the License
+                                 at:
+   25                           ;* 
+   26                           ;*        http://www.st.com/software_license_a
+                                greement_liberty_v2
+   27                           ;* 
+   28                           ;* Unless required by applicable law or agreed
+                                 to in writing, software 
+   29                           ;* distributed under the License is distribute
+                                d on an "AS IS" BASIS, 
+   30                           ;* WITHOUT WARRANTIES OR CONDITIONS OF ANY
+                                 KIND, either express or implied.
+   31                           ;* See the License for the specific language
+                                 governing permissions and
+   32                           ;* limitations under the License.
+   33                           ;* 
+   34                           ;*********************************************
+                                **********************************/
+   35                           ;
+   36                           ;
+   37                           ; The modules in this file are included in the
+                                 libraries, and may be replaced
+   38                           ; by any user-defined modules that define the
+                                 PUBLIC symbol _program_start or
+   39                           ; a user defined start symbol.
+   40                           ; To override the cstartup defined in the
+                                 library, simply add your modified
+   41                           ; version to the workbench project.
+   42                           ;
+   43                           ; The vector table is normally located at
+                                 address 0.
+   44                           ; When debugging in RAM, it can be located in
+                                 RAM, aligned to at least 2^6.
+   45                           ; The name "__vector_table" has special
+                                 meaning for C-SPY:
+   46                           ; it is where the SP start value is found, and
+                                 the NVIC vector
+   47                           ; table register (VTOR) is initialized to this
+                                 address if != 0.
+   48                           ;
+   49                           ; Cortex-M version
+   50                           ;
+   51                           
+   52                                   MODULE  ?cstartup
+   53                           
+   54                                   ;; Forward declaration of sections.
+   55                                   SECTION CSTACK:DATA:NOROOT(3)
+   56                           
+   57                                   SECTION .intvec:CODE:NOROOT(2)
+   58                           
+   59                                   EXTERN  __iar_program_start
+   60                                   EXTERN  xPortSysTickHandler
+   61                                   EXTERN  LaiRS485_IntHandle
+   62                                   EXTERN  SystemInit
+   63                                   PUBLIC  __vector_table
+   64                           
+   65                                   DATA
+   66                           __vector_table
+   67    00000000 ........              DCD     sfe(CSTACK)
+   68    00000004 ........              DCD     Reset_Handler             ;
+  Reset Handler
+   69                           
+   70    00000008 ........              DCD     NMI_Handler               ; NMI
+  Handler
+   71    0000000C ........              DCD     HardFault_Handler         ;
+  Hard Fault Handler
+   72    00000010 ........              DCD     MemManage_Handler         ; MPU
+  Fault Handler
+   73    00000014 ........              DCD     BusFault_Handler          ; Bus
+  Fault Handler
+   74    00000018 ........              DCD     UsageFault_Handler        ;
+  Usage Fault Handler
+   75    0000001C 00000000              DCD     0                         ;
+  Reserved
+   76    00000020 00000000              DCD     0                         ;
+  Reserved
+   77    00000024 00000000              DCD     0                         ;
+  Reserved
+   78    00000028 00000000              DCD     0                         ;
+  Reserved
+   79    0000002C ........              DCD     SVC_Handler               ;
+  SVCall Handler
+   80    00000030 ........              DCD     DebugMon_Handler          ;
+  Debug Monitor Handler
+   81    00000034 00000000              DCD     0                         ;
+  Reserved
+   82    00000038 ........              DCD     PendSV_Handler            ;
+  PendSV Handler
+   83                                   ;DCD     SysTick_Handler           ;
+                                 SysTick Handler       
+   84    0000003C ........              DCD     xPortSysTickHandler       ;
+  SysTick Handler
+   85                           
+   86                                    ; External Interrupts
+   87    00000040 ........              DCD     WWDG_IRQHandler                
+    ; Window WatchDog                                        
+   88    00000044 ........              DCD     PVD_IRQHandler                 
+    ; PVD through EXTI Line detection                        
+   89    00000048 ........              DCD     TAMP_STAMP_IRQHandler          
+    ; Tamper and TimeStamps through the EXTI line            
+   90    0000004C ........              DCD     RTC_WKUP_IRQHandler            
+    ; RTC Wakeup through the EXTI line                       
+   91    00000050 ........              DCD     FLASH_IRQHandler               
+    ; FLASH                                           
+   92    00000054 ........              DCD     RCC_IRQHandler                 
+    ; RCC                                             
+   93    00000058 ........              DCD     EXTI0_IRQHandler               
+    ; EXTI Line0                                             
+   94    0000005C ........              DCD     EXTI1_IRQHandler               
+    ; EXTI Line1                                             
+   95    00000060 ........              DCD     EXTI2_IRQHandler               
+    ; EXTI Line2                                             
+   96    00000064 ........              DCD     EXTI3_IRQHandler               
+    ; EXTI Line3                                             
+   97    00000068 ........              DCD     EXTI4_IRQHandler               
+    ; EXTI Line4                                             
+   98    0000006C ........              DCD     DMA1_Stream0_IRQHandler        
+    ; DMA1 Stream 0                                   
+   99    00000070 ........              DCD     DMA1_Stream1_IRQHandler        
+    ; DMA1 Stream 1                                   
+  100    00000074 ........              DCD     DMA1_Stream2_IRQHandler        
+    ; DMA1 Stream 2                                   
+  101    00000078 ........              DCD     DMA1_Stream3_IRQHandler        
+    ; DMA1 Stream 3                                   
+  102    0000007C ........              DCD     DMA1_Stream4_IRQHandler        
+    ; DMA1 Stream 4                                   
+  103    00000080 ........              DCD     DMA1_Stream5_IRQHandler        
+    ; DMA1 Stream 5                                   
+  104    00000084 ........              DCD     DMA1_Stream6_IRQHandler        
+    ; DMA1 Stream 6                                   
+  105    00000088 ........              DCD     ADC_IRQHandler                 
+    ; ADC1, ADC2 and ADC3s                            
+  106    0000008C ........              DCD     CAN1_TX_IRQHandler             
+    ; CAN1 TX                                                
+  107    00000090 ........              DCD     CAN1_RX0_IRQHandler            
+    ; CAN1 RX0                                               
+  108    00000094 ........              DCD     CAN1_RX1_IRQHandler            
+    ; CAN1 RX1                                               
+  109    00000098 ........              DCD     CAN1_SCE_IRQHandler            
+    ; CAN1 SCE                                               
+  110    0000009C ........              DCD     EXTI9_5_IRQHandler             
+    ; External Line[9:5]s                                    
+  111    000000A0 ........              DCD     TIM1_BRK_TIM9_IRQHandler       
+    ; TIM1 Break and TIM9                   
+  112    000000A4 ........              DCD     TIM1_UP_TIM10_IRQHandler       
+    ; TIM1 Update and TIM10                 
+  113    000000A8 ........              DCD     TIM1_TRG_COM_TIM11_IRQHandler  
+    ; TIM1 Trigger and Commutation and TIM11
+  114    000000AC ........              DCD     TIM1_CC_IRQHandler             
+    ; TIM1 Capture Compare                                   
+  115    000000B0 ........              DCD     TIM2_IRQHandler                
+    ; TIM2                                            
+  116    000000B4 ........              DCD     TIM3_IRQHandler                
+    ; TIM3                                            
+  117    000000B8 ........              DCD     TIM4_IRQHandler                
+    ; TIM4                                            
+  118    000000BC ........              DCD     I2C1_EV_IRQHandler             
+    ; I2C1 Event                                             
+  119    000000C0 ........              DCD     I2C1_ER_IRQHandler             
+    ; I2C1 Error                                             
+  120    000000C4 ........              DCD     I2C2_EV_IRQHandler             
+    ; I2C2 Event                                             
+  121    000000C8 ........              DCD     I2C2_ER_IRQHandler             
+    ; I2C2 Error                                               
+  122    000000CC ........              DCD     SPI1_IRQHandler                
+    ; SPI1                                            
+  123    000000D0 ........              DCD     SPI2_IRQHandler                
+    ; SPI2                                            
+  124                                   ;DCD     USART1_IRQHandler            
+                                     ; USART1
+  125    000000D4 ........              DCD     LaiRS485_IntHandle
+  126    000000D8 ........              DCD     USART2_IRQHandler              
+    ; USART2                                          
+  127    000000DC ........              DCD     USART3_IRQHandler              
+    ; USART3                                          
+  128    000000E0 ........              DCD     EXTI15_10_IRQHandler           
+    ; External Line[15:10]s                                  
+  129    000000E4 ........              DCD     RTC_Alarm_IRQHandler           
+    ; RTC Alarm (A and B) through EXTI Line                  
+  130    000000E8 ........              DCD     OTG_FS_WKUP_IRQHandler         
+    ; USB OTG FS Wakeup through EXTI line                        
+  131    000000EC ........              DCD     TIM8_BRK_TIM12_IRQHandler      
+    ; TIM8 Break and TIM12                  
+  132    000000F0 ........              DCD     TIM8_UP_TIM13_IRQHandler       
+    ; TIM8 Update and TIM13                 
+  133    000000F4 ........              DCD     TIM8_TRG_COM_TIM14_IRQHandler  
+    ; TIM8 Trigger and Commutation and TIM14
+  134    000000F8 ........              DCD     TIM8_CC_IRQHandler             
+    ; TIM8 Capture Compare                                   
+  135    000000FC ........              DCD     DMA1_Stream7_IRQHandler        
+    ; DMA1 Stream7                                           
+  136    00000100 ........              DCD     FMC_IRQHandler                 
+    ; FMC                                            
+  137    00000104 ........              DCD     SDIO_IRQHandler                
+    ; SDIO                                            
+  138    00000108 ........              DCD     TIM5_IRQHandler                
+    ; TIM5                                            
+  139    0000010C ........              DCD     SPI3_IRQHandler                
+    ; SPI3                                            
+  140    00000110 ........              DCD     UART4_IRQHandler               
+    ; UART4                                           
+  141    00000114 ........              DCD     UART5_IRQHandler               
+    ; UART5                                           
+  142    00000118 ........              DCD     TIM6_DAC_IRQHandler            
+    ; TIM6 and DAC1&2 underrun errors                   
+  143    0000011C ........              DCD     TIM7_IRQHandler                
+    ; TIM7                   
+  144    00000120 ........              DCD     DMA2_Stream0_IRQHandler        
+    ; DMA2 Stream 0                                   
+  145    00000124 ........              DCD     DMA2_Stream1_IRQHandler        
+    ; DMA2 Stream 1                                   
+  146    00000128 ........              DCD     DMA2_Stream2_IRQHandler        
+    ; DMA2 Stream 2                                   
+  147    0000012C ........              DCD     DMA2_Stream3_IRQHandler        
+    ; DMA2 Stream 3                                   
+  148    00000130 ........              DCD     DMA2_Stream4_IRQHandler        
+    ; DMA2 Stream 4                                   
+  149    00000134 ........              DCD     ETH_IRQHandler                 
+    ; Ethernet                                        
+  150    00000138 ........              DCD     ETH_WKUP_IRQHandler            
+    ; Ethernet Wakeup through EXTI line                      
+  151    0000013C ........              DCD     CAN2_TX_IRQHandler             
+    ; CAN2 TX                                                
+  152    00000140 ........              DCD     CAN2_RX0_IRQHandler            
+    ; CAN2 RX0                                               
+  153    00000144 ........              DCD     CAN2_RX1_IRQHandler            
+    ; CAN2 RX1                                               
+  154    00000148 ........              DCD     CAN2_SCE_IRQHandler            
+    ; CAN2 SCE                                               
+  155    0000014C ........              DCD     OTG_FS_IRQHandler              
+    ; USB OTG FS                                      
+  156    00000150 ........              DCD     DMA2_Stream5_IRQHandler        
+    ; DMA2 Stream 5                                   
+  157    00000154 ........              DCD     DMA2_Stream6_IRQHandler        
+    ; DMA2 Stream 6                                   
+  158    00000158 ........              DCD     DMA2_Stream7_IRQHandler        
+    ; DMA2 Stream 7                                   
+  159    0000015C ........              DCD     USART6_IRQHandler              
+    ; USART6                                           
+  160    00000160 ........              DCD     I2C3_EV_IRQHandler             
+    ; I2C3 event                                             
+  161    00000164 ........              DCD     I2C3_ER_IRQHandler             
+    ; I2C3 error                                             
+  162    00000168 ........              DCD     OTG_HS_EP1_OUT_IRQHandler      
+    ; USB OTG HS End Point 1 Out                      
+  163    0000016C ........              DCD     OTG_HS_EP1_IN_IRQHandler       
+    ; USB OTG HS End Point 1 In                       
+  164    00000170 ........              DCD     OTG_HS_WKUP_IRQHandler         
+    ; USB OTG HS Wakeup through EXTI                         
+  165    00000174 ........              DCD     OTG_HS_IRQHandler              
+    ; USB OTG HS                                      
+  166    00000178 ........              DCD     DCMI_IRQHandler                
+    ; DCMI                                            
+  167    0000017C ........              DCD     CRYP_IRQHandler                
+    ; CRYP crypto                                     
+  168    00000180 ........              DCD     HASH_RNG_IRQHandler            
+    ; Hash and Rng
+  169    00000184 ........              DCD     FPU_IRQHandler                 
+    ; FPU
+  170    00000188 ........              DCD     UART7_IRQHandler               
+    ; UART7
+  171                                   ;DCD     LaiRS485_IntHandle
+  172    0000018C ........              DCD     UART8_IRQHandler               
+    ; UART8
+  173    00000190 ........              DCD     SPI4_IRQHandler                
+    ; SPI4
+  174    00000194 ........              DCD     SPI5_IRQHandler                
+    ; SPI5
+  175    00000198 ........              DCD     SPI6_IRQHandler                
+    ; SPI6
+  176    0000019C ........              DCD     SAI1_IRQHandler                
+    ; SAI1
+  177    000001A0 00000000              DCD     0                              
+    ; Reserved 
+  178    000001A4 00000000              DCD     0                              
+    ; Reserved 
+  179    000001A8 ........              DCD     DMA2D_IRQHandler               
+    ; DMA2D
+  180                               
+  181                           ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+                                ;;;;;;
+  182                           ;;
+  183                           ;; Default interrupt handlers.
+  184                           ;;
+  185                                   THUMB
+  186                                   PUBWEAK Reset_Handler
+  187                                   SECTION .text:CODE:REORDER:NOROOT(2)
+  188                           Reset_Handler
+  189                           
+  190    00000000 0148                  LDR     R0, =SystemInit
+  191    00000002 8047                  BLX     R0
+  192    00000004 0148                  LDR     R0, =__iar_program_start
+  193    00000006 0047                  BX      R0
+  194                           
+  195                                   PUBWEAK NMI_Handler
+  195.1                                  TABLE
+  195.2  00000008 ........              Reference on line 190
+  195.3  0000000C ........              Reference on line 192
+  196                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  197                           NMI_Handler
+  198    00000000 ........              B NMI_Handler
+  199                           
+  200                                   PUBWEAK HardFault_Handler
+  201                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  202                           HardFault_Handler
+  203    00000000 ........              B HardFault_Handler
+  204                           
+  205                                   PUBWEAK MemManage_Handler
+  206                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  207                           MemManage_Handler
+  208    00000000 ........              B MemManage_Handler
+  209                           
+  210                                   PUBWEAK BusFault_Handler
+  211                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  212                           BusFault_Handler
+  213    00000000 ........              B BusFault_Handler
+  214                           
+  215                                   PUBWEAK UsageFault_Handler
+  216                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  217                           UsageFault_Handler
+  218    00000000 ........              B UsageFault_Handler
+  219                           
+  220                                   PUBWEAK SVC_Handler
+  221                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  222                           SVC_Handler
+  223    00000000 ........              B SVC_Handler
+  224                           
+  225                                   PUBWEAK DebugMon_Handler
+  226                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  227                           DebugMon_Handler
+  228    00000000 ........              B DebugMon_Handler
+  229                           
+  230                                   PUBWEAK PendSV_Handler
+  231                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  232                           PendSV_Handler
+  233    00000000 ........              B PendSV_Handler
+  234                           
+  235                                   PUBWEAK SysTick_Handler
+  236                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  237                           SysTick_Handler
+  238    00000000 ........              B SysTick_Handler
+  239                           
+  240                                   PUBWEAK WWDG_IRQHandler
+  241                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  242                           WWDG_IRQHandler  
+  243    00000000 ........              B WWDG_IRQHandler
+  244                           
+  245                                   PUBWEAK PVD_IRQHandler
+  246                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  247                           PVD_IRQHandler  
+  248    00000000 ........              B PVD_IRQHandler
+  249                           
+  250                                   PUBWEAK TAMP_STAMP_IRQHandler
+  251                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  252                           TAMP_STAMP_IRQHandler  
+  253    00000000 ........              B TAMP_STAMP_IRQHandler
+  254                           
+  255                                   PUBWEAK RTC_WKUP_IRQHandler
+  256                                   SECTION .text:CODE:REORDER:NOROOT(1) 
+                                 
+  257                           RTC_WKUP_IRQHandler  
+  258    00000000 ........              B RTC_WKUP_IRQHandler
+  259                           
+  260                                   PUBWEAK FLASH_IRQHandler
+  261                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  262                           FLASH_IRQHandler  
+  263    00000000 ........              B FLASH_IRQHandler
+  264                           
+  265                                   PUBWEAK RCC_IRQHandler
+  266                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  267                           RCC_IRQHandler  
+  268    00000000 ........              B RCC_IRQHandler
+  269                           
+  270                                   PUBWEAK EXTI0_IRQHandler
+  271                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  272                           EXTI0_IRQHandler  
+  273    00000000 ........              B EXTI0_IRQHandler
+  274                           
+  275                                   PUBWEAK EXTI1_IRQHandler
+  276                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  277                           EXTI1_IRQHandler  
+  278    00000000 ........              B EXTI1_IRQHandler
+  279                           
+  280                                   PUBWEAK EXTI2_IRQHandler
+  281                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  282                           EXTI2_IRQHandler  
+  283    00000000 ........              B EXTI2_IRQHandler
+  284                           
+  285                                   PUBWEAK EXTI3_IRQHandler
+  286                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  287                           EXTI3_IRQHandler
+  288    00000000 ........              B EXTI3_IRQHandler
+  289                           
+  290                                   PUBWEAK EXTI4_IRQHandler
+  291                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  292                           EXTI4_IRQHandler  
+  293    00000000 ........              B EXTI4_IRQHandler
+  294                           
+  295                                   PUBWEAK DMA1_Stream0_IRQHandler
+  296                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  297                           DMA1_Stream0_IRQHandler  
+  298    00000000 ........              B DMA1_Stream0_IRQHandler
+  299                           
+  300                                   PUBWEAK DMA1_Stream1_IRQHandler
+  301                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  302                           DMA1_Stream1_IRQHandler  
+  303    00000000 ........              B DMA1_Stream1_IRQHandler
+  304                           
+  305                                   PUBWEAK DMA1_Stream2_IRQHandler
+  306                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  307                           DMA1_Stream2_IRQHandler  
+  308    00000000 ........              B DMA1_Stream2_IRQHandler
+  309                           
+  310                                   PUBWEAK DMA1_Stream3_IRQHandler
+  311                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  312                           DMA1_Stream3_IRQHandler  
+  313    00000000 ........              B DMA1_Stream3_IRQHandler
+  314                           
+  315                                   PUBWEAK DMA1_Stream4_IRQHandler
+  316                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  317                           DMA1_Stream4_IRQHandler  
+  318    00000000 ........              B DMA1_Stream4_IRQHandler
+  319                           
+  320                                   PUBWEAK DMA1_Stream5_IRQHandler
+  321                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  322                           DMA1_Stream5_IRQHandler  
+  323    00000000 ........              B DMA1_Stream5_IRQHandler
+  324                           
+  325                                   PUBWEAK DMA1_Stream6_IRQHandler
+  326                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  327                           DMA1_Stream6_IRQHandler  
+  328    00000000 ........              B DMA1_Stream6_IRQHandler
+  329                           
+  330                                   PUBWEAK ADC_IRQHandler
+  331                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  332                           ADC_IRQHandler  
+  333    00000000 ........              B ADC_IRQHandler
+  334                           
+  335                                   PUBWEAK CAN1_TX_IRQHandler
+  336                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  337                           CAN1_TX_IRQHandler  
+  338    00000000 ........              B CAN1_TX_IRQHandler
+  339                           
+  340                                   PUBWEAK CAN1_RX0_IRQHandler
+  341                                   SECTION .text:CODE:REORDER:NOROOT(1) 
+                                 
+  342                           CAN1_RX0_IRQHandler  
+  343    00000000 ........              B CAN1_RX0_IRQHandler
+  344                           
+  345                                   PUBWEAK CAN1_RX1_IRQHandler
+  346                                   SECTION .text:CODE:REORDER:NOROOT(1) 
+                                 
+  347                           CAN1_RX1_IRQHandler  
+  348    00000000 ........              B CAN1_RX1_IRQHandler
+  349                           
+  350                                   PUBWEAK CAN1_SCE_IRQHandler
+  351                                   SECTION .text:CODE:REORDER:NOROOT(1) 
+                                 
+  352                           CAN1_SCE_IRQHandler  
+  353    00000000 ........              B CAN1_SCE_IRQHandler
+  354                           
+  355                                   PUBWEAK EXTI9_5_IRQHandler
+  356                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  357                           EXTI9_5_IRQHandler  
+  358    00000000 ........              B EXTI9_5_IRQHandler
+  359                           
+  360                                   PUBWEAK TIM1_BRK_TIM9_IRQHandler
+  361                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  362                           TIM1_BRK_TIM9_IRQHandler  
+  363    00000000 ........              B TIM1_BRK_TIM9_IRQHandler
+  364                           
+  365                                   PUBWEAK TIM1_UP_TIM10_IRQHandler
+  366                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  367                           TIM1_UP_TIM10_IRQHandler  
+  368    00000000 ........              B TIM1_UP_TIM10_IRQHandler
+  369                           
+  370                                   PUBWEAK TIM1_TRG_COM_TIM11_IRQHandler
+  371                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  372                           TIM1_TRG_COM_TIM11_IRQHandler  
+  373    00000000 ........              B TIM1_TRG_COM_TIM11_IRQHandler
+  374                                   
+  375                                   PUBWEAK TIM1_CC_IRQHandler
+  376                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  377                           TIM1_CC_IRQHandler  
+  378    00000000 ........              B TIM1_CC_IRQHandler
+  379                           
+  380                                   PUBWEAK TIM2_IRQHandler
+  381                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  382                           TIM2_IRQHandler  
+  383    00000000 ........              B TIM2_IRQHandler
+  384                           
+  385                                   PUBWEAK TIM3_IRQHandler
+  386                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  387                           TIM3_IRQHandler  
+  388    00000000 ........              B TIM3_IRQHandler
+  389                           
+  390                                   PUBWEAK TIM4_IRQHandler
+  391                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  392                           TIM4_IRQHandler  
+  393    00000000 ........              B TIM4_IRQHandler
+  394                           
+  395                                   PUBWEAK I2C1_EV_IRQHandler
+  396                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  397                           I2C1_EV_IRQHandler  
+  398    00000000 ........              B I2C1_EV_IRQHandler
+  399                           
+  400                                   PUBWEAK I2C1_ER_IRQHandler
+  401                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  402                           I2C1_ER_IRQHandler  
+  403    00000000 ........              B I2C1_ER_IRQHandler
+  404                           
+  405                                   PUBWEAK I2C2_EV_IRQHandler
+  406                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  407                           I2C2_EV_IRQHandler  
+  408    00000000 ........              B I2C2_EV_IRQHandler
+  409                           
+  410                                   PUBWEAK I2C2_ER_IRQHandler
+  411                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  412                           I2C2_ER_IRQHandler  
+  413    00000000 ........              B I2C2_ER_IRQHandler
+  414                           
+  415                                   PUBWEAK SPI1_IRQHandler
+  416                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  417                           SPI1_IRQHandler  
+  418    00000000 ........              B SPI1_IRQHandler
+  419                           
+  420                                   PUBWEAK SPI2_IRQHandler
+  421                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  422                           SPI2_IRQHandler  
+  423    00000000 ........              B SPI2_IRQHandler
+  424                           
+  425                                   PUBWEAK USART1_IRQHandler
+  426                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  427                           USART1_IRQHandler  
+  428    00000000 ........              B USART1_IRQHandler
+  429                           
+  430                                   PUBWEAK USART2_IRQHandler
+  431                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  432                           USART2_IRQHandler  
+  433    00000000 ........              B USART2_IRQHandler
+  434                           
+  435                                   PUBWEAK USART3_IRQHandler
+  436                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  437                           USART3_IRQHandler  
+  438    00000000 ........              B USART3_IRQHandler
+  439                           
+  440                                   PUBWEAK EXTI15_10_IRQHandler
+  441                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                 
+  442                           EXTI15_10_IRQHandler  
+  443    00000000 ........              B EXTI15_10_IRQHandler
+  444                           
+  445                                   PUBWEAK RTC_Alarm_IRQHandler
+  446                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                 
+  447                           RTC_Alarm_IRQHandler  
+  448    00000000 ........              B RTC_Alarm_IRQHandler
+  449                           
+  450                                   PUBWEAK OTG_FS_WKUP_IRQHandler
+  451                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  452                           OTG_FS_WKUP_IRQHandler  
+  453    00000000 ........              B OTG_FS_WKUP_IRQHandler
+  454                                 
+  455                                   PUBWEAK TIM8_BRK_TIM12_IRQHandler
+  456                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  457                           TIM8_BRK_TIM12_IRQHandler  
+  458    00000000 ........              B TIM8_BRK_TIM12_IRQHandler
+  459                           
+  460                                   PUBWEAK TIM8_UP_TIM13_IRQHandler
+  461                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  462                           TIM8_UP_TIM13_IRQHandler  
+  463    00000000 ........              B TIM8_UP_TIM13_IRQHandler
+  464                           
+  465                                   PUBWEAK TIM8_TRG_COM_TIM14_IRQHandler
+  466                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  467                           TIM8_TRG_COM_TIM14_IRQHandler  
+  468    00000000 ........              B TIM8_TRG_COM_TIM14_IRQHandler
+  469                           
+  470                                   PUBWEAK TIM8_CC_IRQHandler
+  471                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  472                           TIM8_CC_IRQHandler  
+  473    00000000 ........              B TIM8_CC_IRQHandler
+  474                           
+  475                                   PUBWEAK DMA1_Stream7_IRQHandler
+  476                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  477                           DMA1_Stream7_IRQHandler  
+  478    00000000 ........              B DMA1_Stream7_IRQHandler
+  479                           
+  480                                   PUBWEAK FMC_IRQHandler
+  481                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  482                           FMC_IRQHandler  
+  483    00000000 ........              B FMC_IRQHandler
+  484                           
+  485                                   PUBWEAK SDIO_IRQHandler
+  486                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  487                           SDIO_IRQHandler  
+  488    00000000 ........              B SDIO_IRQHandler
+  489                           
+  490                                   PUBWEAK TIM5_IRQHandler
+  491                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  492                           TIM5_IRQHandler  
+  493    00000000 ........              B TIM5_IRQHandler
+  494                           
+  495                                   PUBWEAK SPI3_IRQHandler
+  496                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  497                           SPI3_IRQHandler  
+  498    00000000 ........              B SPI3_IRQHandler
+  499                           
+  500                                   PUBWEAK UART4_IRQHandler
+  501                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  502                           UART4_IRQHandler  
+  503    00000000 ........              B UART4_IRQHandler
+  504                           
+  505                                   PUBWEAK UART5_IRQHandler
+  506                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  507                           UART5_IRQHandler  
+  508    00000000 ........              B UART5_IRQHandler
+  509                           
+  510                                   PUBWEAK TIM6_DAC_IRQHandler
+  511                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                 
+  512                           TIM6_DAC_IRQHandler  
+  513    00000000 ........              B TIM6_DAC_IRQHandler
+  514                           
+  515                                   PUBWEAK TIM7_IRQHandler
+  516                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                 
+  517                           TIM7_IRQHandler  
+  518    00000000 ........              B TIM7_IRQHandler
+  519                           
+  520                                   PUBWEAK DMA2_Stream0_IRQHandler
+  521                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  522                           DMA2_Stream0_IRQHandler  
+  523    00000000 ........              B DMA2_Stream0_IRQHandler
+  524                           
+  525                                   PUBWEAK DMA2_Stream1_IRQHandler
+  526                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  527                           DMA2_Stream1_IRQHandler  
+  528    00000000 ........              B DMA2_Stream1_IRQHandler
+  529                           
+  530                                   PUBWEAK DMA2_Stream2_IRQHandler
+  531                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  532                           DMA2_Stream2_IRQHandler  
+  533    00000000 ........              B DMA2_Stream2_IRQHandler
+  534                           
+  535                                   PUBWEAK DMA2_Stream3_IRQHandler
+  536                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  537                           DMA2_Stream3_IRQHandler  
+  538    00000000 ........              B DMA2_Stream3_IRQHandler
+  539                           
+  540                                   PUBWEAK DMA2_Stream4_IRQHandler
+  541                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  542                           DMA2_Stream4_IRQHandler  
+  543    00000000 ........              B DMA2_Stream4_IRQHandler
+  544                           
+  545                                   PUBWEAK ETH_IRQHandler
+  546                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  547                           ETH_IRQHandler  
+  548    00000000 ........              B ETH_IRQHandler
+  549                           
+  550                                   PUBWEAK ETH_WKUP_IRQHandler
+  551                                   SECTION .text:CODE:REORDER:NOROOT(1) 
+                                 
+  552                           ETH_WKUP_IRQHandler  
+  553    00000000 ........              B ETH_WKUP_IRQHandler
+  554                           
+  555                                   PUBWEAK CAN2_TX_IRQHandler
+  556                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  557                           CAN2_TX_IRQHandler  
+  558    00000000 ........              B CAN2_TX_IRQHandler
+  559                           
+  560                                   PUBWEAK CAN2_RX0_IRQHandler
+  561                                   SECTION .text:CODE:REORDER:NOROOT(1) 
+                                 
+  562                           CAN2_RX0_IRQHandler  
+  563    00000000 ........              B CAN2_RX0_IRQHandler
+  564                           
+  565                                   PUBWEAK CAN2_RX1_IRQHandler
+  566                                   SECTION .text:CODE:REORDER:NOROOT(1) 
+                                 
+  567                           CAN2_RX1_IRQHandler  
+  568    00000000 ........              B CAN2_RX1_IRQHandler
+  569                           
+  570                                   PUBWEAK CAN2_SCE_IRQHandler
+  571                                   SECTION .text:CODE:REORDER:NOROOT(1) 
+                                 
+  572                           CAN2_SCE_IRQHandler  
+  573    00000000 ........              B CAN2_SCE_IRQHandler
+  574                           
+  575                                   PUBWEAK OTG_FS_IRQHandler
+  576                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  577                           OTG_FS_IRQHandler  
+  578    00000000 ........              B OTG_FS_IRQHandler
+  579                           
+  580                                   PUBWEAK DMA2_Stream5_IRQHandler
+  581                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  582                           DMA2_Stream5_IRQHandler  
+  583    00000000 ........              B DMA2_Stream5_IRQHandler
+  584                           
+  585                                   PUBWEAK DMA2_Stream6_IRQHandler
+  586                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  587                           DMA2_Stream6_IRQHandler  
+  588    00000000 ........              B DMA2_Stream6_IRQHandler
+  589                           
+  590                                   PUBWEAK DMA2_Stream7_IRQHandler
+  591                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  592                           DMA2_Stream7_IRQHandler  
+  593    00000000 ........              B DMA2_Stream7_IRQHandler
+  594                           
+  595                                   PUBWEAK USART6_IRQHandler
+  596                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  597                           USART6_IRQHandler  
+  598    00000000 ........              B USART6_IRQHandler
+  599                           
+  600                                   PUBWEAK I2C3_EV_IRQHandler
+  601                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  602                           I2C3_EV_IRQHandler  
+  603    00000000 ........              B I2C3_EV_IRQHandler
+  604                           
+  605                                   PUBWEAK I2C3_ER_IRQHandler
+  606                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  607                           I2C3_ER_IRQHandler  
+  608    00000000 ........              B I2C3_ER_IRQHandler
+  609                           
+  610                                   PUBWEAK OTG_HS_EP1_OUT_IRQHandler
+  611                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  612                           OTG_HS_EP1_OUT_IRQHandler  
+  613    00000000 ........              B OTG_HS_EP1_OUT_IRQHandler
+  614                           
+  615                                   PUBWEAK OTG_HS_EP1_IN_IRQHandler
+  616                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  617                           OTG_HS_EP1_IN_IRQHandler  
+  618    00000000 ........              B OTG_HS_EP1_IN_IRQHandler
+  619                           
+  620                                   PUBWEAK OTG_HS_WKUP_IRQHandler
+  621                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                  
+  622                           OTG_HS_WKUP_IRQHandler  
+  623    00000000 ........              B OTG_HS_WKUP_IRQHandler
+  624                           
+  625                                   PUBWEAK OTG_HS_IRQHandler
+  626                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  627                           OTG_HS_IRQHandler  
+  628    00000000 ........              B OTG_HS_IRQHandler
+  629                           
+  630                                   PUBWEAK DCMI_IRQHandler
+  631                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  632                           DCMI_IRQHandler  
+  633    00000000 ........              B DCMI_IRQHandler
+  634                           
+  635                                   PUBWEAK CRYP_IRQHandler
+  636                                   SECTION .text:CODE:REORDER:NOROOT(1)
+  637                           CRYP_IRQHandler  
+  638    00000000 ........              B CRYP_IRQHandler
+  639                           
+  640                                   PUBWEAK HASH_RNG_IRQHandler
+  641                                   SECTION .text:CODE:REORDER:NOROOT(1) 
+                                 
+  642                           HASH_RNG_IRQHandler  
+  643    00000000 ........              B HASH_RNG_IRQHandler
+  644                           
+  645                                   PUBWEAK FPU_IRQHandler
+  646                                   SECTION .text:CODE:REORDER:NOROOT(1) 
+                                 
+  647                           FPU_IRQHandler  
+  648    00000000 ........              B FPU_IRQHandler
+  649                           
+  650                                   PUBWEAK UART7_IRQHandler
+  651                                   SECTION .text:CODE:REORDER:NOROOT(1)  
+                                    
+  652                           UART7_IRQHandler 
+  653    00000000 ........              B UART7_IRQHandler  
+  654                           
+  655                                   PUBWEAK UART8_IRQHandler
+  656                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  657                           UART8_IRQHandler             
+  658    00000000 ........              B UART8_IRQHandler
+  659                                   
+  660                                   PUBWEAK SPI4_IRQHandler
+  661                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  662                           SPI4_IRQHandler
+  663    00000000 ........              B SPI4_IRQHandler                
+                                            
+  664                           
+  665                                   PUBWEAK SPI5_IRQHandler
+  666                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  667                           SPI5_IRQHandler   
+  668    00000000 ........              B SPI5_IRQHandler                 
+                                            
+  669                           
+  670                                   PUBWEAK SPI6_IRQHandler
+  671                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  672                           SPI6_IRQHandler 
+  673    00000000 ........              B SPI6_IRQHandler                   
+                                            
+  674                           
+  675                                   PUBWEAK SAI1_IRQHandler
+  676                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  677                           SAI1_IRQHandler  
+  678    00000000 ........              B SAI1_IRQHandler                 
+                                            
+  679                           
+  680                                   PUBWEAK LTDC_IRQHandler
+  681                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  682                           LTDC_IRQHandler 
+  683    00000000 ........              B LTDC_IRQHandler                    
+                                            
+  684                           
+  685                                   PUBWEAK LTDC_ER_IRQHandler
+  686                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  687                           LTDC_ER_IRQHandler 
+  688    00000000 ........              B LTDC_ER_IRQHandler                
+                                            
+  689                           
+  690                                   PUBWEAK DMA2D_IRQHandler
+  691                                   SECTION .text:CODE:REORDER:NOROOT(1)
+                                 
+  692                           DMA2D_IRQHandler 
+  693    00000000 ........              B DMA2D_IRQHandler                 
+                                            
+  694                           
+  695                           
+  696                                   END
+##############################
+#           CRC:0            #
+#        Errors:   0         #
+#        Warnings: 0         #
+#         Bytes: 844         #
+##############################
+
+
+
+

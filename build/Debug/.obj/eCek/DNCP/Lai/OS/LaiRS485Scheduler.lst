@@ -1,0 +1,411 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:14
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\eCek\DNCP\Lai\OS\LaiRS485Scheduler.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\eCek\DNCP\Lai\OS\LaiRS485Scheduler.lst
+#        --dependencies=m + -o
+#        .\build\Debug\.obj\eCek\DNCP\Lai\OS\LaiRS485Scheduler.o
+#        .\eCek\DNCP\Lai\OS\LaiRS485Scheduler.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\eCek\DNCP\Lai\OS\LaiRS485Scheduler.lst
+#    Object file  =  .\build\Debug\.obj\eCek\DNCP\Lai\OS\LaiRS485Scheduler.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\eCek\DNCP\Lai\OS\LaiRS485Scheduler.c
+      1          /*
+      2           * DNCPScheduler.c
+      3           *
+      4           *  Created on: 2016年5月3日
+      5           *      Author: Administrator
+      6           */
+      7          
+      8          #include "FreeRTOS.h"
+      9          #include "task.h"
+     10          #include "semphr.h"
+     11          #include "DNCP/Lai/LaiRS485Handler.h"
+     12          #include "Tracer/Trace.h"
+     13          #include "systemConfig.h"
+     14          
+
+   \                                 In section .bss, align 4
+     15          static xSemaphoreHandle s_SemapLaiRS485SendRequest,
+   \                     s_SemapLaiRS485SendRequest:
+   \        0x0                      DS8 4
+
+   \                                 In section .bss, align 4
+     16                  s_SemaphLaiRS485CommitToUpper;
+   \                     s_SemaphLaiRS485CommitToUpper:
+   \        0x0                      DS8 4
+     17          
+     18          static void LaiRS485CommitToUpper_Task(void *pvParameters);
+     19          static void LaiRS485SendRequest_Task(void *pvParameters);
+     20          static void LaiRS485Scheduler_MonitorHostTask(void *pvParameters);
+     21          /**
+     22           * @brief
+     23           * @details
+     24           */
+
+   \                                 In section .text, align 2, keep-with-next
+     25          void LaiRS485Scheduler_Init(void)
+     26          {
+   \                     LaiRS485Scheduler_Init: (+1)
+   \        0x0   0xB5F8             PUSH     {R3-R7,LR}
+     27              s_SemaphLaiRS485CommitToUpper = xSemaphoreCreateBinary();
+   \        0x2   0x2203             MOVS     R2,#+3
+   \        0x4   0x2100             MOVS     R1,#+0
+   \        0x6   0x2001             MOVS     R0,#+1
+   \        0x8   0x.... 0x....      BL       xQueueGenericCreate
+   \        0xC   0x....             LDR.N    R1,??DataTable4
+   \        0xE   0x6008             STR      R0,[R1, #+0]
+     28              s_SemapLaiRS485SendRequest = xSemaphoreCreateBinary();
+   \       0x10   0x2203             MOVS     R2,#+3
+   \       0x12   0x2100             MOVS     R1,#+0
+   \       0x14   0x2001             MOVS     R0,#+1
+   \       0x16   0x.... 0x....      BL       xQueueGenericCreate
+   \       0x1A   0x....             LDR.N    R1,??DataTable4_1
+   \       0x1C   0x6008             STR      R0,[R1, #+0]
+     29          
+     30              xTaskCreate(LaiRS485CommitToUpper_Task, "CommitToUpper",
+     31                      LAIRS485COMMITTOUPPER_STK_SIZE, NULL,
+     32                      LAIRS485COMMITTOUPPER_TASK_PRIO, NULL);
+   \       0x1E   0x2000             MOVS     R0,#+0
+   \       0x20   0x9003             STR      R0,[SP, #+12]
+   \       0x22   0x2000             MOVS     R0,#+0
+   \       0x24   0x9002             STR      R0,[SP, #+8]
+   \       0x26   0x2000             MOVS     R0,#+0
+   \       0x28   0x9001             STR      R0,[SP, #+4]
+   \       0x2A   0x2006             MOVS     R0,#+6
+   \       0x2C   0x9000             STR      R0,[SP, #+0]
+   \       0x2E   0x2300             MOVS     R3,#+0
+   \       0x30   0xF44F 0x7280      MOV      R2,#+256
+   \       0x34   0x....             LDR.N    R1,??DataTable4_2
+   \       0x36   0x.... 0x....      ADR.W    R0,LaiRS485CommitToUpper_Task
+   \       0x3A   0x.... 0x....      BL       xTaskGenericCreate
+     33          
+     34              xTaskCreate(LaiRS485SendRequest_Task, "SendRequest",
+     35                      LAIRS485SENDREQUEST_STK_SIZE, NULL, LAIRS485SENDREQUEST_TASK_PRIO,
+     36                      NULL);
+   \       0x3E   0x2000             MOVS     R0,#+0
+   \       0x40   0x9003             STR      R0,[SP, #+12]
+   \       0x42   0x2000             MOVS     R0,#+0
+   \       0x44   0x9002             STR      R0,[SP, #+8]
+   \       0x46   0x2000             MOVS     R0,#+0
+   \       0x48   0x9001             STR      R0,[SP, #+4]
+   \       0x4A   0x2006             MOVS     R0,#+6
+   \       0x4C   0x9000             STR      R0,[SP, #+0]
+   \       0x4E   0x2300             MOVS     R3,#+0
+   \       0x50   0xF44F 0x7280      MOV      R2,#+256
+   \       0x54   0x....             LDR.N    R1,??DataTable4_3
+   \       0x56   0x.... 0x....      ADR.W    R0,LaiRS485SendRequest_Task
+   \       0x5A   0x.... 0x....      BL       xTaskGenericCreate
+     37          
+     38              xTaskCreate(LaiRS485Scheduler_MonitorHostTask, "MonitorHost",
+     39                      LAIRS485MONITORHOST_STK_SIZE, NULL, LAIRS485MONITORHOST_TASK_PRIO,
+     40                      NULL);
+   \       0x5E   0x2000             MOVS     R0,#+0
+   \       0x60   0x9003             STR      R0,[SP, #+12]
+   \       0x62   0x2000             MOVS     R0,#+0
+   \       0x64   0x9002             STR      R0,[SP, #+8]
+   \       0x66   0x2000             MOVS     R0,#+0
+   \       0x68   0x9001             STR      R0,[SP, #+4]
+   \       0x6A   0x2006             MOVS     R0,#+6
+   \       0x6C   0x9000             STR      R0,[SP, #+0]
+   \       0x6E   0x2300             MOVS     R3,#+0
+   \       0x70   0x2280             MOVS     R2,#+128
+   \       0x72   0x....             LDR.N    R1,??DataTable4_4
+   \       0x74   0x.... 0x....      ADR.W    R0,LaiRS485Scheduler_MonitorHostTask
+   \       0x78   0x.... 0x....      BL       xTaskGenericCreate
+     41          }
+   \       0x7C   0xB005             ADD      SP,SP,#+20
+   \       0x7E   0xBD00             POP      {PC}             ;; return
+     42          
+
+   \                                 In section .text, align 4, keep-with-next
+     43          static void LaiRS485CommitToUpper_Task(void *pvParameters)
+     44          {
+   \                     LaiRS485CommitToUpper_Task: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+     45          //    unsigned long int RxCnt = 0;
+     46              while (1)
+     47              {
+     48                  if ( xSemaphoreTake(s_SemaphLaiRS485CommitToUpper,
+     49                          portMAX_DELAY) == pdTRUE)
+   \                     ??LaiRS485CommitToUpper_Task_0: (+1)
+   \        0x4   0x2300             MOVS     R3,#+0
+   \        0x6   0xF05F 0x32FF      MOVS     R2,#-1
+   \        0xA   0x2100             MOVS     R1,#+0
+   \        0xC   0x....             LDR.N    R0,??DataTable4
+   \        0xE   0x6800             LDR      R0,[R0, #+0]
+   \       0x10   0x.... 0x....      BL       xQueueGenericReceive
+   \       0x14   0x2801             CMP      R0,#+1
+   \       0x16   0xD1F5             BNE.N    ??LaiRS485CommitToUpper_Task_0
+     50                  {
+     51          //            RxCnt++;
+     52          //            TRACE_INFO("\r\n<<<<<<<<<<<<<<<<<<<<ReceCount%d\r\n", RxCnt);
+     53                      LaiRS485_CommitToUpper();
+   \       0x18   0x.... 0x....      BL       LaiRS485_CommitToUpper
+   \       0x1C   0xE7F2             B.N      ??LaiRS485CommitToUpper_Task_0
+     54                  }
+     55              }
+     56          }
+     57          
+
+   \                                 In section .text, align 4, keep-with-next
+     58          static void LaiRS485SendRequest_Task(void *pvParameters)
+     59          {
+   \                     LaiRS485SendRequest_Task: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+     60              while (1)
+     61              {
+     62                  if ( xSemaphoreTake(s_SemapLaiRS485SendRequest,
+     63                          portMAX_DELAY) == pdTRUE)
+   \                     ??LaiRS485SendRequest_Task_0: (+1)
+   \        0x4   0x2300             MOVS     R3,#+0
+   \        0x6   0xF05F 0x32FF      MOVS     R2,#-1
+   \        0xA   0x2100             MOVS     R1,#+0
+   \        0xC   0x....             LDR.N    R0,??DataTable4_1
+   \        0xE   0x6800             LDR      R0,[R0, #+0]
+   \       0x10   0x.... 0x....      BL       xQueueGenericReceive
+   \       0x14   0x2801             CMP      R0,#+1
+   \       0x16   0xD1F5             BNE.N    ??LaiRS485SendRequest_Task_0
+     64                  {
+     65                      LaiRS485_SendRequest();
+   \       0x18   0x.... 0x....      BL       LaiRS485_SendRequest
+   \       0x1C   0xE7F2             B.N      ??LaiRS485SendRequest_Task_0
+     66                  }
+     67              }
+     68          }
+     69          
+
+   \                                 In section .text, align 4, keep-with-next
+     70          static void LaiRS485Scheduler_MonitorHostTask(void *pvParameters)
+     71          {
+   \                     LaiRS485Scheduler_MonitorHostTask: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+     72              while (1)
+     73              {
+     74                  LaiRS485_PollingTimeOut();
+   \                     ??LaiRS485Scheduler_MonitorHostTask_0: (+1)
+   \        0x4   0x.... 0x....      BL       LaiRS485_PollingTimeOut
+   \        0x8   0xE7FC             B.N      ??LaiRS485Scheduler_MonitorHostTask_0
+     75              }
+     76          }
+
+   \                                 In section .text, align 2, keep-with-next
+     77          void LaiRS485CommitToUpperTask_Active(void)
+     78          {
+   \                     LaiRS485CommitToUpperTask_Active: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+     79              static portBASE_TYPE isHigherPriorityTaskWoken_Rec = pdFALSE;
+     80          
+     81              xSemaphoreGiveFromISR(s_SemaphLaiRS485CommitToUpper,
+     82                      &isHigherPriorityTaskWoken_Rec);
+   \        0x2   0x....             LDR.N    R4,??DataTable4_5
+   \        0x4   0x0021             MOVS     R1,R4
+   \        0x6   0x....             LDR.N    R0,??DataTable4
+   \        0x8   0x6800             LDR      R0,[R0, #+0]
+   \        0xA   0x.... 0x....      BL       xQueueGiveFromISR
+     83              if (isHigherPriorityTaskWoken_Rec == pdTRUE)
+   \        0xE   0x6820             LDR      R0,[R4, #+0]
+   \       0x10   0x2801             CMP      R0,#+1
+   \       0x12   0xD10A             BNE.N    ??LaiRS485CommitToUpperTask_Active_0
+     84              {
+     85                  portYIELD_FROM_ISR(isHigherPriorityTaskWoken_Rec);
+   \       0x14   0x6820             LDR      R0,[R4, #+0]
+   \       0x16   0x2800             CMP      R0,#+0
+   \       0x18   0xD007             BEQ.N    ??LaiRS485CommitToUpperTask_Active_0
+   \       0x1A   0xF05F 0x5080      MOVS     R0,#+268435456
+   \       0x1E   0x....             LDR.N    R1,??DataTable4_6  ;; 0xe000ed04
+   \       0x20   0x6008             STR      R0,[R1, #+0]
+   \       0x22   0xF3BF 0x8F4F      DSB      SY
+   \       0x26   0xF3BF 0x8F6F      ISB      SY
+     86              }
+     87          }
+   \                     ??LaiRS485CommitToUpperTask_Active_0: (+1)
+   \       0x2A   0xBD10             POP      {R4,PC}          ;; return
+
+   \                                 In section .bss, align 4
+   \                     `LaiRS485CommitToUpperTask_Active::isHigherPriorityTaskWoken_Rec`:
+   \        0x0                      DS8 4
+     88          
+
+   \                                 In section .text, align 2, keep-with-next
+     89          void LaiRS485SendRequestTask_Active(void)
+     90          {
+   \                     LaiRS485SendRequestTask_Active: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+     91              static portBASE_TYPE isHigherPriorityTaskWoken_Send = pdFALSE;
+     92          
+     93              xSemaphoreGiveFromISR(s_SemapLaiRS485SendRequest,
+     94                      &isHigherPriorityTaskWoken_Send);
+   \        0x2   0x....             LDR.N    R4,??DataTable4_7
+   \        0x4   0x0021             MOVS     R1,R4
+   \        0x6   0x....             LDR.N    R0,??DataTable4_1
+   \        0x8   0x6800             LDR      R0,[R0, #+0]
+   \        0xA   0x.... 0x....      BL       xQueueGiveFromISR
+     95              if (isHigherPriorityTaskWoken_Send == pdTRUE)
+   \        0xE   0x6820             LDR      R0,[R4, #+0]
+   \       0x10   0x2801             CMP      R0,#+1
+   \       0x12   0xD10A             BNE.N    ??LaiRS485SendRequestTask_Active_0
+     96              {
+     97                  portYIELD_FROM_ISR(isHigherPriorityTaskWoken_Send);
+   \       0x14   0x6820             LDR      R0,[R4, #+0]
+   \       0x16   0x2800             CMP      R0,#+0
+   \       0x18   0xD007             BEQ.N    ??LaiRS485SendRequestTask_Active_0
+   \       0x1A   0xF05F 0x5080      MOVS     R0,#+268435456
+   \       0x1E   0x....             LDR.N    R1,??DataTable4_6  ;; 0xe000ed04
+   \       0x20   0x6008             STR      R0,[R1, #+0]
+   \       0x22   0xF3BF 0x8F4F      DSB      SY
+   \       0x26   0xF3BF 0x8F6F      ISB      SY
+     98              }
+     99          }
+   \                     ??LaiRS485SendRequestTask_Active_0: (+1)
+   \       0x2A   0xBD10             POP      {R4,PC}          ;; return
+
+   \                                 In section .bss, align 4
+   \                     `LaiRS485SendRequestTask_Active::isHigherPriorityTaskWoken_Send`:
+   \        0x0                      DS8 4
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4:
+   \        0x0   0x....'....        DC32     s_SemaphLaiRS485CommitToUpper
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4_1:
+   \        0x0   0x....'....        DC32     s_SemapLaiRS485SendRequest
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4_2:
+   \        0x0   0x....'....        DC32     ?_0
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4_3:
+   \        0x0   0x....'....        DC32     ?_1
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4_4:
+   \        0x0   0x....'....        DC32     ?_2
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4_5:
+   \        0x0   0x....'....        DC32     `LaiRS485CommitToUpperTask_Active::isHigherPriorityTaskWoken_Rec`
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4_6:
+   \        0x0   0xE000'ED04        DC32     0xe000ed04
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable4_7:
+   \        0x0   0x....'....        DC32     `LaiRS485SendRequestTask_Active::isHigherPriorityTaskWoken_Send`
+
+   \                                 In section .rodata, align 4
+   \                     ?_0:
+   \        0x0   0x43 0x6F          DC8 "CommitToUpper"
+   \              0x6D 0x6D    
+   \              0x69 0x74    
+   \              0x54 0x6F    
+   \              0x55 0x70    
+   \              0x70 0x65    
+   \              0x72 0x00    
+   \        0xE   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_1:
+   \        0x0   0x53 0x65          DC8 "SendRequest"
+   \              0x6E 0x64    
+   \              0x52 0x65    
+   \              0x71 0x75    
+   \              0x65 0x73    
+   \              0x74 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_2:
+   \        0x0   0x4D 0x6F          DC8 "MonitorHost"
+   \              0x6E 0x69    
+   \              0x74 0x6F    
+   \              0x72 0x48    
+   \              0x6F 0x73    
+   \              0x74 0x00    
+    100          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       8   LaiRS485CommitToUpperTask_Active
+         8   -> xQueueGiveFromISR
+       8   LaiRS485CommitToUpper_Task
+         8   -> LaiRS485_CommitToUpper
+         8   -> xQueueGenericReceive
+      24   LaiRS485Scheduler_Init
+        24   -> xQueueGenericCreate
+        24   -> xTaskGenericCreate
+       8   LaiRS485Scheduler_MonitorHostTask
+         8   -> LaiRS485_PollingTimeOut
+       8   LaiRS485SendRequestTask_Active
+         8   -> xQueueGiveFromISR
+       8   LaiRS485SendRequest_Task
+         8   -> LaiRS485_SendRequest
+         8   -> xQueueGenericReceive
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable4
+       4  ??DataTable4_1
+       4  ??DataTable4_2
+       4  ??DataTable4_3
+       4  ??DataTable4_4
+       4  ??DataTable4_5
+       4  ??DataTable4_6
+       4  ??DataTable4_7
+      16  ?_0
+      12  ?_1
+      12  ?_2
+      44  LaiRS485CommitToUpperTask_Active
+      30  LaiRS485CommitToUpper_Task
+     128  LaiRS485Scheduler_Init
+      10  LaiRS485Scheduler_MonitorHostTask
+      44  LaiRS485SendRequestTask_Active
+      30  LaiRS485SendRequest_Task
+       4  isHigherPriorityTaskWoken_Rec
+       4  isHigherPriorityTaskWoken_Send
+       4  s_SemapLaiRS485SendRequest
+       4  s_SemaphLaiRS485CommitToUpper
+
+ 
+  16 bytes in section .bss
+  40 bytes in section .rodata
+ 318 bytes in section .text
+ 
+ 318 bytes of CODE  memory
+  40 bytes of CONST memory
+  16 bytes of DATA  memory
+
+Errors: none
+Warnings: none

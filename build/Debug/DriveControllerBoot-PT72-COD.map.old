@@ -1,0 +1,1449 @@
+###############################################################################
+#
+# IAR ELF Linker V8.30.1.114/W32 for ARM                  17/Jun/2026  09:38:15
+# Copyright 2007-2018 IAR Systems AB.
+#
+#    Output file  =  .\build\Debug\DriveControllerBoot-PT72-COD.elf
+#    Map file     =  .\build\Debug\DriveControllerBoot-PT72-COD.map
+#    Command line =  
+#        -f
+#        d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\DriveControllerBoot-PT72-COD.lnp
+#        (--silent --cpu Cortex-M4 --fpu VFPv4_sp --config
+#        d:/liwenqin/Eclipse_8.1/VSCODE/Bootloader/stm32f4xx_flash.icf --vfe
+#        --map .\build\Debug\DriveControllerBoot-PT72-COD.map
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\misc.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_adc.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_can.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_cec.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_crc.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_cryp.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_cryp_aes.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_cryp_des.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_cryp_tdes.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_dac.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_dbgmcu.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_dcmi.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_dfsdm.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_dma.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_dma2d.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_dsi.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_exti.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_flash.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_flash_ramfunc.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_fmc.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_fmpi2c.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_gpio.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_hash.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_hash_md5.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_hash_sha1.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_i2c.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_iwdg.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_lptim.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_ltdc.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_pwr.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_qspi.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_rcc.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_rng.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_rtc.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_sai.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_sdio.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_spdifrx.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_spi.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_syscfg.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_tim.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_usart.o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_wwdg.o
+#        .\build\Debug\.obj\FreeRTOS\croutine.o
+#        .\build\Debug\.obj\FreeRTOS\event_groups.o
+#        .\build\Debug\.obj\FreeRTOS\list.o
+#        .\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F\port.o
+#        .\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F\portasm.o
+#        .\build\Debug\.obj\FreeRTOS\portable\MemMang\heap_2.o
+#        .\build\Debug\.obj\FreeRTOS\queue.o
+#        .\build\Debug\.obj\FreeRTOS\tasks.o
+#        .\build\Debug\.obj\FreeRTOS\timers.o
+#        .\build\Debug\.obj\Src\CmdLine\CmdLine.o
+#        .\build\Debug\.obj\Src\DeviceUpdate\UpdateHandle.o
+#        .\build\Debug\.obj\Src\DncpStack\DevCmdTable.o
+#        .\build\Debug\.obj\Src\DncpStack\DeviceInfo.o
+#        .\build\Debug\.obj\Src\DncpStack\DeviceStatus.o
+#        .\build\Debug\.obj\Src\DncpStack\DeviceUpdate.o
+#        .\build\Debug\.obj\Src\DncpStack\DncpStack.o
+#        .\build\Debug\.obj\Src\Driver\DefaultDevice.o
+#        .\build\Debug\.obj\Src\Driver\DeviceIndicatorLED.o
+#        .\build\Debug\.obj\Src\Driver\HardwareType.o
+#        .\build\Debug\.obj\Src\Driver\McuFlash.o
+#        .\build\Debug\.obj\Src\Driver\System.o
+#        .\build\Debug\.obj\Src\Driver\UpdateDriver.o
+#        .\build\Debug\.obj\Src\Driver\Watchdog.o
+#        .\build\Debug\.obj\Src\Manufacture\VersionInfo.o
+#        .\build\Debug\.obj\Src\main.o .\build\Debug\.obj\Src\stm32f4xx_it.o
+#        .\build\Debug\.obj\Src\system_stm32f4xx.o
+#        .\build\Debug\.obj\eCek\Common\MessageDigest.o
+#        .\build\Debug\.obj\eCek\Common\Port\OS\System.o
+#        .\build\Debug\.obj\eCek\Common\SafeHeap.o
+#        .\build\Debug\.obj\eCek\Console\Console.o
+#        .\build\Debug\.obj\eCek\Console\Port\Driver\ConsoleUart.o
+#        .\build\Debug\.obj\eCek\Console\Port\OS\ConsoleScheduler.o
+#        .\build\Debug\.obj\eCek\Console\UartConsoleDriver.o
+#        .\build\Debug\.obj\eCek\Container\Queue.o
+#        .\build\Debug\.obj\eCek\DNCP\App\DscpController.o
+#        .\build\Debug\.obj\eCek\DNCP\App\DscpDevice.o
+#        .\build\Debug\.obj\eCek\DNCP\App\OS\DscpScheduler.o
+#        .\build\Debug\.obj\eCek\DNCP\Base\Frame.o
+#        .\build\Debug\.obj\eCek\DNCP\Lai\Driver\LaiRS485Adapter.o
+#        .\build\Debug\.obj\eCek\DNCP\Lai\Driver\LaiRS485SlaveAddr.o
+#        .\build\Debug\.obj\eCek\DNCP\Lai\Lai.o
+#        .\build\Debug\.obj\eCek\DNCP\Lai\LaiRS485Handler.o
+#        .\build\Debug\.obj\eCek\DNCP\Lai\OS\LaiRS485Scheduler.o
+#        .\build\Debug\.obj\eCek\DNCP\Ll\Dslp.o
+#        .\build\Debug\.obj\eCek\DNCP\Ll\Ll.o
+#        .\build\Debug\.obj\eCek\DNCP\Ll\Llci.o
+#        .\build\Debug\.obj\eCek\DNCP\Net\Net.o
+#        .\build\Debug\.obj\eCek\DNCP\Net\NetPack.o
+#        .\build\Debug\.obj\eCek\DNCP\Net\Trp.o
+#        .\build\Debug\.obj\eCek\DNCP\Net\TrpTail.o
+#        .\build\Debug\.obj\eCek\Tracer\Trace.o
+#        .\build\Debug\.obj\startup_stm32f427x.o -o
+#        .\build\Debug\DriveControllerBoot-PT72-COD.elf)
+#
+###############################################################################
+
+*******************************************************************************
+*** RUNTIME MODEL ATTRIBUTES
+***
+
+CppFlavor       = *
+__Heap_Handler  = DLMalloc
+__SystemLibrary = DLib
+__dlib_version  = 6
+
+
+*******************************************************************************
+*** HEAP SELECTION
+***
+
+The advanced heap was selected because the application calls memory
+allocation functions outside of system library functions, and there
+are calls to deallocation functions in the application.
+
+
+*******************************************************************************
+*** PLACEMENT SUMMARY
+***
+
+"A0":  place at 0x800'0000 { ro section .intvec };
+"P1":  place in [from 0x800'0000 to 0x800'bfff] { ro };
+define block CSTACK with size = 1K, alignment = 8 { };
+define block HEAP with size = 512, alignment = 8 { };
+"P2":  place in [from 0x2000'0000 to 0x2002'ffff] {
+          rw, block CSTACK, block HEAP };
+initialize by copy { rw };
+
+  Section            Kind         Address    Size  Object
+  -------            ----         -------    ----  ------
+"A0":                                       0x1ac
+  .intvec            ro code   0x800'0000   0x1ac  startup_stm32f427x.o [1]
+                             - 0x800'01ac   0x1ac
+
+"P1":                                      0x9804
+  .text              ro code   0x800'01ac  0x14e0  dlmalloc.o [27]
+  .text              ro code   0x800'168c     0x6  abort.o [27]
+  .text              ro code   0x800'1692    0x3a  zero_init3.o [29]
+  .text              ro code   0x800'16cc    0x2c  xgetmemchunk.o [27]
+  .text              ro code   0x800'16f8     0xc  XXexit.o [29]
+  .text              ro code   0x800'1704   0xb68  tasks.o [2]
+  .text              ro code   0x800'226c   0x238  port.o [3]
+  .text              ro code   0x800'24a4    0x9a  list.o [2]
+  .rodata            const     0x800'253e     0x2  heap_2.o [4]
+  .text              ro code   0x800'2540   0x140  heap_2.o [4]
+  .text              ro code   0x800'2680    0x66  ABImemset.o [29]
+  .rodata            const     0x800'26e6     0x2  CmdLine.o [6]
+  CODE               ro code   0x800'26e8    0xa8  portasm.o [3]
+  .text              ro code   0x800'2790   0x6f0  Console.o [14]
+  .text              ro code   0x800'2e80   0x114  ConsoleUart.o [15]
+  .text              ro code   0x800'2f94   0x218  UartConsoleDriver.o [14]
+  .text              ro code   0x800'31ac    0x90  ConsoleScheduler.o [16]
+  .text              ro code   0x800'323c    0xa6  ABImemcpy.o [29]
+  .rodata            const     0x800'32e2     0x2  CmdLine.o [6]
+  .text              ro code   0x800'32e4    0x36  strlen.o [29]
+  .text              ro code   0x800'331c    0x4a  strcmp.o [29]
+  .text              ro code   0x800'3368   0x198  stm32f4xx_rcc.o [11]
+  .text              ro code   0x800'3500   0x134  stm32f4xx_gpio.o [11]
+  .text              ro code   0x800'3634   0x1ec  stm32f4xx_usart.o [11]
+  .text              ro code   0x800'3820    0x9c  misc.o [11]
+  .text              ro code   0x800'38bc   0x68c  queue.o [2]
+  .text              ro code   0x800'3f48   0x6b4  LaiRS485Handler.o [21]
+  .text              ro code   0x800'45fc    0x30  MessageDigest.o [12]
+  .text              ro code   0x800'462c    0xe0  System.o [9]
+  .text              ro code   0x800'470c   0x144  LaiRS485Scheduler.o [23]
+  .text              ro code   0x800'4850   0x678  CmdLine.o [6]
+  .text              ro code   0x800'4ec8   0x232  HardwareType.o [9]
+  .text              ro code   0x800'50fc   0x178  iar_Stoulx.o [27]
+  .text              ro code   0x800'5274   0x198  DeviceIndicatorLED.o [9]
+  .text              ro code   0x800'540c   0x38c  UpdateHandle.o [7]
+  .text              ro code   0x800'5798     0x6  ABImemclr.o [29]
+  .text              ro code   0x800'57a0   0x3b8  UpdateDriver.o [9]
+  .text              ro code   0x800'5b58   0x280  McuFlash.o [9]
+  .text              ro code   0x800'5dd8    0x10  Trace.o [26]
+  .text              ro code   0x800'5de8   0x228  stm32f4xx_dma.o [11]
+  .text              ro code   0x800'6010   0x1f8  stm32f4xx_adc.o [11]
+  .text              ro code   0x800'6208    0x58  memchr.o [29]
+  .text              ro code   0x800'6260    0xe8  DncpStack.o [8]
+  .text              ro code   0x800'6348    0x68  memcmp.o [29]
+  .text              ro code   0x800'63b0   0x1a4  stm32f4xx_flash.o [11]
+  .text              ro code   0x800'6554     0x2  LaiRS485SlaveAddr.o [22]
+  .text              ro code   0x800'6558   0x158  LaiRS485Adapter.o [22]
+  .text              ro code   0x800'66b0   0x2bc  Dslp.o [24]
+  .text              ro code   0x800'696c   0x550  Trp.o [25]
+  .text              ro code   0x800'6ebc   0x4f0  DscpDevice.o [18]
+  .text              ro code   0x800'73ac     0xc  Lai.o [21]
+  .text              ro code   0x800'73b8    0x14  Ll.o [24]
+  .text              ro code   0x800'73cc    0x14  DevCmdTable.o [8]
+  .text              ro code   0x800'73e0    0x78  DscpScheduler.o [19]
+  .text              ro code   0x800'7458    0xa6  Queue.o [17]
+  .text              ro code   0x800'74fe    0xac  Frame.o [20]
+  .text              ro code   0x800'75ac    0x4c  NetPack.o [25]
+  .text              ro code   0x800'75f8    0x18  SafeHeap.o [12]
+  .text              ro code   0x800'7610     0x4  heaptramp0.o [27]
+  .text              ro code   0x800'7614   0x674  DeviceInfo.o [8]
+  .text              ro code   0x800'7c88    0x1c  VersionInfo.o [10]
+  .rodata            const     0x800'7ca4   0x200  MessageDigest.o [12]
+  .text              ro code   0x800'7ea4   0x182  DeviceUpdate.o [8]
+  .text              ro code   0x800'8028   0x144  system_stm32f4xx.o [5]
+  .text              ro code   0x800'816c   0x130  DeviceStatus.o [8]
+  .text              ro code   0x800'829c    0xfe  stm32f4xx_tim.o [11]
+  .text              ro code   0x800'839c    0xe4  DefaultDevice.o [9]
+  .text              ro code   0x800'8480    0xd0  Watchdog.o [9]
+  .text              ro code   0x800'8550    0x40  stm32f4xx_iwdg.o [11]
+  .rodata            const     0x800'8590    0xc0  DevCmdTable.o [8]
+  .rodata            const     0x800'8650    0xa8  CmdLine.o [6]
+  .rodata            const     0x800'86f8    0x64  McuFlash.o [9]
+  .rodata            const     0x800'875c    0x64  UpdateDriver.o [9]
+  .rodata            const     0x800'87c0    0x60  DeviceInfo.o [8]
+  .rodata            const     0x800'8820    0x54  CmdLine.o [6]
+  .rodata            const     0x800'8874    0x48  UpdateHandle.o [7]
+  .rodata            const     0x800'88bc    0x48  UpdateDriver.o [9]
+  .rodata            const     0x800'8904    0x40  McuFlash.o [9]
+  .rodata            const     0x800'8944    0x40  VersionInfo.o [10]
+  .rodata            const     0x800'8984    0x38  CmdLine.o [6]
+  .rodata            const     0x800'89bc    0x34  CmdLine.o [6]
+  .text              ro code   0x800'89f0    0x34  main.o [5]
+  .rodata            const     0x800'8a24    0x30  CmdLine.o [6]
+  .rodata            const     0x800'8a54    0x30  CmdLine.o [6]
+  .rodata            const     0x800'8a84    0x30  CmdLine.o [6]
+  .rodata            const     0x800'8ab4    0x30  UpdateHandle.o [7]
+  .rodata            const     0x800'8ae4    0x30  McuFlash.o [9]
+  .rodata            const     0x800'8b14    0x30  McuFlash.o [9]
+  .rodata            const     0x800'8b44    0x30  UpdateDriver.o [9]
+  .rodata            const     0x800'8b74    0x2c  CmdLine.o [6]
+  .rodata            const     0x800'8ba0    0x2c  CmdLine.o [6]
+  .rodata            const     0x800'8bcc    0x2c  CmdLine.o [6]
+  .rodata            const     0x800'8bf8    0x2c  CmdLine.o [6]
+  .rodata            const     0x800'8c24    0x2c  DeviceIndicatorLED.o [9]
+  .rodata            const     0x800'8c50    0x2c  Console.o [14]
+  .text              ro code   0x800'8c7c    0x2c  copy_init3.o [29]
+  .rodata            const     0x800'8ca8    0x28  CmdLine.o [6]
+  .rodata            const     0x800'8cd0    0x28  CmdLine.o [6]
+  .rodata            const     0x800'8cf8    0x28  CmdLine.o [6]
+  .text              ro code   0x800'8d20    0x28  data_init.o [29]
+  .rodata            const     0x800'8d48    0x24  CmdLine.o [6]
+  .rodata            const     0x800'8d6c    0x24  CmdLine.o [6]
+  .rodata            const     0x800'8d90    0x24  CmdLine.o [6]
+  .rodata            const     0x800'8db4    0x24  CmdLine.o [6]
+  .rodata            const     0x800'8dd8    0x24  CmdLine.o [6]
+  .rodata            const     0x800'8dfc    0x24  CmdLine.o [6]
+  .rodata            const     0x800'8e20    0x24  CmdLine.o [6]
+  .rodata            const     0x800'8e44    0x24  CmdLine.o [6]
+  .rodata            const     0x800'8e68    0x24  UpdateHandle.o [7]
+  .rodata            const     0x800'8e8c    0x24  McuFlash.o [9]
+  .rodata            const     0x800'8eb0    0x24  UpdateDriver.o [9]
+  .rodata            const     0x800'8ed4    0x24  UpdateDriver.o [9]
+  .rodata            const     0x800'8ef8    0x24  UpdateDriver.o [9]
+  .rodata            const     0x800'8f1c    0x24  Console.o [14]
+  .rodata            const     0x800'8f40    0x24  Dslp.o [24]
+  .text              ro code   0x800'8f64    0x22  fpinit_M.o [28]
+  Initializer bytes  const     0x800'8f88    0x24  <for P2-1>
+  .iar.init_table    const     0x800'8fac    0x24  - Linker created -
+  .rodata            const     0x800'8fd0    0x20  CmdLine.o [6]
+  .rodata            const     0x800'8ff0    0x20  CmdLine.o [6]
+  .rodata            const     0x800'9010    0x20  UpdateHandle.o [7]
+  .rodata            const     0x800'9030    0x20  UpdateDriver.o [9]
+  .rodata            const     0x800'9050    0x20  UpdateDriver.o [9]
+  .rodata            const     0x800'9070    0x20  Console.o [14]
+  .rodata            const     0x800'9090    0x20  DscpDevice.o [18]
+  .text              ro code   0x800'90b0    0x1e  cmain.o [29]
+  .text              ro code   0x800'90ce     0x4  low_level_init.o [27]
+  .text              ro code   0x800'90d2     0x4  exit.o [27]
+  .text              ro code   0x800'90d8     0xa  cexit.o [29]
+  .rodata            const     0x800'90e4    0x1c  CmdLine.o [6]
+  .rodata            const     0x800'9100    0x1c  CmdLine.o [6]
+  .rodata            const     0x800'911c    0x1c  CmdLine.o [6]
+  .rodata            const     0x800'9138    0x1c  UpdateHandle.o [7]
+  .rodata            const     0x800'9154    0x1c  UpdateDriver.o [9]
+  .rodata            const     0x800'9170    0x1c  Console.o [14]
+  .rodata            const     0x800'918c    0x1c  Console.o [14]
+  .rodata            const     0x800'91a8    0x1c  DscpDevice.o [18]
+  .rodata            const     0x800'91c4    0x1c  DscpDevice.o [18]
+  .rodata            const     0x800'91e0    0x1c  Dslp.o [24]
+  .rodata            const     0x800'91fc    0x18  CmdLine.o [6]
+  .rodata            const     0x800'9214    0x18  CmdLine.o [6]
+  .rodata            const     0x800'922c    0x18  CmdLine.o [6]
+  .rodata            const     0x800'9244    0x18  UpdateHandle.o [7]
+  .rodata            const     0x800'925c    0x18  UpdateHandle.o [7]
+  .rodata            const     0x800'9274    0x18  DeviceInfo.o [8]
+  .rodata            const     0x800'928c    0x18  DeviceUpdate.o [8]
+  .rodata            const     0x800'92a4    0x18  UpdateDriver.o [9]
+  .rodata            const     0x800'92bc    0x18  Console.o [14]
+  .rodata            const     0x800'92d4    0x18  Console.o [14]
+  .rodata            const     0x800'92ec    0x18  DscpDevice.o [18]
+  .rodata            const     0x800'9304    0x14  CmdLine.o [6]
+  .rodata            const     0x800'9318    0x14  CmdLine.o [6]
+  .rodata            const     0x800'932c    0x14  CmdLine.o [6]
+  .rodata            const     0x800'9340    0x14  CmdLine.o [6]
+  .rodata            const     0x800'9354    0x14  CmdLine.o [6]
+  .rodata            const     0x800'9368    0x14  CmdLine.o [6]
+  .rodata            const     0x800'937c    0x14  CmdLine.o [6]
+  .rodata            const     0x800'9390    0x14  UpdateHandle.o [7]
+  .rodata            const     0x800'93a4    0x14  DeviceInfo.o [8]
+  .rodata            const     0x800'93b8    0x14  DeviceStatus.o [8]
+  .rodata            const     0x800'93cc    0x14  DeviceUpdate.o [8]
+  .rodata            const     0x800'93e0    0x14  McuFlash.o [9]
+  .rodata            const     0x800'93f4    0x14  McuFlash.o [9]
+  .rodata            const     0x800'9408    0x14  UpdateDriver.o [9]
+  .rodata            const     0x800'941c    0x14  UpdateDriver.o [9]
+  .rodata            const     0x800'9430    0x14  Console.o [14]
+  .rodata            const     0x800'9444    0x14  Console.o [14]
+  .rodata            const     0x800'9458    0x14  Console.o [14]
+  .rodata            const     0x800'946c    0x14  DscpDevice.o [18]
+  .rodata            const     0x800'9480    0x14  LaiRS485Handler.o [21]
+  .rodata            const     0x800'9494    0x14  LaiRS485Handler.o [21]
+  .rodata            const     0x800'94a8    0x10  CmdLine.o [6]
+  .rodata            const     0x800'94b8    0x10  CmdLine.o [6]
+  .rodata            const     0x800'94c8    0x10  CmdLine.o [6]
+  .rodata            const     0x800'94d8    0x10  CmdLine.o [6]
+  .rodata            const     0x800'94e8    0x10  CmdLine.o [6]
+  .rodata            const     0x800'94f8    0x10  CmdLine.o [6]
+  .rodata            const     0x800'9508    0x10  CmdLine.o [6]
+  .rodata            const     0x800'9518    0x10  UpdateHandle.o [7]
+  .rodata            const     0x800'9528    0x10  UpdateHandle.o [7]
+  .rodata            const     0x800'9538    0x10  UpdateHandle.o [7]
+  .rodata            const     0x800'9548    0x10  DeviceInfo.o [8]
+  .rodata            const     0x800'9558    0x10  DeviceInfo.o [8]
+  .rodata            const     0x800'9568    0x10  DeviceUpdate.o [8]
+  .rodata            const     0x800'9578    0x10  DeviceIndicatorLED.o [9]
+  .rodata            const     0x800'9588    0x10  DscpDevice.o [18]
+  .rodata            const     0x800'9598    0x10  DscpDevice.o [18]
+  .rodata            const     0x800'95a8    0x10  DscpScheduler.o [19]
+  .rodata            const     0x800'95b8    0x10  LaiRS485Scheduler.o [23]
+  .rodata            const     0x800'95c8    0x10  NetPack.o [25]
+  .text              ro code   0x800'95d8    0x10  startup_stm32f427x.o [1]
+  .rodata            const     0x800'95e8     0xc  CmdLine.o [6]
+  .rodata            const     0x800'95f4     0xc  CmdLine.o [6]
+  .rodata            const     0x800'9600     0xc  CmdLine.o [6]
+  .rodata            const     0x800'960c     0xc  UpdateHandle.o [7]
+  .rodata            const     0x800'9618     0xc  DeviceInfo.o [8]
+  .rodata            const     0x800'9624     0xc  DeviceInfo.o [8]
+  .rodata            const     0x800'9630     0xc  DeviceInfo.o [8]
+  .rodata            const     0x800'963c     0xc  DeviceStatus.o [8]
+  .rodata            const     0x800'9648     0xc  DeviceUpdate.o [8]
+  .rodata            const     0x800'9654     0xc  UpdateDriver.o [9]
+  .rodata            const     0x800'9660     0xc  DscpDevice.o [18]
+  .rodata            const     0x800'966c     0xc  DscpDevice.o [18]
+  .rodata            const     0x800'9678     0xc  LaiRS485Handler.o [21]
+  .rodata            const     0x800'9684     0xc  LaiRS485Handler.o [21]
+  .rodata            const     0x800'9690     0xc  LaiRS485Scheduler.o [23]
+  .rodata            const     0x800'969c     0xc  LaiRS485Scheduler.o [23]
+  .rodata            const     0x800'96a8     0xc  Dslp.o [24]
+  .rodata            const     0x800'96b4     0xc  Trp.o [25]
+  .rodata            const     0x800'96c0     0xc  Trp.o [25]
+  .rodata            const     0x800'96cc     0xc  Trp.o [25]
+  .text              ro code   0x800'96d8     0xc  stm32f4xx_it.o [5]
+  .text              ro code   0x800'96e4     0xc  cstartup_M.o [29]
+  .rodata            const     0x800'96f0     0x8  tasks.o [2]
+  .rodata            const     0x800'96f8     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9700     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9708     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9710     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9718     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9720     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9728     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9730     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9738     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9740     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9748     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9750     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9758     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9760     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9768     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9770     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9778     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9780     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9788     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9790     0x8  CmdLine.o [6]
+  .rodata            const     0x800'9798     0x8  CmdLine.o [6]
+  .rodata            const     0x800'97a0     0x8  CmdLine.o [6]
+  .rodata            const     0x800'97a8     0x8  UpdateHandle.o [7]
+  .rodata            const     0x800'97b0     0x8  DeviceInfo.o [8]
+  .rodata            const     0x800'97b8     0x8  DeviceInfo.o [8]
+  .rodata            const     0x800'97c0     0x8  DeviceStatus.o [8]
+  .rodata            const     0x800'97c8     0x8  UpdateDriver.o [9]
+  .rodata            const     0x800'97d0     0x8  Console.o [14]
+  .rodata            const     0x800'97d8     0x8  Console.o [14]
+  .rodata            const     0x800'97e0     0x8  Console.o [14]
+  .rodata            const     0x800'97e8     0x8  ConsoleScheduler.o [16]
+  .rodata            const     0x800'97f0     0x8  DscpDevice.o [18]
+  .rodata            const     0x800'97f8     0x8  DscpDevice.o [18]
+  .rodata            const     0x800'9800     0x8  DscpDevice.o [18]
+  .rodata            const     0x800'9808     0x8  Trp.o [25]
+  .rodata            const     0x800'9810     0x8  Trp.o [25]
+  .rodata            const     0x800'9818     0x8  Trp.o [25]
+  .rodata            const     0x800'9820     0x8  Trp.o [25]
+  .rodata            const     0x800'9828     0x8  Trp.o [25]
+  .rodata            const     0x800'9830     0x8  Trp.o [25]
+  .rodata            const     0x800'9838     0x4  port.o [3]
+  .rodata            const     0x800'983c     0x4  CmdLine.o [6]
+  .rodata            const     0x800'9840     0x4  DevCmdTable.o [8]
+  .rodata            const     0x800'9844     0x4  VersionInfo.o [10]
+  .rodata            const     0x800'9848     0x4  VersionInfo.o [10]
+  .rodata            const     0x800'984c     0x4  Console.o [14]
+  .rodata            const     0x800'9850     0x4  Console.o [14]
+  .rodata            const     0x800'9854     0x4  NetPack.o [25]
+  .text              ro code   0x800'9858     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'985c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9860     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9864     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9868     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'986c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9870     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9874     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9878     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'987c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9880     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9884     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9888     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'988c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9890     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9894     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9898     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'989c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98a0     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98a4     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98a8     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98ac     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98b0     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98b4     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98b8     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98bc     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98c0     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98c4     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98c8     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98cc     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98d0     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98d4     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98d8     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98dc     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98e0     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98e4     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98e8     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98ec     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98f0     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98f4     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98f8     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'98fc     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9900     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9904     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9908     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'990c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9910     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9914     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9918     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'991c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9920     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9924     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9928     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'992c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9930     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9934     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9938     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'993c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9940     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9944     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9948     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'994c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9950     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9954     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9958     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'995c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9960     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9964     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9968     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'996c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9970     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9974     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9978     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'997c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9980     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9984     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9988     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'998c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9990     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9994     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'9998     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'999c     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'99a0     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'99a4     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'99a8     0x4  startup_stm32f427x.o [1]
+  .text              ro code   0x800'99ac     0x4  startup_stm32f427x.o [1]
+  .rodata            const     0x800'99b0     0x0  zero_init3.o [29]
+  .rodata            const     0x800'99b0     0x0  copy_init3.o [29]
+                             - 0x800'99b0  0x9804
+
+"P2", part 1 of 3:                           0x24
+  P2-1                        0x2000'0000    0x22  <Init block>
+    .data            inited   0x2000'0000    0x10  stm32f4xx_rcc.o [11]
+    .data            inited   0x2000'0010     0x4  port.o [3]
+    .data            inited   0x2000'0014     0x4  heap_2.o [4]
+    .data            inited   0x2000'0018     0x4  tasks.o [2]
+    .data            inited   0x2000'001c     0x4  system_stm32f4xx.o [5]
+    .data            inited   0x2000'0020     0x1  UpdateHandle.o [7]
+    .data            inited   0x2000'0021     0x1  Trace.o [26]
+                            - 0x2000'0022    0x22
+
+"P2", part 2 of 3:                         0x3824
+  .bss               zero     0x2000'0024  0x2800  heap_2.o [4]
+  .bss               zero     0x2000'2824   0x33c  DncpStack.o [8]
+  .bss               zero     0x2000'2b60   0x280  Console.o [14]
+  .bss               zero     0x2000'2de0   0x200  UartConsoleDriver.o [14]
+  .bss               zero     0x2000'2fe0   0x1d8  dlmalloc.o [27]
+  .bss               zero     0x2000'31b8   0x104  DncpStack.o [8]
+  .bss               zero     0x2000'32bc    0xcc  DncpStack.o [8]
+  .bss               zero     0x2000'3388    0xc8  McuFlash.o [9]
+  .bss               zero     0x2000'3450    0xc0  UpdateHandle.o [7]
+  .bss               zero     0x2000'3510    0xa0  tasks.o [2]
+  .bss               zero     0x2000'35b0    0x80  Console.o [14]
+  .bss               zero     0x2000'3630    0x80  Console.o [14]
+  .bss               zero     0x2000'36b0    0x3c  DncpStack.o [8]
+  .bss               zero     0x2000'36ec    0x24  Console.o [14]
+  .bss               zero     0x2000'3710    0x18  dlmalloc.o [27]
+  .bss               zero     0x2000'3728    0x14  tasks.o [2]
+  .bss               zero     0x2000'373c    0x14  tasks.o [2]
+  .bss               zero     0x2000'3750    0x14  tasks.o [2]
+  .bss               zero     0x2000'3764    0x14  tasks.o [2]
+  .bss               zero     0x2000'3778    0x14  HardwareType.o [9]
+  .bss               zero     0x2000'378c    0x10  UartConsoleDriver.o [14]
+  .bss               zero     0x2000'379c     0x8  heap_2.o [4]
+  .bss               zero     0x2000'37a4     0x8  heap_2.o [4]
+  .bss               zero     0x2000'37ac     0x4  port.o [3]
+  .bss               zero     0x2000'37b0     0x4  heap_2.o [4]
+  .bss               zero     0x2000'37b4     0x4  tasks.o [2]
+  .bss               zero     0x2000'37b8     0x4  tasks.o [2]
+  .bss               zero     0x2000'37bc     0x4  tasks.o [2]
+  .bss               zero     0x2000'37c0     0x4  tasks.o [2]
+  .bss               zero     0x2000'37c4     0x4  tasks.o [2]
+  .bss               zero     0x2000'37c8     0x4  tasks.o [2]
+  .bss               zero     0x2000'37cc     0x4  tasks.o [2]
+  .bss               zero     0x2000'37d0     0x4  tasks.o [2]
+  .bss               zero     0x2000'37d4     0x4  tasks.o [2]
+  .bss               zero     0x2000'37d8     0x4  tasks.o [2]
+  .bss               zero     0x2000'37dc     0x4  tasks.o [2]
+  .bss               zero     0x2000'37e0     0x4  tasks.o [2]
+  .bss               zero     0x2000'37e4     0x4  UpdateHandle.o [7]
+  .bss               zero     0x2000'37e8     0x4  UpdateHandle.o [7]
+  .bss               zero     0x2000'37ec     0x4  UpdateHandle.o [7]
+  .bss               zero     0x2000'37f0     0x4  DeviceIndicatorLED.o [9]
+  .bss               zero     0x2000'37f4     0x4  DeviceIndicatorLED.o [9]
+  .bss               zero     0x2000'37f8     0x4  DeviceIndicatorLED.o [9]
+  .bss               zero     0x2000'37fc     0x4  Console.o [14]
+  .bss               zero     0x2000'3800     0x4  ConsoleScheduler.o [16]
+  .bss               zero     0x2000'3804     0x4  ConsoleScheduler.o [16]
+  .bss               zero     0x2000'3808     0x4  DscpScheduler.o [19]
+  .bss               zero     0x2000'380c     0x4  DscpScheduler.o [19]
+  .bss               zero     0x2000'3810     0x4  LaiRS485Handler.o [21]
+  .bss               zero     0x2000'3814     0x4  LaiRS485Handler.o [21]
+  .bss               zero     0x2000'3818     0x4  LaiRS485Handler.o [21]
+  .bss               zero     0x2000'381c     0x4  LaiRS485Handler.o [21]
+  .bss               zero     0x2000'3820     0x4  LaiRS485Scheduler.o [23]
+  .bss               zero     0x2000'3824     0x4  LaiRS485Scheduler.o [23]
+  .bss               zero     0x2000'3828     0x4  LaiRS485Scheduler.o [23]
+  .bss               zero     0x2000'382c     0x4  LaiRS485Scheduler.o [23]
+  .bss               zero     0x2000'3830     0x4  xgetmemchunk.o [27]
+  .bss               zero     0x2000'3834     0x2  UpdateHandle.o [7]
+  .bss               zero     0x2000'3836     0x2  DeviceIndicatorLED.o [9]
+  .bss               zero     0x2000'3838     0x2  DeviceIndicatorLED.o [9]
+  .bss               zero     0x2000'383a     0x2  DeviceIndicatorLED.o [9]
+  .bss               zero     0x2000'383c     0x1  port.o [3]
+  .bss               zero     0x2000'383d     0x1  UpdateHandle.o [7]
+  .bss               zero     0x2000'383e     0x1  UpdateHandle.o [7]
+  .bss               zero     0x2000'383f     0x1  DeviceIndicatorLED.o [9]
+  .bss               zero     0x2000'3840     0x1  Console.o [14]
+  .bss               zero     0x2000'3841     0x1  Console.o [14]
+  .bss               zero     0x2000'3842     0x1  Console.o [14]
+  .bss               zero     0x2000'3843     0x1  Console.o [14]
+  .bss               zero     0x2000'3844     0x1  Console.o [14]
+  .bss               zero     0x2000'3845     0x1  UartConsoleDriver.o [14]
+                            - 0x2000'3846  0x3822
+
+"P2", part 3 of 3:                          0x600
+  CSTACK                      0x2000'3848   0x400  <Block>
+    CSTACK           uninit   0x2000'3848   0x400  <Block tail>
+  HEAP                        0x2000'3c48   0x200  <Block>
+    HEAP             uninit   0x2000'3c48   0x200  <Block tail>
+                            - 0x2000'3e48   0x600
+
+Unused ranges:
+
+         From           To      Size
+         ----           --      ----
+   0x800'99b0   0x800'bfff    0x2650
+  0x2000'3e48  0x2002'ffff  0x2'c1b8
+
+
+*******************************************************************************
+*** INIT TABLE
+***
+
+          Address      Size
+          -------      ----
+Zero (__iar_zero_init3)
+    1 destination range, total size 0x3822:
+          0x2000'0024  0x3822
+
+Copy (__iar_copy_init3)
+    1 source range, total size 0x24 (105% of destination):
+           0x800'8f88    0x24
+    1 destination range, total size 0x22:
+          0x2000'0000    0x22
+
+
+
+*******************************************************************************
+*** MODULE SUMMARY
+***
+
+    Module                ro code  ro data  rw data
+    ------                -------  -------  -------
+command line/config:
+    -----------------------------------------------
+    Total:
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj: [1]
+    startup_stm32f427x.o      788
+    -----------------------------------------------
+    Total:                    788
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\FreeRTOS: [2]
+    list.o                    154
+    queue.o                 1 676
+    tasks.o                 2 920       12      292
+    -----------------------------------------------
+    Total:                  4 750       12      292
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F: [3]
+    port.o                    568        8        9
+    portasm.o                 168
+    -----------------------------------------------
+    Total:                    736        8        9
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\FreeRTOS\portable\MemMang: [4]
+    heap_2.o                  320        6   10 264
+    -----------------------------------------------
+    Total:                    320        6   10 264
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src: [5]
+    main.o                     52
+    stm32f4xx_it.o             12
+    system_stm32f4xx.o        324        4        4
+    -----------------------------------------------
+    Total:                    388        4        4
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src\CmdLine: [6]
+    CmdLine.o               1 656    1 780
+    -----------------------------------------------
+    Total:                  1 656    1 780
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src\DeviceUpdate: [7]
+    UpdateHandle.o            908      353      209
+    -----------------------------------------------
+    Total:                    908      353      209
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src\DncpStack: [8]
+    DevCmdTable.o              20      196
+    DeviceInfo.o            1 652      224
+    DeviceStatus.o            304       40
+    DeviceUpdate.o            386       72
+    DncpStack.o               232             1 352
+    -----------------------------------------------
+    Total:                  2 594      532    1 352
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src\Driver: [9]
+    DefaultDevice.o           228
+    DeviceIndicatorLED.o      408       60       19
+    HardwareType.o            562                20
+    McuFlash.o                640      336      200
+    System.o                  224
+    UpdateDriver.o            952      504
+    Watchdog.o                208
+    -----------------------------------------------
+    Total:                  3 222      900      239
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src\Manufacture: [10]
+    VersionInfo.o              28       72
+    -----------------------------------------------
+    Total:                     28       72
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src: [11]
+    misc.o                    156
+    stm32f4xx_adc.o           504
+    stm32f4xx_dma.o           552
+    stm32f4xx_flash.o         420
+    stm32f4xx_gpio.o          308
+    stm32f4xx_iwdg.o           64
+    stm32f4xx_rcc.o           408       16       16
+    stm32f4xx_tim.o           254
+    stm32f4xx_usart.o         492
+    -----------------------------------------------
+    Total:                  3 158       16       16
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Common: [12]
+    MessageDigest.o            48      512
+    SafeHeap.o                 24
+    -----------------------------------------------
+    Total:                     72      512
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Common\Port\OS: [13]
+    -----------------------------------------------
+    Total:
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Console: [14]
+    Console.o               1 776      308      941
+    UartConsoleDriver.o       536               529
+    -----------------------------------------------
+    Total:                  2 312      308    1 470
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Console\Port\Driver: [15]
+    ConsoleUart.o             276
+    -----------------------------------------------
+    Total:                    276
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Console\Port\OS: [16]
+    ConsoleScheduler.o        144        8        8
+    -----------------------------------------------
+    Total:                    144        8        8
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Container: [17]
+    Queue.o                   166
+    -----------------------------------------------
+    Total:                    166
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\App: [18]
+    DscpDevice.o            1 264      212
+    -----------------------------------------------
+    Total:                  1 264      212
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\App\OS: [19]
+    DscpScheduler.o           120       16        8
+    -----------------------------------------------
+    Total:                    120       16        8
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Base: [20]
+    Frame.o                   172
+    -----------------------------------------------
+    Total:                    172
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Lai: [21]
+    Lai.o                      12
+    LaiRS485Handler.o       1 716       64       16
+    -----------------------------------------------
+    Total:                  1 728       64       16
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Lai\Driver: [22]
+    LaiRS485Adapter.o         344
+    LaiRS485SlaveAddr.o         2
+    -----------------------------------------------
+    Total:                    346
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Lai\OS: [23]
+    LaiRS485Scheduler.o       324       40       16
+    -----------------------------------------------
+    Total:                    324       40       16
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Ll: [24]
+    Dslp.o                    700       76
+    Ll.o                       20
+    -----------------------------------------------
+    Total:                    720       76
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Net: [25]
+    NetPack.o                  76       20
+    Trp.o                   1 360       84
+    -----------------------------------------------
+    Total:                  1 436      104
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Tracer: [26]
+    Trace.o                    16        1        1
+    -----------------------------------------------
+    Total:                     16        1        1
+
+dl7M_tln.a: [27]
+    abort.o                     6
+    dlmalloc.o              5 344               496
+    exit.o                      4
+    heaptramp0.o                4
+    iar_Stoulx.o              376
+    low_level_init.o            4
+    xgetmemchunk.o             44                 4
+    -----------------------------------------------
+    Total:                  5 782               500
+
+m7M_tls.a: [28]
+    fpinit_M.o                 34
+    -----------------------------------------------
+    Total:                     34
+
+rt7M_tl.a: [29]
+    ABImemclr.o                 6
+    ABImemcpy.o               166
+    ABImemset.o               102
+    XXexit.o                   12
+    cexit.o                    10
+    cmain.o                    30
+    copy_init3.o               44
+    cstartup_M.o               12
+    data_init.o                40
+    memchr.o                   88
+    memcmp.o                  104
+    strcmp.o                   74
+    strlen.o                   54
+    zero_init3.o               58
+    -----------------------------------------------
+    Total:                    800
+
+    Gaps                       18        2
+    Linker created                      40    1 536
+---------------------------------------------------
+    Grand Total:           34 278    5 066   15 940
+
+
+*******************************************************************************
+*** ENTRY LIST
+***
+
+Entry                       Address    Size  Type      Object
+-----                       -------    ----  ----      ------
+.iar.init_table$$Base    0x800'8fac           --   Gb  - Linker created -
+.iar.init_table$$Limit   0x800'8fd0           --   Gb  - Linker created -
+?main                    0x800'90b1          Code  Gb  cmain.o [29]
+ADC_Cmd                  0x800'607f    0x1c  Code  Gb  stm32f4xx_adc.o [11]
+ADC_CommonInit           0x800'605d    0x22  Code  Gb  stm32f4xx_adc.o [11]
+ADC_DMACmd               0x800'61c1    0x1c  Code  Gb  stm32f4xx_adc.o [11]
+ADC_DMARequestAfterLastTransferCmd
+                         0x800'61dd    0x1c  Code  Gb  stm32f4xx_adc.o [11]
+ADC_Init                 0x800'6011    0x4c  Code  Gb  stm32f4xx_adc.o [11]
+ADC_RegularChannelConfig
+                         0x800'609b   0x11c  Code  Gb  stm32f4xx_adc.o [11]
+ADC_SoftwareStartConv    0x800'61b7     0xa  Code  Gb  stm32f4xx_adc.o [11]
+ADDR_ADCConfiguration    0x800'4f93    0x78  Code  Lc  HardwareType.o [9]
+ADDR_ADFilter            0x800'501f    0x72  Code  Lc  HardwareType.o [9]
+ADDR_DMAConfiguration    0x800'4f19    0x7a  Code  Lc  HardwareType.o [9]
+ADDR_GPIOConfiguration   0x800'4efd    0x1c  Code  Lc  HardwareType.o [9]
+ADDR_GetAD               0x800'5091    0x2e  Code  Gb  HardwareType.o [9]
+ADDR_Init                0x800'500b    0x14  Code  Gb  HardwareType.o [9]
+ADDR_RCCConfiguration    0x800'4ec9    0x34  Code  Lc  HardwareType.o [9]
+APBAHBPrescTable        0x2000'0000    0x10  Data  Lc  stm32f4xx_rcc.o [11]
+BusFault_Handler         0x800'96df     0x2  Code  Gb  stm32f4xx_it.o [5]
+ByteFifo_GetRemain       0x800'2fb7    0x12  Code  Lc  UartConsoleDriver.o [14]
+ByteFifo_Init            0x800'2f95    0x10  Code  Lc  UartConsoleDriver.o [14]
+ByteFifo_IsEmpty         0x800'2fa5    0x12  Code  Lc  UartConsoleDriver.o [14]
+ByteFifo_Pop             0x800'2fed    0x16  Code  Lc  UartConsoleDriver.o [14]
+ByteFifo_Push            0x800'2fc9    0x24  Code  Lc  UartConsoleDriver.o [14]
+CSTACK$$Base            0x2000'3848           --   Gb  - Linker created -
+CSTACK$$Limit           0x2000'3c48           --   Gb  - Linker created -
+CmdLine_Init             0x800'486d     0x2  Code  Gb  CmdLine.o [6]
+Cmd_Hardware             0x800'486f    0x5c  Code  Lc  CmdLine.o [6]
+Cmd_IAP                  0x800'4945   0x1c0  Code  Lc  CmdLine.o [6]
+Cmd_SetBlink             0x800'48cb    0x7a  Code  Lc  CmdLine.o [6]
+Cmd_demo                 0x800'4d81    0x78  Code  Lc  CmdLine.o [6]
+Cmd_flash                0x800'4b15   0x192  Code  Lc  CmdLine.o [6]
+Cmd_help                 0x800'4cad    0x38  Code  Lc  CmdLine.o [6]
+Cmd_reset                0x800'4d37    0x1a  Code  Lc  CmdLine.o [6]
+Cmd_showparam            0x800'4d0f    0x28  Code  Lc  CmdLine.o [6]
+Cmd_trace                0x800'4d51    0x2c  Code  Lc  CmdLine.o [6]
+Cmd_version              0x800'4ce5    0x1c  Code  Lc  CmdLine.o [6]
+Cmd_welcome              0x800'4d01     0xe  Code  Lc  CmdLine.o [6]
+ConsoleDriver_Init       0x800'3065    0x16  Code  Gb  UartConsoleDriver.o [14]
+ConsoleDriver_WriteData
+                         0x800'30e7    0xaa  Code  Gb  UartConsoleDriver.o [14]
+ConsoleScheduler_Active
+                         0x800'31ff    0x2c  Code  Gb  ConsoleScheduler.o [16]
+ConsoleScheduler_Active::isHigherPriorityTaskWoken
+                        0x2000'3804     0x4  Data  Lc  ConsoleScheduler.o [16]
+ConsoleScheduler_Init    0x800'31ad    0x34  Code  Gb  ConsoleScheduler.o [16]
+ConsoleScheduler_TaskHandle
+                         0x800'31e1    0x1e  Code  Lc  ConsoleScheduler.o [16]
+ConsoleUart_DisableTxInterrupt
+                         0x800'3055    0x10  Code  Lc  UartConsoleDriver.o [14]
+ConsoleUart_EnableTxInterrupt
+                         0x800'3045    0x10  Code  Lc  UartConsoleDriver.o [14]
+ConsoleUart_Init         0x800'2e85    0xee  Code  Gb  ConsoleUart.o [15]
+ConsoleUart_InterruptHandleBegin
+                         0x800'2e81     0x2  Code  Lc  ConsoleUart.o [15]
+ConsoleUart_InterruptHandleEnd
+                         0x800'2e83     0x2  Code  Lc  ConsoleUart.o [15]
+ConsoleUart_IsReadable   0x800'3003     0xa  Code  Lc  UartConsoleDriver.o [14]
+ConsoleUart_IsRxInterruptTriggered
+                         0x800'3037     0xe  Code  Lc  UartConsoleDriver.o [14]
+ConsoleUart_IsTxInterruptTriggered
+                         0x800'3029     0xe  Code  Lc  UartConsoleDriver.o [14]
+ConsoleUart_IsWritable   0x800'300d     0xa  Code  Lc  UartConsoleDriver.o [14]
+ConsoleUart_Read         0x800'3017     0x8  Code  Lc  UartConsoleDriver.o [14]
+ConsoleUart_Write        0x800'301f     0xa  Code  Lc  UartConsoleDriver.o [14]
+Console_Init             0x800'2791    0x5c  Code  Gb  Console.o [14]
+Console_NewCharHandle    0x800'27ed   0x1ee  Code  Lc  Console.o [14]
+Console_Out              0x800'2bdf   0x1fa  Code  Gb  Console.o [14]
+Console_ParseAndExecute
+                         0x800'2b35    0xa0  Code  Gb  Console.o [14]
+Console_ParseAndExecute::argv
+                        0x2000'36ec    0x24  Data  Lc  Console.o [14]
+Console_Prompt           0x800'2bd5     0xa  Code  Gb  Console.o [14]
+Console_RoutineHandle    0x800'29db    0xac  Code  Gb  Console.o [14]
+Console_SaveCmdLine      0x800'2a8d    0xa2  Code  Lc  Console.o [14]
+Console_Welcome          0x800'2dd9    0x3c  Code  Gb  Console.o [14]
+DMA_Cmd                  0x800'5f81    0x1c  Code  Gb  stm32f4xx_dma.o [11]
+DMA_DeInit               0x800'5de9   0x144  Code  Gb  stm32f4xx_dma.o [11]
+DMA_GetCmdStatus         0x800'5f9d    0x14  Code  Gb  stm32f4xx_dma.o [11]
+DMA_Init                 0x800'5f2d    0x54  Code  Gb  stm32f4xx_dma.o [11]
+DebugMon_Handler         0x800'96e3     0x2  Code  Gb  stm32f4xx_it.o [5]
+DefaultDevice_Init       0x800'839d    0xe4  Code  Gb  DefaultDevice.o [9]
+DevCmdTable_GetTable     0x800'73cd     0x4  Code  Gb  DevCmdTable.o [8]
+DevCmdTable_GetVersion   0x800'73d1     0x6  Code  Gb  DevCmdTable.o [8]
+DeviceIndicatorLED_Init
+                         0x800'5275    0x54  Code  Gb  DeviceIndicatorLED.o [9]
+DeviceIndicatorLED_SetBlink
+                         0x800'5343    0x9c  Code  Gb  DeviceIndicatorLED.o [9]
+DeviceInfo_GetDate       0x800'7a05    0xa6  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_GetHardwareVersion
+                         0x800'79cb    0x3a  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_GetManufacter
+                         0x800'7b6f    0x3c  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_GetModel      0x800'7895    0x42  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_GetSn         0x800'77b5    0x42  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_GetSoftwareLabel
+                         0x800'79a7    0x24  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_GetSoftwareVersion
+                         0x800'796d    0x3a  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_GetType       0x800'76d3    0x42  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_Init          0x800'7615    0xbe  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_SetDate       0x800'7aab    0xc4  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_SetManufacter
+                         0x800'7bab    0x96  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_SetModel      0x800'78d7    0x96  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_SetSn         0x800'77f7    0x9e  Code  Gb  DeviceInfo.o [8]
+DeviceInfo_SetType       0x800'7715    0xa0  Code  Gb  DeviceInfo.o [8]
+DeviceStatus_BlinkDevice
+                         0x800'816d    0xac  Code  Gb  DeviceStatus.o [8]
+DeviceStatus_GetPowerSupplyType
+                         0x800'8247    0x1a  Code  Gb  DeviceStatus.o [8]
+DeviceStatus_GetRunMode
+                         0x800'8219    0x2e  Code  Gb  DeviceStatus.o [8]
+DeviceStatus_Initialize
+                         0x800'8261    0x16  Code  Gb  DeviceStatus.o [8]
+DeviceStatus_Reset       0x800'8277    0x14  Code  Gb  DeviceStatus.o [8]
+DeviceUpdate_CheckIntegrity
+                         0x800'7fe9    0x3e  Code  Gb  DeviceUpdate.o [8]
+DeviceUpdate_EnterApplication
+                         0x800'7f0d     0xe  Code  Gb  DeviceUpdate.o [8]
+DeviceUpdate_Erase       0x800'7f1b    0x26  Code  Gb  DeviceUpdate.o [8]
+DeviceUpdate_GetMaxFragmentSize
+                         0x800'7edf    0x2e  Code  Gb  DeviceUpdate.o [8]
+DeviceUpdate_GetVersion
+                         0x800'7ea5    0x3a  Code  Gb  DeviceUpdate.o [8]
+DeviceUpdate_WriteProgram
+                         0x800'7f41    0x94  Code  Gb  DeviceUpdate.o [8]
+DncpStack_Init           0x800'6261    0xb8  Code  Gb  DncpStack.o [8]
+DncpStack_SendEvent      0x800'6319    0x1a  Code  Gb  DncpStack.o [8]
+DscpDevice_Handle        0x800'7217    0xfc  Code  Gb  DscpDevice.o [18]
+DscpDevice_Init          0x800'6ebd    0x40  Code  Gb  DscpDevice.o [18]
+DscpDevice_OnReceived    0x800'718d    0x8a  Code  Lc  DscpDevice.o [18]
+DscpDevice_OnSendReport
+                         0x800'7315    0x62  Code  Lc  DscpDevice.o [18]
+DscpDevice_Send          0x800'7003   0x18a  Code  Gb  DscpDevice.o [18]
+DscpDevice_SendEvent     0x800'6fb9    0x4a  Code  Gb  DscpDevice.o [18]
+DscpDevice_SendResp      0x800'6f05    0x3c  Code  Gb  DscpDevice.o [18]
+DscpDevice_SendRespEx    0x800'6f41    0x3e  Code  Gb  DscpDevice.o [18]
+DscpDevice_SendStatus    0x800'6f7f    0x3a  Code  Gb  DscpDevice.o [18]
+DscpDevice_Setup         0x800'6efd     0x8  Code  Gb  DscpDevice.o [18]
+DscpScheduler_Active     0x800'743b    0x12  Code  Gb  DscpScheduler.o [19]
+DscpScheduler_Init       0x800'73e1    0x38  Code  Gb  DscpScheduler.o [19]
+DscpScheduler_TaskHandle
+                         0x800'7419    0x22  Code  Lc  DscpScheduler.o [19]
+Dslp_Init                0x800'67bb    0x44  Code  Gb  Dslp.o [24]
+Dslp_IsSendable          0x800'66c7    0x1a  Code  Lc  Dslp.o [24]
+Dslp_OnReceived          0x800'6801    0xbc  Code  Lc  Dslp.o [24]
+Dslp_OnSendQuery         0x800'68cd    0x10  Code  Lc  Dslp.o [24]
+Dslp_OnSendRequest       0x800'68dd    0x90  Code  Lc  Dslp.o [24]
+Dslp_Reset               0x800'66b1    0x16  Code  Lc  Dslp.o [24]
+Dslp_Send                0x800'66e1    0xda  Code  Lc  Dslp.o [24]
+FLASH_DataCacheCmd       0x800'63b1    0x24  Code  Gb  stm32f4xx_flash.o [11]
+FLASH_EraseSector        0x800'63ff    0x90  Code  Gb  stm32f4xx_flash.o [11]
+FLASH_GetStatus          0x800'64d5    0x3e  Code  Gb  stm32f4xx_flash.o [11]
+FLASH_Lock               0x800'63f1     0xe  Code  Gb  stm32f4xx_flash.o [11]
+FLASH_ProgramHalfWord    0x800'648f    0x46  Code  Gb  stm32f4xx_flash.o [11]
+FLASH_Unlock             0x800'63d5    0x1c  Code  Gb  stm32f4xx_flash.o [11]
+FLASH_WaitForLastOperation
+                         0x800'652d    0x28  Code  Gb  stm32f4xx_flash.o [11]
+Frame_AddRef             0x800'7551     0x8  Code  Gb  Frame.o [20]
+Frame_CopyFrom           0x800'7571    0x22  Code  Gb  Frame.o [20]
+Frame_CopyNew            0x800'74ff    0x2c  Code  Gb  Frame.o [20]
+Frame_Delete             0x800'7559    0x18  Code  Gb  Frame.o [20]
+Frame_GetData            0x800'7593     0x4  Code  Gb  Frame.o [20]
+Frame_GetPackData        0x800'7597     0x8  Code  Gb  Frame.o [20]
+Frame_GetPackSize        0x800'759f     0xc  Code  Gb  Frame.o [20]
+Frame_NewPack            0x800'752b    0x26  Code  Gb  Frame.o [20]
+GPIO_Init                0x800'3501    0xca  Code  Gb  stm32f4xx_gpio.o [11]
+GPIO_PinAFConfig         0x800'35d3    0x62  Code  Gb  stm32f4xx_gpio.o [11]
+GPIO_ResetBits           0x800'35cf     0x4  Code  Gb  stm32f4xx_gpio.o [11]
+GPIO_SetBits             0x800'35cb     0x4  Code  Gb  stm32f4xx_gpio.o [11]
+HEAP$$Base              0x2000'3c48           --   Gb  - Linker created -
+HEAP$$Limit             0x2000'3e48           --   Gb  - Linker created -
+HardFault_Handler        0x800'96db     0x2  Code  Gb  stm32f4xx_it.o [5]
+HardwareType_GetValue    0x800'50dd    0x1e  Code  Gb  HardwareType.o [9]
+HardwareType_Init        0x800'50d5     0x8  Code  Gb  HardwareType.o [9]
+IWDG_Enable              0x800'8579     0xa  Code  Gb  stm32f4xx_iwdg.o [11]
+IWDG_ReloadCounter       0x800'856f     0xa  Code  Gb  stm32f4xx_iwdg.o [11]
+IWDG_SetPrescaler        0x800'855b     0xa  Code  Gb  stm32f4xx_iwdg.o [11]
+IWDG_SetReload           0x800'8565     0xa  Code  Gb  stm32f4xx_iwdg.o [11]
+IWDG_WriteAccessCmd      0x800'8551     0xa  Code  Gb  stm32f4xx_iwdg.o [11]
+IsEqual                  0x800'4851    0x1c  Code  Gb  CmdLine.o [6]
+LEDTask                  0x800'52c9    0x7a  Code  Lc  DeviceIndicatorLED.o [9]
+LaiRS485Adapter_DATA_READ
+                         0x800'4013     0xa  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485Adapter_DATA_WRITE
+                         0x800'401d     0xc  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485Adapter_INT_RX_DISABLE
+                         0x800'4001    0x12  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485Adapter_INT_RX_ENABLE
+                         0x800'3fef    0x12  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485Adapter_INT_STATUS_IS_RX
+                         0x800'3f93    0x20  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485Adapter_INT_STATUS_IS_TX
+                         0x800'3f65    0x2e  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485Adapter_INT_TC_DISABLE
+                         0x800'3fdf    0x10  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485Adapter_INT_TC_ENABLE
+                         0x800'3fd1     0xe  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485Adapter_INT_TXE_DISABLE
+                         0x800'3fc1    0x10  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485Adapter_INT_TXE_ENABLE
+                         0x800'3fb3     0xe  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485Adapter_Init     0x800'6565   0x138  Code  Gb  LaiRS485Adapter.o [22]
+LaiRS485Adapter_RS485_SwitchToRx
+                         0x800'6559     0xc  Code  Lc  LaiRS485Adapter.o [22]
+LaiRS485Adapter_RS485_SwitchToRx
+                         0x800'3f57     0xe  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485Adapter_RS485_SwitchToTx
+                         0x800'3f49     0xe  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485CommitToUpperTask_Active
+                         0x800'47d7    0x2c  Code  Gb  LaiRS485Scheduler.o [23]
+LaiRS485CommitToUpperTask_Active::isHigherPriorityTaskWoken_Rec
+                        0x2000'3828     0x4  Data  Lc  LaiRS485Scheduler.o [23]
+LaiRS485CommitToUpper_Task
+                         0x800'478d    0x1e  Code  Lc  LaiRS485Scheduler.o [23]
+LaiRS485Scheduler_Init   0x800'470d    0x80  Code  Gb  LaiRS485Scheduler.o [23]
+LaiRS485Scheduler_MonitorHostTask
+                         0x800'47cd     0xa  Code  Lc  LaiRS485Scheduler.o [23]
+LaiRS485SendRequestTask_Active
+                         0x800'4803    0x2c  Code  Gb  LaiRS485Scheduler.o [23]
+LaiRS485SendRequestTask_Active::isHigherPriorityTaskWoken_Send
+                        0x2000'382c     0x4  Data  Lc  LaiRS485Scheduler.o [23]
+LaiRS485SendRequest_Task
+                         0x800'47ad    0x1e  Code  Lc  LaiRS485Scheduler.o [23]
+LaiRS485SlaveAddr_GPIOConfig
+                         0x800'6555     0x2  Code  Gb  LaiRS485SlaveAddr.o [22]
+LaiRS485_CommitToUpper   0x800'4591    0x1a  Code  Gb  LaiRS485Handler.o [21]
+LaiRS485_EscapingSendChar
+                         0x800'40e1    0xa0  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485_Init            0x800'4245    0x1a  Code  Gb  LaiRS485Handler.o [21]
+LaiRS485_IntHandle       0x800'4337   0x1ee  Code  Gb  LaiRS485Handler.o [21]
+LaiRS485_IsSendable      0x800'40a9    0x38  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485_PollingTimeOut
+                         0x800'45ab    0x1a  Code  Gb  LaiRS485Handler.o [21]
+LaiRS485_Reset           0x800'4029    0x80  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485_Send            0x800'4181    0xc4  Code  Lc  LaiRS485Handler.o [21]
+LaiRS485_SendRequest     0x800'4525    0x6c  Code  Gb  LaiRS485Handler.o [21]
+LaiRS485_SendRequest{1}{2}{3}{4}{5}{6}::TxCnt
+                        0x2000'381c     0x4  Data  Lc  LaiRS485Handler.o [21]
+LaiRS485_Start           0x800'425f    0xd8  Code  Gb  LaiRS485Handler.o [21]
+Lai_Register             0x800'73b1     0x4  Code  Gb  Lai.o [21]
+Lai_SetMaxTransNum       0x800'73b5     0x4  Code  Gb  Lai.o [21]
+Lai_Setup                0x800'73ad     0x4  Code  Gb  Lai.o [21]
+Ll_Register              0x800'73c1     0xc  Code  Gb  Ll.o [24]
+Ll_Setup                 0x800'73b9     0x8  Code  Gb  Ll.o [24]
+McuFlash_DeleteWrite     0x800'5bff    0xf6  Code  Gb  McuFlash.o [9]
+McuFlash_EraseSector     0x800'5baf    0x1e  Code  Gb  McuFlash.o [9]
+McuFlash_EraseSectorOfNum
+                         0x800'5b8b    0x24  Code  Lc  McuFlash.o [9]
+McuFlash_GetFlashSector
+                         0x800'5b59    0x32  Code  Lc  McuFlash.o [9]
+McuFlash_Read            0x800'5bd1    0x2e  Code  Gb  McuFlash.o [9]
+McuFlash_ReadHalfWord    0x800'5bcd     0x4  Code  Gb  McuFlash.o [9]
+McuFlash_Write           0x800'5cf5    0xb4  Code  Gb  McuFlash.o [9]
+MemManage_Handler        0x800'96dd     0x2  Code  Gb  stm32f4xx_it.o [5]
+MessageDigest_Crc16Ccitt
+                         0x800'45fd    0x2c  Code  Gb  MessageDigest.o [12]
+NMI_Handler              0x800'96d9     0x2  Code  Gb  stm32f4xx_it.o [5]
+NVIC_Init                0x800'382b    0x68  Code  Gb  misc.o [11]
+NVIC_PriorityGroupConfig
+                         0x800'3821     0xa  Code  Gb  misc.o [11]
+NVIC_SetPriority         0x800'462d    0x2c  Code  Lc  System.o [9]
+NVIC_SetVectorTable      0x800'3893     0xc  Code  Gb  misc.o [11]
+NVIC_SystemReset         0x800'4659    0x1a  Code  Lc  System.o [9]
+NVIC_SystemReset         0x800'57a1    0x1e  Code  Lc  UpdateDriver.o [9]
+NetAddress_GetDownlinkField
+                         0x800'75ad    0x1a  Code  Gb  NetPack.o [25]
+NetAddress_SetDownlinkField
+                         0x800'75c7    0x28  Code  Gb  NetPack.o [25]
+PendSV_Handler           0x800'26e9          Code  Gb  portasm.o [3]
+Queue_GetCount           0x800'7493    0x14  Code  Gb  Queue.o [17]
+Queue_GetRemain          0x800'74a7    0x12  Code  Gb  Queue.o [17]
+Queue_Init               0x800'7459    0x10  Code  Gb  Queue.o [17]
+Queue_IsEmpty            0x800'7469    0x12  Code  Gb  Queue.o [17]
+Queue_IsFull             0x800'747b    0x18  Code  Gb  Queue.o [17]
+Queue_Peek               0x800'74b9     0xa  Code  Gb  Queue.o [17]
+Queue_Pop                0x800'74e9    0x16  Code  Gb  Queue.o [17]
+Queue_Push               0x800'74c3    0x26  Code  Gb  Queue.o [17]
+RCC_AHB1PeriphClockCmd   0x800'346b    0x1c  Code  Gb  stm32f4xx_rcc.o [11]
+RCC_APB1PeriphClockCmd   0x800'3487    0x1c  Code  Gb  stm32f4xx_rcc.o [11]
+RCC_APB2PeriphClockCmd   0x800'34a3    0x1c  Code  Gb  stm32f4xx_rcc.o [11]
+RCC_APB2PeriphResetCmd   0x800'34bf    0x1c  Code  Gb  stm32f4xx_rcc.o [11]
+RCC_GetClocksFreq        0x800'3369   0x102  Code  Gb  stm32f4xx_rcc.o [11]
+Region$$Table$$Base      0x800'8fac           --   Gb  - Linker created -
+Region$$Table$$Limit     0x800'8fd0           --   Gb  - Linker created -
+RxPollingFrame          0x2000'3818     0x4  Data  Lc  LaiRS485Handler.o [21]
+SVC_Handler              0x800'2741          Code  Gb  portasm.o [3]
+SafeHeap_Alloc           0x800'75f9     0xc  Code  Gb  SafeHeap.o [12]
+SafeHeap_Free            0x800'7605     0xc  Code  Gb  SafeHeap.o [12]
+SetSysClock              0x800'806f    0xc8  Code  Lc  system_stm32f4xx.o [5]
+SysTick_Config           0x800'4673    0x30  Code  Lc  System.o [9]
+SystemCoreClock         0x2000'001c     0x4  Data  Gb  system_stm32f4xx.o [5]
+SystemInit               0x800'8029    0x46  Code  Gb  system_stm32f4xx.o [5]
+System_Delay             0x800'46d9    0x10  Code  Gb  System.o [9]
+System_Init              0x800'46a3    0x36  Code  Gb  System.o [9]
+System_Reset             0x800'46e9     0x8  Code  Gb  System.o [9]
+TIM5_IRQHandler          0x800'852f    0x1e  Code  Gb  Watchdog.o [9]
+TIM_ClearFlag            0x800'8359     0xa  Code  Gb  stm32f4xx_tim.o [11]
+TIM_ClearITPendingBit    0x800'8391     0xa  Code  Gb  stm32f4xx_tim.o [11]
+TIM_Cmd                  0x800'8307    0x1e  Code  Gb  stm32f4xx_tim.o [11]
+TIM_GetITStatus          0x800'8363    0x2e  Code  Gb  stm32f4xx_tim.o [11]
+TIM_ITConfig             0x800'8341    0x18  Code  Gb  stm32f4xx_tim.o [11]
+TIM_TimeBaseInit         0x800'829d    0x6a  Code  Gb  stm32f4xx_tim.o [11]
+Trace_GetLevel           0x800'5ddf     0x6  Code  Gb  Trace.o [26]
+Trace_SetLevel           0x800'5dd9     0x6  Code  Gb  Trace.o [26]
+Trp_AddInterface         0x800'6c81    0x1c  Code  Gb  Trp.o [25]
+Trp_Init                 0x800'6c01    0x2c  Code  Gb  Trp.o [25]
+Trp_IsSendable           0x800'696d    0x12  Code  Lc  Trp.o [25]
+Trp_OnReceived           0x800'6cad   0x1aa  Code  Lc  Trp.o [25]
+Trp_OnSendRequest        0x800'6e59    0x36  Code  Lc  Trp.o [25]
+Trp_Register             0x800'6c9d    0x10  Code  Gb  Trp.o [25]
+Trp_Send                 0x800'697f   0x168  Code  Lc  Trp.o [25]
+Trp_Setup                0x800'6c31    0x50  Code  Gb  Trp.o [25]
+Trp_TransmitBuffered2Interface
+                         0x800'6ae7   0x11a  Code  Lc  Trp.o [25]
+TxPollingFrame          0x2000'3814     0x4  Data  Lc  LaiRS485Handler.o [21]
+USART6_IRQHandler        0x800'2f85    0x10  Code  Gb  ConsoleUart.o [15]
+USART_ClearFlag          0x800'37a7    0x10  Code  Gb  stm32f4xx_usart.o [11]
+USART_Cmd                0x800'3719    0x1e  Code  Gb  stm32f4xx_usart.o [11]
+USART_GetITStatus        0x800'37b7    0x6a  Code  Gb  stm32f4xx_usart.o [11]
+USART_ITConfig           0x800'3737    0x70  Code  Gb  stm32f4xx_usart.o [11]
+USART_Init               0x800'3635    0xd6  Code  Gb  stm32f4xx_usart.o [11]
+UartConsoleDriver_IntHandle
+                         0x800'307b    0x6c  Code  Gb  UartConsoleDriver.o [14]
+UpdateDriver_Boot        0x800'5acf    0x2c  Code  Gb  UpdateDriver.o [9]
+UpdateDriver_CheckCodeExist
+                         0x800'5a45    0x32  Code  Lc  UpdateDriver.o [9]
+UpdateDriver_Erase       0x800'5a0d    0x30  Code  Gb  UpdateDriver.o [9]
+UpdateDriver_EraseCheck
+                         0x800'59cf    0x3e  Code  Lc  UpdateDriver.o [9]
+UpdateDriver_EraseRegion
+                         0x800'5971    0x5e  Code  Lc  UpdateDriver.o [9]
+UpdateDriver_EraseSector
+                         0x800'594d    0x24  Code  Lc  UpdateDriver.o [9]
+UpdateDriver_GetFlashSector
+                         0x800'57bf    0x34  Code  Lc  UpdateDriver.o [9]
+UpdateDriver_JumpToApplication
+                         0x800'5a77    0x26  Code  Gb  UpdateDriver.o [9]
+UpdateDriver_Read        0x800'57f7    0x3c  Code  Gb  UpdateDriver.o [9]
+UpdateDriver_ReadHalfWord
+                         0x800'57f3     0x4  Code  Lc  UpdateDriver.o [9]
+UpdateDriver_Reset       0x800'5a3d     0x8  Code  Lc  UpdateDriver.o [9]
+UpdateDriver_RunAPP      0x800'5a9d    0x32  Code  Lc  UpdateDriver.o [9]
+UpdateDriver_Write       0x800'5833   0x11a  Code  Gb  UpdateDriver.o [9]
+UpdateHandle_CheckIntegrity
+                         0x800'5651    0xd6  Code  Gb  UpdateHandle.o [7]
+UpdateHandle_EnterApplication
+                         0x800'5727     0x8  Code  Gb  UpdateHandle.o [7]
+UpdateHandle_EraseTask   0x800'5441    0x7a  Code  Lc  UpdateHandle.o [7]
+UpdateHandle_GetMaxFragmentSize
+                         0x800'5737     0xa  Code  Gb  UpdateHandle.o [7]
+UpdateHandle_GetRunMode
+                         0x800'572f     0x8  Code  Gb  UpdateHandle.o [7]
+UpdateHandle_Init        0x800'540d    0x28  Code  Gb  UpdateHandle.o [7]
+UpdateHandle_SendEventOpen
+                         0x800'5435     0xa  Code  Gb  UpdateHandle.o [7]
+UpdateHandle_StartErase
+                         0x800'54bb    0x40  Code  Gb  UpdateHandle.o [7]
+UpdateHandle_WriteProgram
+                         0x800'54fb   0x156  Code  Gb  UpdateHandle.o [7]
+UsageFault_Handler       0x800'96e1     0x2  Code  Gb  stm32f4xx_it.o [5]
+VersionInfo_GetHardwareVersion
+                         0x800'7c93     0x6  Code  Gb  VersionInfo.o [10]
+VersionInfo_GetSoftwareLabel
+                         0x800'7c8f     0x4  Code  Gb  VersionInfo.o [10]
+VersionInfo_GetSoftwareVersion
+                         0x800'7c89     0x6  Code  Gb  VersionInfo.o [10]
+Watchdog_Config          0x800'8481    0x22  Code  Lc  Watchdog.o [9]
+Watchdog_Feed            0x800'84a3     0x8  Code  Lc  Watchdog.o [9]
+Watchdog_Init            0x800'8523     0xc  Code  Gb  Watchdog.o [9]
+Watchdog_TIMInit         0x800'84ab    0x78  Code  Lc  Watchdog.o [9]
+__aeabi_memclr           0x800'5799          Code  Gb  ABImemclr.o [29]
+__aeabi_memcpy           0x800'323d          Code  Gb  ABImemcpy.o [29]
+__aeabi_memcpy4          0x800'325d          Code  Gb  ABImemcpy.o [29]
+__aeabi_memcpy8          0x800'325d          Code  Gb  ABImemcpy.o [29]
+__aeabi_memset           0x800'2681          Code  Gb  ABImemset.o [29]
+__cmain                  0x800'90b1          Code  Gb  cmain.o [29]
+__data_GetMemChunk       0x800'16cd    0x2c  Code  Gb  xgetmemchunk.o [27]
+__data_GetMemChunk::start
+                        0x2000'3830     0x4  Data  Lc  xgetmemchunk.o [27]
+__exit                   0x800'16f9          Code  Gb  XXexit.o [29]
+__iar_Memchr             0x800'6209          Code  Gb  memchr.o [29]
+__iar_Memset             0x800'2681          Code  Gb  ABImemset.o [29]
+__iar_Memset_word        0x800'2689          Code  Gb  ABImemset.o [29]
+__iar_Stoulx             0x800'50fd   0x114  Code  Gb  iar_Stoulx.o [27]
+__iar_copy_init3         0x800'8c7d    0x2c  Code  Gb  copy_init3.o [29]
+__iar_data_init3         0x800'8d21    0x28  Code  Gb  data_init.o [29]
+__iar_dlfree             0x800'118b   0x4f6  Code  Gb  dlmalloc.o [27]
+__iar_dlmalloc           0x800'0ed5   0x2b6  Code  Gb  dlmalloc.o [27]
+__iar_init_vfp           0x800'8f65          Code  Gb  fpinit_M.o [28]
+__iar_program_start      0x800'96e5          Code  Gb  cstartup_M.o [29]
+__iar_zero_init3         0x800'1693    0x3a  Code  Gb  zero_init3.o [29]
+__low_level_init         0x800'90cf     0x4  Code  Gb  low_level_init.o [27]
+__vector_table           0x800'0000          Data  Gb  startup_stm32f427x.o [1]
+_call_main               0x800'90bd          Code  Gb  cmain.o [29]
+_exit                    0x800'90d9          Code  Gb  cexit.o [29]
+_gm_                    0x2000'2fe0   0x1d8  Data  Lc  dlmalloc.o [27]
+_main                    0x800'90cb          Code  Gb  cmain.o [29]
+abort                    0x800'168d     0x6  Code  Gb  abort.o [27]
+add_segment              0x800'0575   0x1f2  Code  Lc  dlmalloc.o [27]
+atoi                     0x800'5217     0x2  Code  Gb  iar_Stoulx.o [27]
+buffer                  0x2000'3450    0xc0  Data  Gb  UpdateHandle.o [7]
+digits                   0x800'5224    0x28  Data  Lc  iar_Stoulx.o [27]
+exit                     0x800'90d3     0x4  Code  Gb  exit.o [27]
+free                     0x800'7611     0x4  Code  Gb  heaptramp0.o [27]
+g_kCmdLineVersion        0x800'97a0     0x8  Data  Gb  CmdLine.o [6]
+g_kCommInterfaceLaiBleUart
+                         0x800'9684     0xc  Data  Gb  LaiRS485Handler.o [21]
+g_kConsoleCmdTable       0x800'8650    0xa8  Data  Gb  CmdLine.o [6]
+g_kIfNewCharHandle       0x800'984c     0x4  Data  Gb  Console.o [14]
+g_traceLevel            0x2000'0021     0x1  Data  Gb  Trace.o [26]
+heapSTRUCT_SIZE          0x800'253e     0x2  Data  Lc  heap_2.o [4]
+init_mparams             0x800'01c7    0x32  Code  Lc  dlmalloc.o [27]
+init_top                 0x800'01f9    0x36  Code  Lc  dlmalloc.o [27]
+main                     0x800'89f1    0x34  Code  Gb  main.o [5]
+memchr                   0x800'6209          Code  Gb  memchr.o [29]
+memcmp                   0x800'6349          Code  Gb  memcmp.o [29]
+mparams                 0x2000'3710    0x18  Data  Lc  dlmalloc.o [27]
+ndigs                    0x800'524c    0x28  Data  Lc  iar_Stoulx.o [27]
+pcInterruptPriorityRegisters
+                         0x800'9838     0x4  Data  Lc  port.o [3]
+prepend_alloc            0x800'022f   0x346  Code  Lc  dlmalloc.o [27]
+prvAddCurrentTaskToDelayedList
+                         0x800'1fc3    0x3c  Code  Lc  tasks.o [2]
+prvAllocateTCBAndStack   0x800'2015    0x5c  Code  Lc  tasks.o [2]
+prvCheckTasksWaitingTermination
+                         0x800'1fc1     0x2  Code  Lc  tasks.o [2]
+prvCopyDataFromQueue     0x800'3e6f    0x36  Code  Lc  queue.o [2]
+prvCopyDataToQueue       0x800'3dcf    0xa0  Code  Lc  queue.o [2]
+prvHeapInit              0x800'2647    0x22  Code  Lc  heap_2.o [4]
+prvIdleTask              0x800'1ed5    0x22  Code  Lc  tasks.o [2]
+prvInitialiseTCBVariables
+                         0x800'1f09    0x6c  Code  Lc  tasks.o [2]
+prvInitialiseTaskLists   0x800'1f75    0x46  Code  Lc  tasks.o [2]
+prvIsQueueEmpty          0x800'3f0b    0x1c  Code  Lc  queue.o [2]
+prvIsQueueFull           0x800'3f27    0x1e  Code  Lc  queue.o [2]
+prvResetNextTaskUnblockTime
+                         0x800'2071    0x2a  Code  Lc  tasks.o [2]
+prvTaskExitError         0x800'2291    0x2a  Code  Lc  port.o [3]
+prvTaskIsTaskSuspended   0x800'199f    0x3e  Code  Lc  tasks.o [2]
+prvUnlockQueue           0x800'3ea5    0x66  Code  Lc  queue.o [2]
+pvPortMalloc             0x800'2541    0xc8  Code  Gb  heap_2.o [4]
+pvPortMalloc::xHeapHasBeenInitialised
+                        0x2000'37b0     0x4  Data  Lc  heap_2.o [4]
+pvTaskIncrementMutexHeldCount
+                         0x800'2217    0x16  Code  Gb  tasks.o [2]
+pxCurrentTCB            0x2000'37b4     0x4  Data  Gb  tasks.o [2]
+pxDelayedTaskList       0x2000'37b8     0x4  Data  Lc  tasks.o [2]
+pxOverflowDelayedTaskList
+                        0x2000'37bc     0x4  Data  Lc  tasks.o [2]
+pxPortInitialiseStack    0x800'226d    0x24  Code  Gb  port.o [3]
+pxReadyTasksLists       0x2000'3510    0xa0  Data  Lc  tasks.o [2]
+s_ADCData               0x2000'3778    0x14  Data  Lc  HardwareType.o [9]
+s_LEDHandle             0x2000'37f8     0x4  Data  Lc  DeviceIndicatorLED.o [9]
+s_LaiRS485              0x2000'3810     0x4  Data  Lc  LaiRS485Handler.o [21]
+s_SemapLaiRS485SendRequest
+                        0x2000'3820     0x4  Data  Lc  LaiRS485Scheduler.o [23]
+s_SemaphLaiRS485CommitToUpper
+                        0x2000'3824     0x4  Data  Lc  LaiRS485Scheduler.o [23]
+s_alreadyTime           0x2000'37f4     0x4  Data  Lc  DeviceIndicatorLED.o [9]
+s_bufLine               0x2000'3630    0x80  Data  Lc  Console.o [14]
+s_bufLines              0x2000'2b60   0x280  Data  Lc  Console.o [14]
+s_bufRx                 0x2000'35b0    0x80  Data  Lc  Console.o [14]
+s_bufTx                 0x2000'2de0   0x200  Data  Lc  UartConsoleDriver.o [14]
+s_consoleEvent          0x2000'3840     0x1  Data  Lc  Console.o [14]
+s_dscpDevice            0x2000'31b8   0x104  Data  Lc  DncpStack.o [8]
+s_dscpDevice            0x2000'380c     0x4  Data  Lc  DscpScheduler.o [19]
+s_duration              0x2000'37f0     0x4  Data  Lc  DeviceIndicatorLED.o [9]
+s_eraseHandle           0x2000'37ec     0x4  Data  Lc  UpdateHandle.o [7]
+s_eraseStatus           0x2000'383e     0x1  Data  Lc  UpdateHandle.o [7]
+s_escStatus             0x2000'3842     0x1  Data  Gb  Console.o [14]
+s_fifoTx                0x2000'378c    0x10  Data  Lc  UartConsoleDriver.o [14]
+s_fileHead              0x2000'37e8     0x4  Data  Lc  UpdateHandle.o [7]
+s_flashSector            0x800'8b14    0x30  Data  Lc  McuFlash.o [9]
+s_flashSector            0x800'8b44    0x30  Data  Lc  UpdateDriver.o [9]
+s_flashSectorAddr        0x800'86f8    0x64  Data  Lc  McuFlash.o [9]
+s_flashSectorAddr        0x800'875c    0x64  Data  Lc  UpdateDriver.o [9]
+s_idxCurLine            0x2000'3843     0x1  Data  Lc  Console.o [14]
+s_idxViewLine           0x2000'3844     0x1  Data  Lc  Console.o [14]
+s_idxWriteRx            0x2000'37fc     0x4  Data  Lc  Console.o [14]
+s_isSendEvent           0x2000'383d     0x1  Data  Lc  UpdateHandle.o [7]
+s_isTimeOutJudge        0x2000'383f     0x1  Data  Lc  DeviceIndicatorLED.o [9]
+s_kCommInterface         0x800'96a8     0xc  Data  Lc  Dslp.o [24]
+s_kCommInterface         0x800'9830     0x8  Data  Lc  Trp.o [25]
+s_kDscpCmdTable          0x800'8590    0xc0  Data  Lc  DevCmdTable.o [8]
+s_kDscpInterfaceVersion
+                         0x800'9840     0x4  Data  Lc  DevCmdTable.o [8]
+s_kHexCharTable          0x800'9850     0x4  Data  Lc  Console.o [14]
+s_kLayerFieldMaskTable   0x800'95c8    0x10  Data  Lc  NetPack.o [25]
+s_kLayerFieldShiftsTable
+                         0x800'9854     0x4  Data  Lc  NetPack.o [25]
+s_kSoftwareVersion       0x800'9848     0x4  Data  Lc  VersionInfo.o [10]
+s_kmanuf                 0x800'87c0    0x60  Data  Lc  DeviceInfo.o [8]
+s_laiDeviceUp           0x2000'2824   0x33c  Data  Lc  DncpStack.o [8]
+s_lastChar              0x2000'3841     0x1  Data  Lc  Console.o [14]
+s_llDeviceUp            0x2000'32bc    0xcc  Data  Lc  DncpStack.o [8]
+s_mode                  0x2000'3845     0x1  Data  Lc  UartConsoleDriver.o [14]
+s_netDevice             0x2000'36b0    0x3c  Data  Lc  DncpStack.o [8]
+s_offTime               0x2000'3838     0x2  Data  Lc  DeviceIndicatorLED.o [9]
+s_offsetAddr            0x2000'37e4     0x4  Data  Lc  UpdateHandle.o [7]
+s_onTime                0x2000'3836     0x2  Data  Lc  DeviceIndicatorLED.o [9]
+s_runMode               0x2000'0020     0x1  Data  Lc  UpdateHandle.o [7]
+s_semScheduler          0x2000'3808     0x4  Data  Lc  DscpScheduler.o [19]
+s_semaphore             0x2000'3800     0x4  Data  Lc  ConsoleScheduler.o [16]
+s_seq                   0x2000'3834     0x2  Data  Lc  UpdateHandle.o [7]
+s_softwarelabel          0x800'8944    0x40  Data  Lc  VersionInfo.o [10]
+s_tabCrc16CCITT          0x800'7ca4   0x200  Data  Lc  MessageDigest.o [12]
+s_times                 0x2000'383a     0x2  Data  Lc  DeviceIndicatorLED.o [9]
+segment_holding          0x800'01ad    0x1a  Code  Lc  dlmalloc.o [27]
+strcmp                   0x800'331d          Code  Gb  strcmp.o [29]
+strlen                   0x800'32e5          Code  Gb  strlen.o [29]
+sys_alloc                0x800'076d   0x164  Code  Lc  dlmalloc.o [27]
+sys_trim                 0x800'08d1    0x64  Code  Lc  dlmalloc.o [27]
+tempBuffer              0x2000'3388    0xc8  Data  Lc  McuFlash.o [9]
+tmalloc_large            0x800'0941   0x386  Code  Lc  dlmalloc.o [27]
+tmalloc_small            0x800'0cc7   0x200  Code  Lc  dlmalloc.o [27]
+ucHeap                  0x2000'0024  0x2800  Data  Lc  heap_2.o [4]
+ucMaxSysCallPriority    0x2000'383c     0x1  Data  Lc  port.o [3]
+ulMaxPRIGROUPValue      0x2000'37ac     0x4  Data  Lc  port.o [3]
+uxCriticalNesting       0x2000'0010     0x4  Data  Lc  port.o [3]
+uxCurrentNumberOfTasks  0x2000'37c0     0x4  Data  Lc  tasks.o [2]
+uxListRemove             0x800'2517    0x28  Code  Gb  list.o [2]
+uxPendedTicks           0x2000'37d0     0x4  Data  Lc  tasks.o [2]
+uxSchedulerSuspended    0x2000'37e0     0x4  Data  Lc  tasks.o [2]
+uxTaskNumber            0x2000'37dc     0x4  Data  Lc  tasks.o [2]
+uxTopReadyPriority      0x2000'37c8     0x4  Data  Lc  tasks.o [2]
+vListInitialise          0x800'24a5    0x1e  Code  Gb  list.o [2]
+vListInitialiseItem      0x800'24c3     0x6  Code  Gb  list.o [2]
+vListInsert              0x800'24e1    0x36  Code  Gb  list.o [2]
+vListInsertEnd           0x800'24c9    0x18  Code  Gb  list.o [2]
+vPortEnableVFP           0x800'2775          Code  Gb  portasm.o [3]
+vPortEnterCritical       0x800'236f    0x34  Code  Gb  port.o [3]
+vPortExitCritical        0x800'23a3    0x2c  Code  Gb  port.o [3]
+vPortFree                0x800'2609    0x3e  Code  Gb  heap_2.o [4]
+vPortStartFirstTask      0x800'275d          Code  Gb  portasm.o [3]
+vPortValidateInterruptPriority
+                         0x800'23fd    0x4e  Code  Gb  port.o [3]
+vTaskDelay               0x800'1857    0x78  Code  Gb  tasks.o [2]
+vTaskMissedYield         0x800'1ec9     0xa  Code  Gb  tasks.o [2]
+vTaskPlaceOnEventList    0x800'1d39    0x6c  Code  Gb  tasks.o [2]
+vTaskPriorityInherit     0x800'20c9    0x98  Code  Gb  tasks.o [2]
+vTaskResume              0x800'19dd    0x82  Code  Gb  tasks.o [2]
+vTaskSetTimeOutState     0x800'1e23    0x26  Code  Gb  tasks.o [2]
+vTaskStartScheduler      0x800'1a5f    0x62  Code  Gb  tasks.o [2]
+vTaskSuspend             0x800'18cf    0xd0  Code  Gb  tasks.o [2]
+vTaskSuspendAll          0x800'1ac1     0xc  Code  Gb  tasks.o [2]
+vTaskSwitchContext       0x800'1cc7    0x72  Code  Gb  tasks.o [2]
+xDelayedTaskList1       0x2000'3728    0x14  Data  Lc  tasks.o [2]
+xDelayedTaskList2       0x2000'373c    0x14  Data  Lc  tasks.o [2]
+xEnd                    0x2000'37a4     0x8  Data  Lc  heap_2.o [4]
+xFreeBytesRemaining     0x2000'0014     0x4  Data  Lc  heap_2.o [4]
+xNextTaskUnblockTime    0x2000'0018     0x4  Data  Lc  tasks.o [2]
+xNumOfOverflows         0x2000'37d8     0x4  Data  Lc  tasks.o [2]
+xPendingReadyList       0x2000'3750    0x14  Data  Lc  tasks.o [2]
+xPortStartScheduler      0x800'22bb    0xb4  Code  Gb  port.o [3]
+xPortSysTickHandler      0x800'23cf    0x2c  Code  Gb  port.o [3]
+xQueueGenericCreate      0x800'394d    0x84  Code  Gb  queue.o [2]
+xQueueGenericReceive     0x800'3c23   0x1ac  Code  Gb  queue.o [2]
+xQueueGenericReset       0x800'38bd    0x90  Code  Gb  queue.o [2]
+xQueueGenericSend        0x800'39d1   0x19e  Code  Gb  queue.o [2]
+xQueueGiveFromISR        0x800'3b6f    0xb4  Code  Gb  queue.o [2]
+xSchedulerRunning       0x2000'37cc     0x4  Data  Lc  tasks.o [2]
+xStart                  0x2000'379c     0x8  Data  Lc  heap_2.o [4]
+xSuspendedTaskList      0x2000'3764    0x14  Data  Lc  tasks.o [2]
+xTaskCheckForTimeOut     0x800'1e49    0x80  Code  Gb  tasks.o [2]
+xTaskGenericCreate       0x800'1705   0x152  Code  Gb  tasks.o [2]
+xTaskGetSchedulerState   0x800'20a5    0x20  Code  Gb  tasks.o [2]
+xTaskIncrementTick       0x800'1baf   0x118  Code  Gb  tasks.o [2]
+xTaskPriorityDisinherit
+                         0x800'2165    0xb2  Code  Gb  tasks.o [2]
+xTaskRemoveFromEventList
+                         0x800'1da5    0x7e  Code  Gb  tasks.o [2]
+xTaskResumeAll           0x800'1acd    0xe2  Code  Gb  tasks.o [2]
+xTickCount              0x2000'37c4     0x4  Data  Lc  tasks.o [2]
+xYieldPending           0x2000'37d4     0x4  Data  Lc  tasks.o [2]
+
+
+[1] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj
+[2] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\FreeRTOS
+[3] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F
+[4] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\FreeRTOS\portable\MemMang
+[5] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src
+[6] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src\CmdLine
+[7] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src\DeviceUpdate
+[8] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src\DncpStack
+[9] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src\Driver
+[10] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\Src\Manufacture
+[11] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src
+[12] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Common
+[13] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Common\Port\OS
+[14] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Console
+[15] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Console\Port\Driver
+[16] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Console\Port\OS
+[17] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Container
+[18] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\App
+[19] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\App\OS
+[20] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Base
+[21] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Lai
+[22] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Lai\Driver
+[23] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Lai\OS
+[24] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Ll
+[25] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\DNCP\Net
+[26] = d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\build\Debug\.obj\eCek\Tracer
+[27] = dl7M_tln.a
+[28] = m7M_tls.a
+[29] = rt7M_tl.a
+
+  34 278 bytes of readonly  code memory
+   5 066 bytes of readonly  data memory
+  15 940 bytes of readwrite data memory
+
+Errors: none
+Warnings: none

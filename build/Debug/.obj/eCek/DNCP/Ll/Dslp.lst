@@ -1,0 +1,749 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:14
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\eCek\DNCP\Ll\Dslp.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\eCek\DNCP\Ll\Dslp.lst --dependencies=m + -o
+#        .\build\Debug\.obj\eCek\DNCP\Ll\Dslp.o .\eCek\DNCP\Ll\Dslp.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\eCek\DNCP\Ll\Dslp.lst
+#    Object file  =  .\build\Debug\.obj\eCek\DNCP\Ll\Dslp.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\eCek\DNCP\Ll\Dslp.c
+      1          /**
+      2           * @addtogroup module_DNCP
+      3           * @{
+      4           */
+      5          
+      6          /**
+      7           * @file
+      8           * @brief 设备简单链路协议。
+      9           * @details DSLP 为上层提供无连接的、不可靠的传输服务。
+     10           *  <p> DSLP 是逻辑链路层的一种简单实现，它没有任何确认机制来保证通信质量。
+     11           *  DSLP 适用于物理通信比较可靠的链路，本身是不可靠的，通信系统的可靠性由
+     12           *  上层协议保证。如果物理链路很不可靠，请使用带确认重传的LL层协议，以提高
+     13           *  通信系统的整体性能。
+     14           *  <p> DSLP 提供的功能包括：
+     15           *    - 帧收发；
+     16           *    - 上层协议分用；
+     17           * @version 1.0.0
+     18           * @author kim.xiejinqiang
+     19           * @date 2013-1-23
+     20           */
+     21          
+     22          #include <string.h>
+     23          //#include <stdio.h>
+     24          #include "Dslp.h"
+     25          
+     26          #include "Common/Utils.h"
+     27          #include "Common/SafeHeap.h"
+     28          #include "Common/MessageDigest.h"
+     29          #include "Tracer/Trace.h"
+     30          
+     31          //*******************************************************************
+     32          // ILaiHandle 接口声明
+     33          
+     34          static void Dslp_OnReceived(Dslp* self, Byte* data, Uint16 len, Uint8 sourceAddr);
+     35          static Uint16 Dslp_OnSendQuery(Dslp* self);
+     36          static void Dslp_OnSendRequest(Dslp* self);
+     37          
+     38          
+     39          //*******************************************************************
+     40          // DSLP 实现
+     41          
+     42          static void Dslp_Reset(Dslp* self, Uint16 action);
+     43          static Bool Dslp_IsSendable(Dslp* self);
+     44          static void Dslp_Send(Dslp* self, Uint8 upn, Uint8 destAddr, Frame* frame);
+     45          
+
+   \                                 In section .rodata, align 4
+     46          static const ILlComm s_kCommInterface =
+   \                     s_kCommInterface:
+   \        0x0   0x....'....        DC32 Dslp_Reset, Dslp_IsSendable, Dslp_Send
+   \              0x....'....  
+   \              0x....'....  
+     47          {
+     48                  (IfLlReset) Dslp_Reset,
+     49                  (IfLlIsSendable) Dslp_IsSendable,
+     50                  (IfLlSend) Dslp_Send
+     51          };
+     52          
+     53          /**
+     54           * @brief 复位Ll协议状态逻辑。
+     55           * @details 当上层协议体因为通信异常（如等待超时）需要复位Ll实体时调用。
+     56           *  在Ll协议体通信之前不能也没有必要调用本函数。
+     57           * @param ll 要操作的Ll层协议实体。
+     58           * @param action 复位动作，可以是以下一个或多个动作的合并（或）：
+     59           *        - @ref LL_TX_CLEAR
+     60           *        - @ref LL_RX_CLEAR 
+     61           *        - @ref LL_TX_ABORT 
+     62           *        - @ref LL_RX_ABORT 
+     63           * @note 实现时，应根据具体的底层协议，分别实现 @p action 指定的所有动作。
+     64           */
+
+   \                                 In section .text, align 2, keep-with-next
+     65          void Dslp_Reset(Dslp* ll, Uint16 action)
+     66          {
+   \                     Dslp_Reset: (+1)
+   \        0x0   0xB570             PUSH     {R4-R6,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+     67              Lai* lai = ll->base.lai;
+   \        0x6   0x6926             LDR      R6,[R4, #+16]
+     68          
+     69              //if (action & LL_TX_ABORT)
+     70              //{
+     71              //}
+     72          
+     73              //if (action & LL_RX_ABORT)
+     74              //{
+     75              //}
+     76          
+     77              //if (action & LL_TX_CLEAR)
+     78              //{
+     79              //}
+     80          
+     81              //if (action & LL_RX_CLEAR)
+     82              //{
+     83              //}
+     84              
+     85              lai->comm->Reset(lai, action);
+   \        0x8   0x0029             MOVS     R1,R5
+   \        0xA   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \        0xC   0x0030             MOVS     R0,R6
+   \        0xE   0x6832             LDR      R2,[R6, #+0]
+   \       0x10   0x6812             LDR      R2,[R2, #+0]
+   \       0x12   0x4790             BLX      R2
+     86          }
+   \       0x14   0xBD70             POP      {R4-R6,PC}       ;; return
+     87          
+     88          /**
+     89           * @brief 查询接口是否可发送数据。
+     90           * @details 通常在 Send 之前调用。
+     91           *  <p>可发送表示：本实体可立即发送一帧新数据，此时上层可直接调用 Send()
+     92           *      函数把数据发送出去；
+     93           *  <p>不可发送表示：本实体正在发送数据，或者发送缓冲中无剩余空间可供等待发送。
+     94           *      此时上层实体应该等待 OnSendRequest 的到来进行异步发送。
+     95           *  <p>如果正在发送，意味着发送缓冲存在数据或者硬件正在发送数据，
+     96           *      此时上层可等待异步的发送请求。
+     97           * @param ll 具体的Ll层协议实体，如 Dslp 。
+     98           */
+
+   \                                 In section .text, align 2, keep-with-next
+     99          Bool Dslp_IsSendable(Dslp* ll)
+    100          {
+   \                     Dslp_IsSendable: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+    101              return !Queue_IsFull(&ll->transQueue);
+   \        0x4   0xF114 0x003C      ADDS     R0,R4,#+60
+   \        0x8   0x.... 0x....      BL       Queue_IsFull
+   \        0xC   0x2800             CMP      R0,#+0
+   \        0xE   0xD101             BNE.N    ??Dslp_IsSendable_0
+   \       0x10   0x2001             MOVS     R0,#+1
+   \       0x12   0xE000             B.N      ??Dslp_IsSendable_1
+   \                     ??Dslp_IsSendable_0: (+1)
+   \       0x14   0x2000             MOVS     R0,#+0
+   \                     ??Dslp_IsSendable_1: (+1)
+   \       0x16   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x18   0xBD10             POP      {R4,PC}          ;; return
+    102          }
+    103          
+    104          /**
+    105           * @brief 发送一帧数据。
+    106           * @details 请先调用 IsSendable() 查询发送缓冲是否足够，无剩余空间则应该等待
+    107           *   OnSendRequest 的到来进行异步发送。
+    108           * @param ll 具体的Ll层协议实体，如 Dslp 。
+    109           * @param upn 调用者的上层协议号。
+    110           * @param destAddr 本帧要发往的目标地址（链路地址）。
+    111           * @param frame 要发送的数据帧。
+    112           */
+
+   \                                 In section .text, align 2, keep-with-next
+    113          void Dslp_Send(Dslp* ll, Uint8 upn, Uint8 destAddr, Frame* frame)
+    114          {
+   \                     Dslp_Send: (+1)
+   \        0x0   0xE92D 0x4FF8      PUSH     {R3-R11,LR}
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+   \        0x8   0x0016             MOVS     R6,R2
+   \        0xA   0x001F             MOVS     R7,R3
+    115              FrameCtrlWord fcw;
+    116              Uint16 chksum;
+    117              Byte* data = Frame_GetData(frame);
+   \        0xC   0x0038             MOVS     R0,R7
+   \        0xE   0x.... 0x....      BL       Frame_GetData
+   \       0x12   0x4680             MOV      R8,R0
+    118              Byte* p;
+    119              Queue* queue = &ll->transQueue;
+   \       0x14   0xF114 0x093C      ADDS     R9,R4,#+60
+    120          
+    121              // 处理 LL 层头部
+    122              fcw.data = 0;
+   \       0x18   0x2000             MOVS     R0,#+0
+    123              fcw.info.uap = upn;
+   \       0x1A   0xF365 0x0042      BFI      R0,R5,#+1,#+2
+   \       0x1E   0xF88D 0x0000      STRB     R0,[SP, #+0]
+    124              data[0] = destAddr;
+   \       0x22   0xF888 0x6000      STRB     R6,[R8, #+0]
+    125              data[1] = fcw.data;
+   \       0x26   0xF89D 0x0000      LDRB     R0,[SP, #+0]
+   \       0x2A   0xF888 0x0001      STRB     R0,[R8, #+1]
+    126          
+    127              chksum = MessageDigest_Crc16Ccitt(0, data, frame->len - 2);
+   \       0x2E   0x783A             LDRB     R2,[R7, #+0]
+   \       0x30   0x1E92             SUBS     R2,R2,#+2
+   \       0x32   0x4641             MOV      R1,R8
+   \       0x34   0x2000             MOVS     R0,#+0
+   \       0x36   0x.... 0x....      BL       MessageDigest_Crc16Ccitt
+   \       0x3A   0x4682             MOV      R10,R0
+    128              p = data + frame->len - 2;
+   \       0x3C   0x7838             LDRB     R0,[R7, #+0]
+   \       0x3E   0x4440             ADD      R0,R8,R0
+   \       0x40   0x1E80             SUBS     R0,R0,#+2
+    129              *p++ = (Uint8) (chksum & 0x00FF);
+   \       0x42   0xF880 0xA000      STRB     R10,[R0, #+0]
+   \       0x46   0xF110 0x0B01      ADDS     R11,R0,#+1
+    130              *p = (Uint8) ((chksum & 0xFF00) >> 8);
+   \       0x4A   0x4650             MOV      R0,R10
+   \       0x4C   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x4E   0x0A00             LSRS     R0,R0,#+8
+   \       0x50   0xF88B 0x0000      STRB     R0,[R11, #+0]
+    131          
+    132              // 按照队列的发送方式，先进先出
+    133              if (!Queue_IsEmpty(queue))
+   \       0x54   0x4648             MOV      R0,R9
+   \       0x56   0x.... 0x....      BL       Queue_IsEmpty
+   \       0x5A   0x2800             CMP      R0,#+0
+   \       0x5C   0xD123             BNE.N    ??Dslp_Send_0
+    134              {
+    135                  // 队列中有数据待发送，本次数据包压入队列，先尝试发送队列中的数据
+    136                  Queue_Push(queue, frame);
+   \       0x5E   0x0039             MOVS     R1,R7
+   \       0x60   0x4648             MOV      R0,R9
+   \       0x62   0x.... 0x....      BL       Queue_Push
+    137                  frame = Queue_Peek(queue);
+   \       0x66   0x4648             MOV      R0,R9
+   \       0x68   0x.... 0x....      BL       Queue_Peek
+   \       0x6C   0x0007             MOVS     R7,R0
+    138                  data = Frame_GetData(frame);
+   \       0x6E   0x0038             MOVS     R0,R7
+   \       0x70   0x.... 0x....      BL       Frame_GetData
+   \       0x74   0x4680             MOV      R8,R0
+    139          //      if (ll->laiComm->IsSendable(ll->base.lai, data[0]))
+    140                  if (ll->laiComm->IsSendable(ll->base.lai))
+   \       0x76   0x6920             LDR      R0,[R4, #+16]
+   \       0x78   0x6BA1             LDR      R1,[R4, #+56]
+   \       0x7A   0x6849             LDR      R1,[R1, #+4]
+   \       0x7C   0x4788             BLX      R1
+   \       0x7E   0x2800             CMP      R0,#+0
+   \       0x80   0xD029             BEQ.N    ??Dslp_Send_1
+    141                  {
+    142                      frame = Queue_Pop(queue);
+   \       0x82   0x4648             MOV      R0,R9
+   \       0x84   0x.... 0x....      BL       Queue_Pop
+   \       0x88   0x0007             MOVS     R7,R0
+    143                      ll->laiComm->Send(ll->base.lai, data[0], data, frame->len);
+   \       0x8A   0x783B             LDRB     R3,[R7, #+0]
+   \       0x8C   0x4642             MOV      R2,R8
+   \       0x8E   0xF898 0x1000      LDRB     R1,[R8, #+0]
+   \       0x92   0x6920             LDR      R0,[R4, #+16]
+   \       0x94   0xF8D4 0xC038      LDR      R12,[R4, #+56]
+   \       0x98   0xF8DC 0xC008      LDR      R12,[R12, #+8]
+   \       0x9C   0x47E0             BLX      R12
+    144                      Frame_Delete(frame);
+   \       0x9E   0x0038             MOVS     R0,R7
+   \       0xA0   0x.... 0x....      BL       Frame_Delete
+   \       0xA4   0xE017             B.N      ??Dslp_Send_1
+    145                  }
+    146              }
+    147              else
+    148              {
+    149                  // 队列为空， Lai 空闲则发送，繁忙则插入队列等待异步发送
+    150          //       if (ll->laiComm->IsSendable(ll->base.lai, destAddr))
+    151                  if (ll->laiComm->IsSendable(ll->base.lai))
+   \                     ??Dslp_Send_0: (+1)
+   \       0xA6   0x6920             LDR      R0,[R4, #+16]
+   \       0xA8   0x6BA1             LDR      R1,[R4, #+56]
+   \       0xAA   0x6849             LDR      R1,[R1, #+4]
+   \       0xAC   0x4788             BLX      R1
+   \       0xAE   0x2800             CMP      R0,#+0
+   \       0xB0   0xD00D             BEQ.N    ??Dslp_Send_2
+    152                  {
+    153                      ll->laiComm->Send(ll->base.lai, destAddr, data, frame->len);
+   \       0xB2   0x783B             LDRB     R3,[R7, #+0]
+   \       0xB4   0x4642             MOV      R2,R8
+   \       0xB6   0x0031             MOVS     R1,R6
+   \       0xB8   0xB2C9             UXTB     R1,R1            ;; ZeroExt  R1,R1,#+24,#+24
+   \       0xBA   0x6920             LDR      R0,[R4, #+16]
+   \       0xBC   0xF8D4 0xC038      LDR      R12,[R4, #+56]
+   \       0xC0   0xF8DC 0xC008      LDR      R12,[R12, #+8]
+   \       0xC4   0x47E0             BLX      R12
+    154                      Frame_Delete(frame);
+   \       0xC6   0x0038             MOVS     R0,R7
+   \       0xC8   0x.... 0x....      BL       Frame_Delete
+   \       0xCC   0xE003             B.N      ??Dslp_Send_1
+    155                  }
+    156                  else
+    157                  {
+    158                      Queue_Push(queue, frame);
+   \                     ??Dslp_Send_2: (+1)
+   \       0xCE   0x0039             MOVS     R1,R7
+   \       0xD0   0x4648             MOV      R0,R9
+   \       0xD2   0x.... 0x....      BL       Queue_Push
+    159                  }
+    160              }
+    161          }
+   \                     ??Dslp_Send_1: (+1)
+   \       0xD6   0xE8BD 0x8FF1      POP      {R0,R4-R11,PC}   ;; return
+    162          
+    163          
+    164          //*******************************************************************
+    165          // DSLP 实现相关
+    166          
+    167          
+    168          /**
+    169           * @brief Dslp 协议实体初始化。
+    170           * @param self 自身对象。
+    171           * @param laiToUse 协议使用的Lai实体，该对象必须已经被初始化。
+    172           */
+
+   \                                 In section .text, align 2, keep-with-next
+    173          void Dslp_Init(Dslp* self, Lai* laiToUse)
+    174          {
+   \                     Dslp_Init: (+1)
+   \        0x0   0xE92D 0x41F0      PUSH     {R4-R8,LR}
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+    175              memset(self, 0, sizeof(Dslp));
+   \        0x8   0x26CC             MOVS     R6,#+204
+   \        0xA   0x2700             MOVS     R7,#+0
+   \        0xC   0x46A0             MOV      R8,R4
+   \        0xE   0x003A             MOVS     R2,R7
+   \       0x10   0x0031             MOVS     R1,R6
+   \       0x12   0x4640             MOV      R0,R8
+   \       0x14   0x.... 0x....      BL       __aeabi_memset
+    176          
+    177              // 初始化各接口
+    178              self->base.laiHandle.OnReceived = (IfLaiOnReceived) Dslp_OnReceived;
+   \       0x18   0x.... 0x....      ADR.W    R0,Dslp_OnReceived
+   \       0x1C   0x6020             STR      R0,[R4, #+0]
+    179              self->base.laiHandle.OnSendQuery = (IfLaiOnSendQuery) Dslp_OnSendQuery;
+   \       0x1E   0x.... 0x....      ADR.W    R0,Dslp_OnSendQuery
+   \       0x22   0x6060             STR      R0,[R4, #+4]
+    180              self->base.laiHandle.OnSendRequest = (IfLaiOnSendRequest) Dslp_OnSendRequest;
+   \       0x24   0x.... 0x....      ADR.W    R0,Dslp_OnSendRequest
+   \       0x28   0x60A0             STR      R0,[R4, #+8]
+    181              self->base.comm = (ILlComm*) &s_kCommInterface;
+   \       0x2A   0x....             LDR.N    R0,??DataTable2
+   \       0x2C   0x60E0             STR      R0,[R4, #+12]
+    182          
+    183              self->laiComm = laiToUse->comm;
+   \       0x2E   0x6828             LDR      R0,[R5, #+0]
+   \       0x30   0x63A0             STR      R0,[R4, #+56]
+    184          
+    185              /// @todo 调查：使用宏接口是否可以缩减代码？
+    186              Queue_Init(&self->transQueue, (void**)self->transFrames, sizeof(self->transFrames)/sizeof(Frame*));
+   \       0x32   0x2220             MOVS     R2,#+32
+   \       0x34   0xF114 0x014C      ADDS     R1,R4,#+76
+   \       0x38   0xF114 0x003C      ADDS     R0,R4,#+60
+   \       0x3C   0x.... 0x....      BL       Queue_Init
+    187          }
+   \       0x40   0xE8BD 0x81F0      POP      {R4-R8,PC}       ;; return
+    188          
+    189          /**
+    190           * @brief Dslp 协议实体结束化，释放相关资源。
+    191           */
+
+   \                                 In section .text, align 2, keep-with-next
+    192          void Dslp_Uninit(Dslp* self)
+    193          {
+    194          }
+   \                     Dslp_Uninit: (+1)
+   \        0x0   0x4770             BX       LR               ;; return
+    195          
+    196          
+    197          //*******************************************************************
+    198          // ILaiHandle 接口实现
+    199          
+
+   \                                 In section .text, align 4, keep-with-next
+    200          void Dslp_OnReceived(Dslp* self, Byte* data, Uint16 len, Uint8 sourceAddr)
+    201          {
+   \                     Dslp_OnReceived: (+1)
+   \        0x0   0xE92D 0x4FFE      PUSH     {R1-R11,LR}
+   \        0x4   0x0006             MOVS     R6,R0
+   \        0x6   0x000F             MOVS     R7,R1
+   \        0x8   0x4690             MOV      R8,R2
+   \        0xA   0x4699             MOV      R9,R3
+    202              FrameCtrlWord fcw;
+    203              Uint16 chksum = 0;
+   \        0xC   0xF05F 0x0A00      MOVS     R10,#+0
+    204              ILlHandle* handle;
+    205              Byte* p = data + len - 1;
+   \       0x10   0x4640             MOV      R0,R8
+   \       0x12   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x14   0x4438             ADD      R0,R7,R0
+   \       0x16   0xF1B0 0x0B01      SUBS     R11,R0,#+1
+    206              Frame* frame;
+    207          
+    208              // 检验帧的完整性，不完整的帧将被丢弃
+    209              if (len >= 4)
+   \       0x1A   0x4640             MOV      R0,R8
+   \       0x1C   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x1E   0x2804             CMP      R0,#+4
+   \       0x20   0xDB41             BLT.N    ??Dslp_OnReceived_0
+    210              {
+    211                  chksum = *p--;
+   \       0x22   0xF89B 0x1000      LDRB     R1,[R11, #+0]
+   \       0x26   0xF1BB 0x0B01      SUBS     R11,R11,#+1
+    212                  chksum <<= 8;
+   \       0x2A   0x0209             LSLS     R1,R1,#+8
+    213                  chksum |= *p;
+   \       0x2C   0xF89B 0x0000      LDRB     R0,[R11, #+0]
+   \       0x30   0x4301             ORRS     R1,R0,R1
+   \       0x32   0x468A             MOV      R10,R1
+    214                  if (chksum == MessageDigest_Crc16Ccitt(0, data, len-2))
+   \       0x34   0x4650             MOV      R0,R10
+   \       0x36   0x9000             STR      R0,[SP, #+0]
+   \       0x38   0x4642             MOV      R2,R8
+   \       0x3A   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0x3C   0x1E92             SUBS     R2,R2,#+2
+   \       0x3E   0x0039             MOVS     R1,R7
+   \       0x40   0x2000             MOVS     R0,#+0
+   \       0x42   0x.... 0x....      BL       MessageDigest_Crc16Ccitt
+   \       0x46   0x9900             LDR      R1,[SP, #+0]
+   \       0x48   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x4A   0x4281             CMP      R1,R0
+   \       0x4C   0xD121             BNE.N    ??Dslp_OnReceived_1
+    215                  {
+    216                      fcw.data = data[1];
+   \       0x4E   0x7878             LDRB     R0,[R7, #+1]
+   \       0x50   0xF88D 0x0004      STRB     R0,[SP, #+4]
+    217                      handle = self->base.handles[fcw.info.uap];
+   \       0x54   0xF89D 0x0004      LDRB     R0,[SP, #+4]
+   \       0x58   0xF3C0 0x0041      UBFX     R0,R0,#+1,#+2
+   \       0x5C   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x5E   0xEB06 0x0080      ADD      R0,R6,R0, LSL #+2
+   \       0x62   0x6940             LDR      R0,[R0, #+20]
+   \       0x64   0x0004             MOVS     R4,R0
+    218                      if (handle)
+   \       0x66   0x2C00             CMP      R4,#+0
+   \       0x68   0xD026             BEQ.N    ??Dslp_OnReceived_2
+    219                      {
+    220                          // 生成新帧并向上层提交，逐层传递，最终由顶层（应用层）释放该帧
+    221                          // 配置好帧的Pack属性（帧头偏移2），让上层可以直接使用
+    222                          frame = Frame_NewPack(2, len - 2 - 2);
+   \       0x6A   0x4640             MOV      R0,R8
+   \       0x6C   0x1F01             SUBS     R1,R0,#+4
+   \       0x6E   0xB2C9             UXTB     R1,R1            ;; ZeroExt  R1,R1,#+24,#+24
+   \       0x70   0x2002             MOVS     R0,#+2
+   \       0x72   0x.... 0x....      BL       Frame_NewPack
+   \       0x76   0x0005             MOVS     R5,R0
+    223                          Frame_CopyFrom(frame, data, len);
+   \       0x78   0x4642             MOV      R2,R8
+   \       0x7A   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0x7C   0x0039             MOVS     R1,R7
+   \       0x7E   0x0028             MOVS     R0,R5
+   \       0x80   0x.... 0x....      BL       Frame_CopyFrom
+    224                          handle->OnReceived(handle, frame, sourceAddr);
+   \       0x84   0x464A             MOV      R2,R9
+   \       0x86   0xB2D2             UXTB     R2,R2            ;; ZeroExt  R2,R2,#+24,#+24
+   \       0x88   0x0029             MOVS     R1,R5
+   \       0x8A   0x0020             MOVS     R0,R4
+   \       0x8C   0x6823             LDR      R3,[R4, #+0]
+   \       0x8E   0x4798             BLX      R3
+   \       0x90   0xE012             B.N      ??Dslp_OnReceived_2
+    225                      }
+    226                  }
+    227                  else
+    228                  {
+    229                      TRACE_WARN("\n DSLP CRC Error! size=%d", len);
+   \                     ??Dslp_OnReceived_1: (+1)
+   \       0x92   0x....             LDR.N    R0,??DataTable2_1
+   \       0x94   0x7800             LDRB     R0,[R0, #+0]
+   \       0x96   0x2803             CMP      R0,#+3
+   \       0x98   0xDB0E             BLT.N    ??Dslp_OnReceived_2
+   \       0x9A   0x4641             MOV      R1,R8
+   \       0x9C   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x9E   0x....             LDR.N    R0,??DataTable2_2
+   \       0xA0   0x.... 0x....      BL       Console_Out
+   \       0xA4   0xE008             B.N      ??Dslp_OnReceived_2
+    230                  }
+    231              }
+    232              else
+    233              {
+    234                  TRACE_WARN("\n DSLP Frame Size Error! size=%d", len);
+   \                     ??Dslp_OnReceived_0: (+1)
+   \       0xA6   0x....             LDR.N    R0,??DataTable2_1
+   \       0xA8   0x7800             LDRB     R0,[R0, #+0]
+   \       0xAA   0x2803             CMP      R0,#+3
+   \       0xAC   0xDB04             BLT.N    ??Dslp_OnReceived_2
+   \       0xAE   0x4641             MOV      R1,R8
+   \       0xB0   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0xB2   0x....             LDR.N    R0,??DataTable2_3
+   \       0xB4   0x.... 0x....      BL       Console_Out
+    235              }
+    236          }
+   \                     ??Dslp_OnReceived_2: (+1)
+   \       0xB8   0xE8BD 0x8FF7      POP      {R0-R2,R4-R11,PC}  ;; return
+    237          
+
+   \                                 In section .text, align 4, keep-with-next
+    238          Uint16 Dslp_OnSendQuery(Dslp* self)
+    239          {
+   \                     Dslp_OnSendQuery: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+    240              return Queue_GetCount(&self->transQueue);
+   \        0x4   0xF114 0x003C      ADDS     R0,R4,#+60
+   \        0x8   0x.... 0x....      BL       Queue_GetCount
+   \        0xC   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \        0xE   0xBD10             POP      {R4,PC}          ;; return
+    241          }
+    242          
+
+   \                                 In section .text, align 4, keep-with-next
+    243          void Dslp_OnSendRequest(Dslp* self)
+    244          {
+   \                     Dslp_OnSendRequest: (+1)
+   \        0x0   0xE92D 0x47F0      PUSH     {R4-R10,LR}
+   \        0x4   0x0006             MOVS     R6,R0
+    245              ILlHandle* handle;
+    246              Frame* frame;
+    247              Byte* data;
+    248              Lai* lai = self->base.lai;
+   \        0x6   0xF8D6 0xA010      LDR      R10,[R6, #+16]
+    249              Queue* queue = &self->transQueue;
+   \        0xA   0xF116 0x093C      ADDS     R9,R6,#+60
+    250              Uint8 idxUap;
+    251          
+    252              // 把队列中的帧尽可能发送出去
+    253              while ((!Queue_IsEmpty(queue)) && lai->comm->IsSendable(lai))
+   \                     ??Dslp_OnSendRequest_0: (+1)
+   \        0xE   0x4648             MOV      R0,R9
+   \       0x10   0x.... 0x....      BL       Queue_IsEmpty
+   \       0x14   0x2800             CMP      R0,#+0
+   \       0x16   0xD11C             BNE.N    ??Dslp_OnSendRequest_1
+   \       0x18   0x4650             MOV      R0,R10
+   \       0x1A   0xF8DA 0x1000      LDR      R1,[R10, #+0]
+   \       0x1E   0x6849             LDR      R1,[R1, #+4]
+   \       0x20   0x4788             BLX      R1
+   \       0x22   0x2800             CMP      R0,#+0
+   \       0x24   0xD015             BEQ.N    ??Dslp_OnSendRequest_1
+    254              {
+    255                  frame = Queue_Pop(queue);
+   \       0x26   0x4648             MOV      R0,R9
+   \       0x28   0x.... 0x....      BL       Queue_Pop
+   \       0x2C   0x0007             MOVS     R7,R0
+    256                  data = Frame_GetData(frame);
+   \       0x2E   0x0038             MOVS     R0,R7
+   \       0x30   0x.... 0x....      BL       Frame_GetData
+   \       0x34   0x4680             MOV      R8,R0
+    257                  lai->comm->Send(lai, data[0], data, frame->len);
+   \       0x36   0x783B             LDRB     R3,[R7, #+0]
+   \       0x38   0x4642             MOV      R2,R8
+   \       0x3A   0xF898 0x1000      LDRB     R1,[R8, #+0]
+   \       0x3E   0x4650             MOV      R0,R10
+   \       0x40   0xF8DA 0xC000      LDR      R12,[R10, #+0]
+   \       0x44   0xF8DC 0xC008      LDR      R12,[R12, #+8]
+   \       0x48   0x47E0             BLX      R12
+    258                  Frame_Delete(frame);
+   \       0x4A   0x0038             MOVS     R0,R7
+   \       0x4C   0x.... 0x....      BL       Frame_Delete
+   \       0x50   0xE7DD             B.N      ??Dslp_OnSendRequest_0
+    259              }
+    260          
+    261              // 剩余空间多于3帧时，才向上层请求新帧
+    262              // 一旦队列满，即时退出
+    263              /// @todo 改为后台定时请求新帧，以提高效率，减少调用层次
+    264              if (Queue_GetRemain(queue) >= 3)
+   \                     ??Dslp_OnSendRequest_1: (+1)
+   \       0x52   0x4648             MOV      R0,R9
+   \       0x54   0x.... 0x....      BL       Queue_GetRemain
+   \       0x58   0x2803             CMP      R0,#+3
+   \       0x5A   0xD317             BCC.N    ??Dslp_OnSendRequest_2
+    265              {
+    266                  for (idxUap = 0; idxUap < LL_UAP_SIZE; idxUap++)
+   \       0x5C   0x2000             MOVS     R0,#+0
+   \       0x5E   0x0005             MOVS     R5,R0
+   \                     ??Dslp_OnSendRequest_3: (+1)
+   \       0x60   0x0028             MOVS     R0,R5
+   \       0x62   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x64   0x2804             CMP      R0,#+4
+   \       0x66   0xDA11             BGE.N    ??Dslp_OnSendRequest_2
+    267                  {
+    268                      handle = self->base.handles[idxUap];
+   \       0x68   0x0028             MOVS     R0,R5
+   \       0x6A   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x6C   0xEB06 0x0080      ADD      R0,R6,R0, LSL #+2
+   \       0x70   0x6940             LDR      R0,[R0, #+20]
+   \       0x72   0x0004             MOVS     R4,R0
+    269                      if (handle && (!Queue_IsFull(queue)))
+   \       0x74   0x2C00             CMP      R4,#+0
+   \       0x76   0xD007             BEQ.N    ??Dslp_OnSendRequest_4
+   \       0x78   0x4648             MOV      R0,R9
+   \       0x7A   0x.... 0x....      BL       Queue_IsFull
+   \       0x7E   0x2800             CMP      R0,#+0
+   \       0x80   0xD102             BNE.N    ??Dslp_OnSendRequest_4
+    270                      {
+    271                          handle->OnSendRequest(handle);
+   \       0x82   0x0020             MOVS     R0,R4
+   \       0x84   0x6861             LDR      R1,[R4, #+4]
+   \       0x86   0x4788             BLX      R1
+    272                      }
+    273                  }
+   \                     ??Dslp_OnSendRequest_4: (+1)
+   \       0x88   0x1C6D             ADDS     R5,R5,#+1
+   \       0x8A   0xE7E9             B.N      ??Dslp_OnSendRequest_3
+    274              }
+    275          }
+   \                     ??Dslp_OnSendRequest_2: (+1)
+   \       0x8C   0xE8BD 0x87F0      POP      {R4-R10,PC}      ;; return
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable2:
+   \        0x0   0x....'....        DC32     s_kCommInterface
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable2_1:
+   \        0x0   0x....'....        DC32     g_traceLevel
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable2_2:
+   \        0x0   0x....'....        DC32     ?_0
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable2_3:
+   \        0x0   0x....'....        DC32     ?_1
+
+   \                                 In section .rodata, align 4
+   \                     ?_0:
+   \        0x0   0x0A 0x20          DC8 "\012 DSLP CRC Error! size=%d"
+   \              0x44 0x53    
+   \              0x4C 0x50    
+   \              0x20 0x43    
+   \              0x52 0x43    
+   \              0x20 0x45    
+   \              0x72 0x72    
+   \              0x6F 0x72    
+   \              0x21 0x20    
+   \              0x73 0x69    
+   \              0x7A 0x65    
+   \              0x3D 0x25    
+   \              0x64 0x00    
+   \       0x1A   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_1:
+   \        0x0   0x0A 0x20          DC8 "\012 DSLP Frame Size Error! size=%d"
+   \              0x44 0x53    
+   \              0x4C 0x50    
+   \              0x20 0x46    
+   \              0x72 0x61    
+   \              0x6D 0x65    
+   \              0x20 0x53    
+   \              0x69 0x7A    
+   \              0x65 0x20    
+   \              0x45 0x72    
+   \              0x72 0x6F    
+   \              0x72 0x21    
+   \              0x20 0x73    
+   \              0x69 0x7A    
+   \              0x65 0x3D    
+   \              0x25 0x64    
+   \              0x00         
+   \       0x21   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+    276          
+    277          
+    278          /** @} */
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+      24   Dslp_Init
+        24   -> Queue_Init
+        24   -> __aeabi_memset
+       8   Dslp_IsSendable
+         8   -> Queue_IsFull
+      48   Dslp_OnReceived
+        48   -- Indirect call
+        48   -> Console_Out
+        48   -> Frame_CopyFrom
+        48   -> Frame_NewPack
+        48   -> MessageDigest_Crc16Ccitt
+       8   Dslp_OnSendQuery
+         8   -> Queue_GetCount
+      32   Dslp_OnSendRequest
+        32   -- Indirect call
+        32   -> Frame_Delete
+        32   -> Frame_GetData
+        32   -> Queue_GetRemain
+        32   -> Queue_IsEmpty
+        32   -> Queue_IsFull
+        32   -> Queue_Pop
+      16   Dslp_Reset
+        16   -- Indirect call
+      40   Dslp_Send
+        40   -- Indirect call
+        40   -> Frame_Delete
+        40   -> Frame_GetData
+        40   -> MessageDigest_Crc16Ccitt
+        40   -> Queue_IsEmpty
+        40   -> Queue_Peek
+        40   -> Queue_Pop
+        40   -> Queue_Push
+       0   Dslp_Uninit
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable2
+       4  ??DataTable2_1
+       4  ??DataTable2_2
+       4  ??DataTable2_3
+      28  ?_0
+      36  ?_1
+      68  Dslp_Init
+      26  Dslp_IsSendable
+     188  Dslp_OnReceived
+      16  Dslp_OnSendQuery
+     144  Dslp_OnSendRequest
+      22  Dslp_Reset
+     218  Dslp_Send
+       2  Dslp_Uninit
+      12  s_kCommInterface
+
+ 
+  76 bytes in section .rodata
+ 700 bytes in section .text
+ 
+ 700 bytes of CODE  memory
+  76 bytes of CONST memory
+
+Errors: none
+Warnings: none

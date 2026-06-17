@@ -1,0 +1,263 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:14
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\Src\stm32f4xx_it.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\Src\stm32f4xx_it.lst --dependencies=m + -o
+#        .\build\Debug\.obj\Src\stm32f4xx_it.o .\Src\stm32f4xx_it.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\Src\stm32f4xx_it.lst
+#    Object file  =  .\build\Debug\.obj\Src\stm32f4xx_it.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\Src\stm32f4xx_it.c
+      1          /**
+      2            ******************************************************************************
+      3            * @file    Project/STM32F4xx_StdPeriph_Templates/stm32f4xx_it.c 
+      4            * @author  MCD Application Team
+      5            * @version V1.6.1
+      6            * @date    21-October-2015
+      7            * @brief   Main Interrupt Service Routines.
+      8            *          This file provides template for all exceptions handler and 
+      9            *          peripherals interrupt service routine.
+     10            ******************************************************************************
+     11            * @attention
+     12            *
+     13            * <h2><center>&copy; COPYRIGHT 2015 STMicroelectronics</center></h2>
+     14            *
+     15            * Licensed under MCD-ST Liberty SW License Agreement V2, (the "License");
+     16            * You may not use this file except in compliance with the License.
+     17            * You may obtain a copy of the License at:
+     18            *
+     19            *        http://www.st.com/software_license_agreement_liberty_v2
+     20            *
+     21            * Unless required by applicable law or agreed to in writing, software 
+     22            * distributed under the License is distributed on an "AS IS" BASIS, 
+     23            * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     24            * See the License for the specific language governing permissions and
+     25            * limitations under the License.
+     26            *
+     27            ******************************************************************************
+     28            */
+     29          
+     30          /* Includes ------------------------------------------------------------------*/
+     31          #include "stm32f4xx_it.h"
+     32          /** @addtogroup Template_Project
+     33            * @{
+     34            */
+     35          
+     36          /* Private typedef -----------------------------------------------------------*/
+     37          /* Private define ------------------------------------------------------------*/
+     38          /* Private macro -------------------------------------------------------------*/
+     39          /* Private variables ---------------------------------------------------------*/
+     40          /* Private function prototypes -----------------------------------------------*/
+     41          /* Private functions ---------------------------------------------------------*/
+     42          
+     43          /******************************************************************************/
+     44          /*            Cortex-M4 Processor Exceptions Handlers                         */
+     45          /******************************************************************************/
+     46          
+     47          /**
+     48            * @brief  This function handles NMI exception.
+     49            * @param  None
+     50            * @retval None
+     51            */
+
+   \                                 In section .text, align 2, keep-with-next
+     52          void NMI_Handler(void)
+     53          {
+     54          }
+   \                     NMI_Handler: (+1)
+   \        0x0   0x4770             BX       LR               ;; return
+     55          
+     56          /**
+     57            * @brief  This function handles Hard Fault exception.
+     58            * @param  None
+     59            * @retval None
+     60            */
+
+   \                                 In section .text, align 2, keep-with-next
+     61          void HardFault_Handler(void)
+     62          {
+     63            /* Go to infinite loop when Hard Fault exception occurs */
+     64            while (1)
+   \                     HardFault_Handler: (+1)
+   \                     ??HardFault_Handler_0: (+1)
+   \        0x0   0xE7FE             B.N      ??HardFault_Handler_0
+     65            {
+     66            }
+     67          }
+     68          
+     69          /**
+     70            * @brief  This function handles Memory Manage exception.
+     71            * @param  None
+     72            * @retval None
+     73            */
+
+   \                                 In section .text, align 2, keep-with-next
+     74          void MemManage_Handler(void)
+     75          {
+     76            /* Go to infinite loop when Memory Manage exception occurs */
+     77            while (1)
+   \                     MemManage_Handler: (+1)
+   \                     ??MemManage_Handler_0: (+1)
+   \        0x0   0xE7FE             B.N      ??MemManage_Handler_0
+     78            {
+     79            }
+     80          }
+     81          
+     82          /**
+     83            * @brief  This function handles Bus Fault exception.
+     84            * @param  None
+     85            * @retval None
+     86            */
+
+   \                                 In section .text, align 2, keep-with-next
+     87          void BusFault_Handler(void)
+     88          {
+     89            /* Go to infinite loop when Bus Fault exception occurs */
+     90            while (1)
+   \                     BusFault_Handler: (+1)
+   \                     ??BusFault_Handler_0: (+1)
+   \        0x0   0xE7FE             B.N      ??BusFault_Handler_0
+     91            {
+     92            }
+     93          }
+     94          
+     95          /**
+     96            * @brief  This function handles Usage Fault exception.
+     97            * @param  None
+     98            * @retval None
+     99            */
+
+   \                                 In section .text, align 2, keep-with-next
+    100          void UsageFault_Handler(void)
+    101          {
+    102            /* Go to infinite loop when Usage Fault exception occurs */
+    103            while (1)
+   \                     UsageFault_Handler: (+1)
+   \                     ??UsageFault_Handler_0: (+1)
+   \        0x0   0xE7FE             B.N      ??UsageFault_Handler_0
+    104            {
+    105            }
+    106          }
+    107          
+    108          /**
+    109            * @brief  This function handles SVCall exception.
+    110            * @param  None
+    111            * @retval None
+    112            */
+    113          //void SVC_Handler(void)
+    114          //{
+    115          //}
+    116          
+    117          /**
+    118            * @brief  This function handles Debug Monitor exception.
+    119            * @param  None
+    120            * @retval None
+    121            */
+
+   \                                 In section .text, align 2, keep-with-next
+    122          void DebugMon_Handler(void)
+    123          {
+    124          }
+   \                     DebugMon_Handler: (+1)
+   \        0x0   0x4770             BX       LR               ;; return
+    125          
+    126          /**
+    127            * @brief  This function handles PendSVC exception.
+    128            * @param  None
+    129            * @retval None
+    130            */
+    131          //void PendSV_Handler(void)
+    132          //{
+    133          //}
+    134          
+    135          /**
+    136            * @brief  This function handles SysTick Handler.
+    137            * @param  None
+    138            * @retval None
+    139            */
+
+   \                                 In section .text, align 2, keep-with-next
+    140          void SysTick_Handler(void)
+    141          {
+    142          
+    143          }
+   \                     SysTick_Handler: (+1)
+   \        0x0   0x4770             BX       LR               ;; return
+    144          
+    145          /******************************************************************************/
+    146          /*                 STM32F4xx Peripherals Interrupt Handlers                   */
+    147          /*  Add here the Interrupt Handler for the used peripheral(s) (PPP), for the  */
+    148          /*  available peripheral interrupt handler's name please refer to the startup */
+    149          /*  file (startup_stm32f4xx.s).                                               */
+    150          /******************************************************************************/
+    151          
+    152          /**
+    153            * @brief  This function handles PPP interrupt request.
+    154            * @param  None
+    155            * @retval None
+    156            */
+    157          /*void PPP_IRQHandler(void)
+    158          {
+    159          }*/
+    160          
+    161          /**
+    162            * @}
+    163            */ 
+    164          
+    165          
+    166          /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       0   BusFault_Handler
+       0   DebugMon_Handler
+       0   HardFault_Handler
+       0   MemManage_Handler
+       0   NMI_Handler
+       0   SysTick_Handler
+       0   UsageFault_Handler
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       2  BusFault_Handler
+       2  DebugMon_Handler
+       2  HardFault_Handler
+       2  MemManage_Handler
+       2  NMI_Handler
+       2  SysTick_Handler
+       2  UsageFault_Handler
+
+ 
+ 14 bytes in section .text
+ 
+ 14 bytes of CODE memory
+
+Errors: none
+Warnings: none

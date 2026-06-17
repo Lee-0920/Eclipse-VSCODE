@@ -1,0 +1,329 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:14
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\eCek\Container\Queue.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\eCek\Container\Queue.lst --dependencies=m + -o
+#        .\build\Debug\.obj\eCek\Container\Queue.o .\eCek\Container\Queue.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\eCek\Container\Queue.lst
+#    Object file  =  .\build\Debug\.obj\eCek\Container\Queue.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\eCek\Container\Queue.c
+      1          /**
+      2           * @addtogroup module_Common
+      3           * @{
+      4           */
+      5          
+      6          /**
+      7           * @file
+      8           * @brief 通用对象队列，用于容纳对象指针。
+      9           * @details 提供循环队列的功能，作为基本的对象容器。
+     10           * 	<p> 本模块提供了两套队列操作接口：
+     11           * 	- 宏接口：适用于对性能要求较高的场合。宏接口只实现了基本的队列操作。
+     12           * 	- 函数接口：适用于大部分场合，程序的可读性较高。
+     13           * 	<p> 这两套操作接口的功能是完全一致，但调用形式略有不同。
+     14           * @note 本模块不管理对象的内存分配和回收，调用者必须管理内存的分配工作。
+     15           * 	<p>本队列设计时使用固定大小的结点缓冲，该缓冲内存由客户程序提供，
+     16           * 	   在队列初始化时传入即可。因为缓冲是预留的，会较占用较大内存。
+     17           * 	<p>队列使用的缓冲大小是有规定的，结点数只能是2的指数倍数。
+     18           * @attention 非线程安全，如用在多线程环境中，应考虑资源竞争问题。当只
+     19           *  有两个线程，一个是生产者一个是消费者时，则不用考虑竞争混乱问题。
+     20           * @version 1.0.0
+     21           * @author kim.xiejinqiang
+     22           * @date 2013-1-24
+     23           */
+     24          
+     25          #include "Queue.h"
+     26          
+     27          //******************************************************************
+     28          // 队列操作函数
+     29          
+     30          
+     31          /**
+     32           * @brief 队列初始化。
+     33           * @param queue 要操作的队列。
+     34           * @param buffer 队列要使用的缓冲区，缓冲区长度应满足 @p capacity 的要求。
+     35           * @param capacity 队列的容量，即缓冲区能存放的对象个数。
+     36           *  缓冲长度只能是2的指数值，并且不能大于无符号整数的最大值。
+     37           * @note 受限于环形队列的实现机制，真正能用的容量比设置的 @p capacity 要少
+     38           *  1 个，在调用 Queue_GetRemain() 时可以体现出来。
+     39           */
+
+   \                                 In section .text, align 2, keep-with-next
+     40          void Queue_Init(Queue* queue, void** buffer, unsigned int capacity)
+     41          {
+     42              queue->data = buffer;
+   \                     Queue_Init: (+1)
+   \        0x0   0x6001             STR      R1,[R0, #+0]
+     43              queue->mask = capacity - 1;
+   \        0x2   0x1E53             SUBS     R3,R2,#+1
+   \        0x4   0x6043             STR      R3,[R0, #+4]
+     44              queue->idxRead = 0;
+   \        0x6   0x2300             MOVS     R3,#+0
+   \        0x8   0x6083             STR      R3,[R0, #+8]
+     45              queue->idxWrite = 0;
+   \        0xA   0x2300             MOVS     R3,#+0
+   \        0xC   0x60C3             STR      R3,[R0, #+12]
+     46          }
+   \        0xE   0x4770             BX       LR               ;; return
+     47          
+     48          
+     49          /**
+     50           * @brief 查询队列的容量。
+     51           * @param queue 要查询的队列。
+     52           * @return 队列容量，即能容纳最大结点的数目。
+     53           */
+
+   \                                 In section .text, align 2, keep-with-next
+     54          unsigned int Queue_GetCapacity(Queue* queue)
+     55          {
+     56              return (queue->mask + 1);
+   \                     Queue_GetCapacity: (+1)
+   \        0x0   0x6840             LDR      R0,[R0, #+4]
+   \        0x2   0x1C40             ADDS     R0,R0,#+1
+   \        0x4   0x4770             BX       LR               ;; return
+     57          }
+     58          
+     59          
+     60          /**
+     61           * @brief 查询队列是否为空。
+     62           * @param queue 要查询的队列。
+     63           * @return 队列是否为空。
+     64           */
+
+   \                                 In section .text, align 2, keep-with-next
+     65          Bool Queue_IsEmpty(Queue* queue)
+     66          {
+     67              return (queue->idxRead == queue->idxWrite);
+   \                     Queue_IsEmpty: (+1)
+   \        0x0   0x6881             LDR      R1,[R0, #+8]
+   \        0x2   0x68C0             LDR      R0,[R0, #+12]
+   \        0x4   0x4281             CMP      R1,R0
+   \        0x6   0xD101             BNE.N    ??Queue_IsEmpty_0
+   \        0x8   0x2001             MOVS     R0,#+1
+   \        0xA   0xE000             B.N      ??Queue_IsEmpty_1
+   \                     ??Queue_IsEmpty_0: (+1)
+   \        0xC   0x2000             MOVS     R0,#+0
+   \                     ??Queue_IsEmpty_1: (+1)
+   \        0xE   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x10   0x4770             BX       LR               ;; return
+     68          }
+     69          
+     70          
+     71          /**
+     72           * @brief 查询队列是否已满。
+     73           * @param queue 要查询的队列。
+     74           * @return 队列是否为满。
+     75           */
+
+   \                                 In section .text, align 2, keep-with-next
+     76          Bool Queue_IsFull(Queue* queue)
+     77          {
+     78              return (queue->idxRead == ((queue->idxWrite + 1) & queue->mask));
+   \                     Queue_IsFull: (+1)
+   \        0x0   0x6881             LDR      R1,[R0, #+8]
+   \        0x2   0x68C2             LDR      R2,[R0, #+12]
+   \        0x4   0x1C52             ADDS     R2,R2,#+1
+   \        0x6   0x6840             LDR      R0,[R0, #+4]
+   \        0x8   0x4002             ANDS     R2,R0,R2
+   \        0xA   0x4291             CMP      R1,R2
+   \        0xC   0xD101             BNE.N    ??Queue_IsFull_0
+   \        0xE   0x2001             MOVS     R0,#+1
+   \       0x10   0xE000             B.N      ??Queue_IsFull_1
+   \                     ??Queue_IsFull_0: (+1)
+   \       0x12   0x2000             MOVS     R0,#+0
+   \                     ??Queue_IsFull_1: (+1)
+   \       0x14   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x16   0x4770             BX       LR               ;; return
+     79          }
+     80          
+     81          
+     82          /**
+     83           * @brief 查询队列中的元素个数。
+     84           * @param queue 要查询的队列。
+     85           * @return 队列中的元素个数。
+     86           */
+
+   \                                 In section .text, align 2, keep-with-next
+     87          unsigned int Queue_GetCount(Queue* queue)
+     88          {
+   \                     Queue_GetCount: (+1)
+   \        0x0   0x0001             MOVS     R1,R0
+     89              return ((queue->idxWrite + queue->mask + 1 - queue->idxRead) & queue->mask);
+   \        0x2   0x68C8             LDR      R0,[R1, #+12]
+   \        0x4   0x684A             LDR      R2,[R1, #+4]
+   \        0x6   0x1810             ADDS     R0,R2,R0
+   \        0x8   0x1C40             ADDS     R0,R0,#+1
+   \        0xA   0x688A             LDR      R2,[R1, #+8]
+   \        0xC   0x1A80             SUBS     R0,R0,R2
+   \        0xE   0x6849             LDR      R1,[R1, #+4]
+   \       0x10   0x4008             ANDS     R0,R1,R0
+   \       0x12   0x4770             BX       LR               ;; return
+     90          }
+     91          
+     92          
+     93          /**
+     94           * @brief 查询队列的剩余空间。
+     95           * @param queue 要查询的队列。
+     96           * @return 队列还能容纳的元素个数。
+     97           */
+
+   \                                 In section .text, align 2, keep-with-next
+     98          unsigned int Queue_GetRemain(Queue* queue)
+     99          {
+   \                     Queue_GetRemain: (+1)
+   \        0x0   0x0001             MOVS     R1,R0
+    100              return ((queue->idxRead + queue->mask - queue->idxWrite) & queue->mask);
+   \        0x2   0x6888             LDR      R0,[R1, #+8]
+   \        0x4   0x684A             LDR      R2,[R1, #+4]
+   \        0x6   0x1810             ADDS     R0,R2,R0
+   \        0x8   0x68CA             LDR      R2,[R1, #+12]
+   \        0xA   0x1A80             SUBS     R0,R0,R2
+   \        0xC   0x6849             LDR      R1,[R1, #+4]
+   \        0xE   0x4008             ANDS     R0,R1,R0
+   \       0x10   0x4770             BX       LR               ;; return
+    101          }
+    102          
+    103          
+    104          /**
+    105           * @brief 从队列前面取出一个结点，但不弹出。
+    106           * @details 本操作不会更改队列的状态。
+    107           * @param queue 要操作的队列。
+    108           * @return 返回的最前端的结点对象。
+    109           */
+
+   \                                 In section .text, align 2, keep-with-next
+    110          Object Queue_Peek(Queue* queue)
+    111          {
+    112              return (Object)(queue->data[queue->idxRead]);
+   \                     Queue_Peek: (+1)
+   \        0x0   0x6801             LDR      R1,[R0, #+0]
+   \        0x2   0x6880             LDR      R0,[R0, #+8]
+   \        0x4   0xF851 0x0020      LDR      R0,[R1, R0, LSL #+2]
+   \        0x8   0x4770             BX       LR               ;; return
+    113          }
+    114          
+    115          
+    116          /**
+    117           * @brief 把结点压入队列，置于队列的最后。
+    118           * @details 请先调用 Queue_IsFull() 查询队列状态，确保队列不满。
+    119           * @param queue 要操作的队列。
+    120           * @param node 要压入的结点对象，结点内存由用户在上层分配。
+    121           */
+
+   \                                 In section .text, align 2, keep-with-next
+    122          void Queue_Push(Queue* queue, Object node)
+    123          {
+   \                     Queue_Push: (+1)
+   \        0x0   0xB410             PUSH     {R4}
+    124              if (queue->idxRead != ((queue->idxWrite + 1) & queue->mask))
+   \        0x2   0x6883             LDR      R3,[R0, #+8]
+   \        0x4   0x68C4             LDR      R4,[R0, #+12]
+   \        0x6   0x1C64             ADDS     R4,R4,#+1
+   \        0x8   0x6842             LDR      R2,[R0, #+4]
+   \        0xA   0x4014             ANDS     R4,R2,R4
+   \        0xC   0x42A3             CMP      R3,R4
+   \        0xE   0xD008             BEQ.N    ??Queue_Push_0
+    125              {
+    126                  queue->data[queue->idxWrite] = (void*) node;
+   \       0x10   0x6802             LDR      R2,[R0, #+0]
+   \       0x12   0x68C3             LDR      R3,[R0, #+12]
+   \       0x14   0xF842 0x1023      STR      R1,[R2, R3, LSL #+2]
+    127                  queue->idxWrite = (queue->idxWrite + 1) & queue->mask;
+   \       0x18   0x68C3             LDR      R3,[R0, #+12]
+   \       0x1A   0x1C5B             ADDS     R3,R3,#+1
+   \       0x1C   0x6842             LDR      R2,[R0, #+4]
+   \       0x1E   0x4013             ANDS     R3,R2,R3
+   \       0x20   0x60C3             STR      R3,[R0, #+12]
+    128              }
+    129          }
+   \                     ??Queue_Push_0: (+1)
+   \       0x22   0xBC10             POP      {R4}
+   \       0x24   0x4770             BX       LR               ;; return
+    130          
+    131          
+    132          /**
+    133           * @brief 从队列最前端弹出一个结点并返回。
+    134           * @param queue 要操作的队列。
+    135           * @return 弹出的结点对象，上层使用后应手动释放内存。队列为空时将返回 0。
+    136           */
+
+   \                                 In section .text, align 2, keep-with-next
+    137          Object Queue_Pop(Queue* queue)
+    138          {
+   \                     Queue_Pop: (+1)
+   \        0x0   0x0002             MOVS     R2,R0
+    139              Object node = queue->data[queue->idxRead];
+   \        0x2   0x6810             LDR      R0,[R2, #+0]
+   \        0x4   0x6891             LDR      R1,[R2, #+8]
+   \        0x6   0xF850 0x0021      LDR      R0,[R0, R1, LSL #+2]
+    140              queue->idxRead = (queue->idxRead + 1) & queue->mask;
+   \        0xA   0x6893             LDR      R3,[R2, #+8]
+   \        0xC   0x1C5B             ADDS     R3,R3,#+1
+   \        0xE   0x6851             LDR      R1,[R2, #+4]
+   \       0x10   0x400B             ANDS     R3,R1,R3
+   \       0x12   0x6093             STR      R3,[R2, #+8]
+    141              return node;
+   \       0x14   0x4770             BX       LR               ;; return
+    142          }
+    143          
+    144          
+    145          /** @} */
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       0   Queue_GetCapacity
+       0   Queue_GetCount
+       0   Queue_GetRemain
+       0   Queue_Init
+       0   Queue_IsEmpty
+       0   Queue_IsFull
+       0   Queue_Peek
+       0   Queue_Pop
+       4   Queue_Push
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       6  Queue_GetCapacity
+      20  Queue_GetCount
+      18  Queue_GetRemain
+      16  Queue_Init
+      18  Queue_IsEmpty
+      24  Queue_IsFull
+      10  Queue_Peek
+      22  Queue_Pop
+      38  Queue_Push
+
+ 
+ 172 bytes in section .text
+ 
+ 172 bytes of CODE memory
+
+Errors: none
+Warnings: none

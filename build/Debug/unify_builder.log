@@ -1,0 +1,13 @@
+[2026-06-17 09:38:15]	[done]
+	build successfully !
+
+[2026-06-17 09:42:04]	[info] incremental build: 3 source files changed
+These source files will be recompiled
+---
+'d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\FreeRTOS\portable\IAR\ARM_CM4F\portasm.s': dependence (.d) file not exist
+'d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\Src\CmdLine\CmdLine.c': source file has been changed.
+'d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\startup_stm32f427x.s': dependence (.d) file not exist
+
+[2026-06-17 09:42:05]	[done]
+	build successfully !
+

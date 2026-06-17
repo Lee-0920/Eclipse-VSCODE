@@ -1,0 +1,199 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:13
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\Src\Manufacture\VersionInfo.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\Src\Manufacture\VersionInfo.lst
+#        --dependencies=m + -o .\build\Debug\.obj\Src\Manufacture\VersionInfo.o
+#        .\Src\Manufacture\VersionInfo.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\Src\Manufacture\VersionInfo.lst
+#    Object file  =  .\build\Debug\.obj\Src\Manufacture\VersionInfo.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\Src\Manufacture\VersionInfo.c
+      1          /**
+      2           * @addtogroup module_Manufacture
+      3           * @{
+      4           */
+      5          
+      6          /**
+      7           * @file
+      8           * @brief 产品的版本相关信息。
+      9           * @details 提供软件版本号、硬件版本号、BOM版本号支持。
+     10           * @version 1.0.0
+     11           * @author kim.xiejinqiang
+     12           * @date 2015-3-19
+     13           */
+     14          
+     15          //#include "Driver/HardVersion.h"
+     16          #include "VersionInfo.h"
+     17          
+     18          /**
+     19           * @details 提供本软件的版本号。
+     20           */
+
+   \                                 In section .rodata, align 4
+     21          static const ManufVersion s_kSoftwareVersion =
+   \                     s_kSoftwareVersion:
+   \        0x0   0x01 0x00          DC8 1, 0, 2, 0
+   \              0x02 0x00    
+     22          {
+     23                  1,      // 主版本号
+     24                  0,      // 次版本号
+     25                  2,      // 修订版本号
+     26                  0       // 编译版本号
+     27          };
+     28          
+     29          /**
+     30           * @details 提供软件标识。
+     31           */
+
+   \                                 In section .rodata, align 4
+     32          static const char s_softwarelabel[64]="STD-[SVN Revision]-[2017.01.10]";
+   \                     s_softwarelabel:
+   \        0x0   0x53 0x54          DC8 "STD-[SVN Revision]-[2017.01.10]"
+   \              0x44 0x2D    
+   \              0x5B 0x53    
+   \              0x56 0x4E    
+   \              0x20 0x52    
+   \              0x65 0x76    
+   \              0x69 0x73    
+   \              0x69 0x6F    
+   \              0x6E 0x5D    
+   \              0x2D 0x5B    
+   \              0x32 0x30    
+   \              0x31 0x37    
+   \              0x2E 0x30    
+   \              0x31 0x2E    
+   \              0x31 0x30    
+   \              0x5D 0x00    
+   \       0x20   0x00 0x00          DC8 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \       0x30   0x00 0x00          DC8 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+   \              0x00 0x00    
+     33          
+     34          
+     35          /**
+     36           * @brief 获取软件版本号。
+     37           * @return 软件版本号。
+     38           */
+
+   \                                 In section .text, align 2, keep-with-next
+     39          ManufVersion VersionInfo_GetSoftwareVersion(void)
+     40          {
+     41              return s_kSoftwareVersion;
+   \                     VersionInfo_GetSoftwareVersion: (+1)
+   \        0x0   0x....             LDR.N    R0,??DataTable2
+   \        0x2   0x6800             LDR      R0,[R0, #+0]
+   \        0x4   0x4770             BX       LR               ;; return
+     42          }
+     43          
+
+   \                                 In section .text, align 2, keep-with-next
+     44          const char* VersionInfo_GetSoftwareLabel(void)
+     45          {
+     46              return s_softwarelabel;
+   \                     VersionInfo_GetSoftwareLabel: (+1)
+   \        0x0   0x....             LDR.N    R0,??DataTable2_1
+   \        0x2   0x4770             BX       LR               ;; return
+     47          }
+     48          /**
+     49           * @brief 获取硬件（电路）版本号。
+     50           * @return 硬件版本号。
+     51           */
+
+   \                                 In section .text, align 2, keep-with-next
+     52          ManufVersion VersionInfo_GetHardwareVersion(void)
+     53          {
+     54              ManufVersion pcbVersion = {0};
+   \                     VersionInfo_GetHardwareVersion: (+1)
+   \        0x0   0x....             LDR.N    R0,??DataTable2_2
+   \        0x2   0x6800             LDR      R0,[R0, #+0]
+     55              return pcbVersion;
+   \        0x4   0x4770             BX       LR               ;; return
+     56          }
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable2:
+   \        0x0   0x....'....        DC32     s_kSoftwareVersion
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable2_1:
+   \        0x0   0x....'....        DC32     s_softwarelabel
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable2_2:
+   \        0x0   0x....'....        DC32     ?_0
+
+   \                                 In section .rodata, align 4
+   \                     ?_0:
+   \        0x0   0x00 0x00          DC8 0, 0, 0, 0
+   \              0x00 0x00    
+     57          
+     58          
+     59          /** @} */
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       0   VersionInfo_GetHardwareVersion
+       0   VersionInfo_GetSoftwareLabel
+       0   VersionInfo_GetSoftwareVersion
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable2
+       4  ??DataTable2_1
+       4  ??DataTable2_2
+       4  ?_0
+       6  VersionInfo_GetHardwareVersion
+       4  VersionInfo_GetSoftwareLabel
+       6  VersionInfo_GetSoftwareVersion
+       4  s_kSoftwareVersion
+      64  s_softwarelabel
+
+ 
+ 72 bytes in section .rodata
+ 28 bytes in section .text
+ 
+ 28 bytes of CODE  memory
+ 72 bytes of CONST memory
+
+Errors: none
+Warnings: none

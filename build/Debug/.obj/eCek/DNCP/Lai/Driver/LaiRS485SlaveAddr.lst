@@ -1,0 +1,164 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:14
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\eCek\DNCP\Lai\Driver\LaiRS485SlaveAddr.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\eCek\DNCP\Lai\Driver\LaiRS485SlaveAddr.lst
+#        --dependencies=m + -o
+#        .\build\Debug\.obj\eCek\DNCP\Lai\Driver\LaiRS485SlaveAddr.o
+#        .\eCek\DNCP\Lai\Driver\LaiRS485SlaveAddr.c
+#    Locale       =  C
+#    List file    =  
+#        .\build\Debug\.obj\eCek\DNCP\Lai\Driver\LaiRS485SlaveAddr.lst
+#    Object file  =  
+#        .\build\Debug\.obj\eCek\DNCP\Lai\Driver\LaiRS485SlaveAddr.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\eCek\DNCP\Lai\Driver\LaiRS485SlaveAddr.c
+      1          /**
+      2           * @file LaiRS485SlaveAddr.c
+      3           * @brief 硬件地址的操作
+      4           * @version 1.0.0
+      5           * @author xingfan
+      6           * @date 2016-05-25
+      7           */
+      8          #include "LaiRS485SlaveAddr.h"
+      9          #include "stm32f4xx.h"
+     10          
+     11          #define LAIRS485SLAVEADDR_ADR0_RCC       RCC_AHB1Periph_GPIOC
+     12          #define LAIRS485SLAVEADDR_ADR0_PORT      GPIOC
+     13          #define LAIRS485SlAVEADDR_ADR0_PIN       GPIO_Pin_4
+     14          
+     15          //#define LAIRS485SLAVEADDR_ADR1_RCC       RCC_AHB1Periph_GPIOC
+     16          //#define LAIRS485SLAVEADDR_ADR1_PORT      GPIOC
+     17          //#define LAIRS485SlAVEADDR_ADR1_PIN       GPIO_Pin_13
+     18          
+     19          //#define LAIRS485SLAVEADDR_ADR2_RCC       RCC_AHB1Periph_GPIOE
+     20          //#define LAIRS485SLAVEADDR_ADR2_PORT      GPIOE
+     21          //#define LAIRS485SlAVEADDR_ADR2_PIN       GPIO_Pin_5
+     22          //
+     23          //#define LAIRS485SLAVEADDR_ADR3_RCC       RCC_AHB1Periph_GPIOE
+     24          //#define LAIRS485SLAVEADDR_ADR3_PORT      GPIOE
+     25          //#define LAIRS485SlAVEADDR_ADR3_PIN       GPIO_Pin_6
+     26          
+     27          #define ADR0 GPIO_ReadInputDataBit(LAIRS485SLAVEADDR_ADR0_PORT, LAIRS485SlAVEADDR_ADR0_PIN)
+     28          //#define ADR1 GPIO_ReadInputDataBit(LAIRS485SLAVEADDR_ADR1_PORT, LAIRS485SlAVEADDR_ADR1_PIN)
+     29          //#define ADR2 GPIO_ReadInputDataBit(LAIRS485SLAVEADDR_ADR2_PORT, LAIRS485SlAVEADDR_ADR2_PIN)
+     30          //#define ADR3 GPIO_ReadInputDataBit(LAIRS485SLAVEADDR_ADR3_PORT, LAIRS485SlAVEADDR_ADR3_PIN)
+     31          
+     32          /**
+     33           * @brief 对LaiRS485的硬件地址进行初始化
+     34           */
+
+   \                                 In section .text, align 2, keep-with-next
+     35          void LaiRS485SlaveAddr_GPIOConfig(void)
+     36          {
+     37          //	HardwareType_Init();
+     38          //    GPIO_InitTypeDef GPIO_InitStructure;
+     39          //
+     40          //    RCC_AHB1PeriphClockCmd(
+     41          //            LAIRS485SLAVEADDR_ADR0_RCC
+     42          //					/*| LAIRS485SLAVEADDR_ADR1_RCC*/
+     43          //                    /*| LAIRS485SLAVEADDR_ADR2_RCC | LAIRS485SLAVEADDR_ADR3_RCC*/,
+     44          //            ENABLE);
+     45          //
+     46          //    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IN;
+     47          //    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
+     48          //    GPIO_InitStructure.GPIO_OType = GPIO_OType_PP;
+     49          //    GPIO_InitStructure.GPIO_PuPd = GPIO_PuPd_UP;
+     50          //
+     51          //    GPIO_InitStructure.GPIO_Pin = LAIRS485SlAVEADDR_ADR0_PIN;
+     52          //    GPIO_Init(LAIRS485SLAVEADDR_ADR0_PORT, &GPIO_InitStructure);
+     53          
+     54          //    GPIO_InitStructure.GPIO_Pin = LAIRS485SlAVEADDR_ADR1_PIN;
+     55          //    GPIO_Init(LAIRS485SLAVEADDR_ADR1_PORT, &GPIO_InitStructure);
+     56          
+     57          //    GPIO_InitStructure.GPIO_Pin = LAIRS485SlAVEADDR_ADR2_PIN;
+     58          //    GPIO_Init(LAIRS485SLAVEADDR_ADR2_PORT, &GPIO_InitStructure);
+     59          //
+     60          //    GPIO_InitStructure.GPIO_Pin = LAIRS485SlAVEADDR_ADR3_PIN;
+     61          //    GPIO_Init(LAIRS485SLAVEADDR_ADR3_PORT, &GPIO_InitStructure);
+     62          }
+   \                     LaiRS485SlaveAddr_GPIOConfig: (+1)
+   \        0x0   0x4770             BX       LR               ;; return
+     63          /**
+     64           * @brief 对取LaiRS485硬件地址设置的地址值
+     65           * @return 地址值
+     66           */
+     67          
+
+   \                                 In section .text, align 2, keep-with-next
+     68          Uint8 LaiRS485SlaveAddr_GetAddr(void)
+     69          {
+   \                     LaiRS485SlaveAddr_GetAddr: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+     70              Uint8 Addr = 0;
+   \        0x2   0x2400             MOVS     R4,#+0
+     71          
+     72          //    if (ADR0)
+     73          //    {
+     74          //        Addr += 1;
+     75          //    }
+     76          //    if (ADR1)
+     77          //    {
+     78          //        Addr += 2;
+     79          //    }
+     80          //    if (ADR2)
+     81          //    {
+     82          //        Addr += 4;
+     83          //    }
+     84          //    if (ADR3)
+     85          //    {
+     86          //        Addr += 8;
+     87          //    }
+     88          
+     89              Addr = HardwareType_GetValue();
+   \        0x4   0x.... 0x....      BL       HardwareType_GetValue
+     90              return Addr;
+   \        0x8   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \        0xA   0xBD10             POP      {R4,PC}          ;; return
+     91          }
+     92          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       0   LaiRS485SlaveAddr_GPIOConfig
+       8   LaiRS485SlaveAddr_GetAddr
+         8   -> HardwareType_GetValue
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       2  LaiRS485SlaveAddr_GPIOConfig
+      12  LaiRS485SlaveAddr_GetAddr
+
+ 
+ 14 bytes in section .text
+ 
+ 14 bytes of CODE memory
+
+Errors: none
+Warnings: 1

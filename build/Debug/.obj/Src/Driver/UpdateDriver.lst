@@ -1,0 +1,1258 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:14
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\Src\Driver\UpdateDriver.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\Src\Driver\UpdateDriver.lst --dependencies=m +
+#        -o .\build\Debug\.obj\Src\Driver\UpdateDriver.o
+#        .\Src\Driver\UpdateDriver.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\Src\Driver\UpdateDriver.lst
+#    Object file  =  .\build\Debug\.obj\Src\Driver\UpdateDriver.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\Src\Driver\UpdateDriver.c
+      1          /*
+      2           * UpdateDriver.c
+      3           *
+      4           *  Created on: 2016年7月19日
+      5           *      Author: LIANG
+      6           */
+      7          
+      8          #include "Tracer/trace.h"
+      9          #include "SystemConfig.h"
+     10          #include "string.h"
+     11          #include <UpdateDriver.h>
+
+   \                                 In section .text, align 2, keep-with-next
+   \   static __interwork __softfp void NVIC_SystemReset(void)
+   \                     NVIC_SystemReset: (+1)
+   \        0x0   0xF3BF 0x8F4F      DSB      SY
+   \        0x4   0x.... 0x....      LDR.W    R1,??DataTable10  ;; 0xe000ed0c
+   \        0x8   0x680A             LDR      R2,[R1, #+0]
+   \        0xA   0xF412 0x62E0      ANDS     R2,R2,#0x700
+   \        0xE   0x.... 0x....      LDR.W    R0,??DataTable10_1  ;; 0x5fa0004
+   \       0x12   0x4302             ORRS     R2,R0,R2
+   \       0x14   0x600A             STR      R2,[R1, #+0]
+   \       0x16   0xF3BF 0x8F4F      DSB      SY
+   \                     ??NVIC_SystemReset_0: (+1)
+   \       0x1A   0xBF00             Nop      
+   \       0x1C   0xE7FD             B.N      ??NVIC_SystemReset_0
+     12          
+     13          #ifdef _CS_APP
+     14          #define CODE_START_ADDR              UPDATE_FLASH_START
+     15          #define CODE_END_ADDR                UPDATE_FLASH_END
+     16          #else
+     17          #define CODE_START_ADDR              APP_FLASH_START
+     18          #define CODE_END_ADDR                APP_FLASH_END
+     19          #endif
+     20          
+     21          #define RESET_VECTOR_OFFSET          4   // 复位向量偏移地址，为起始位置偏移4字节
+     22          
+     23          #define BASE_ADDR_BSL_FLAG           0x2002FFF0
+     24          #define BL_ENTER_APP_FLAG            "enterAPP"
+     25          #define BL_ENTER_APP_FLAG_LEN        9
+     26          #define BL_ENTER_UPDATE_FLAG         "enterUp"
+     27          #define BL_ENTER_UPDATE_FLAG_LEN     8
+     28          
+     29          #define CODE_EXIST_FLAG_LEN          4
+     30          
+
+   \                                 In section .rodata, align 4
+     31          const static u32 s_flashSectorAddr[25] =
+   \                     s_flashSectorAddr:
+   \        0x0   0x0800'0000        DC32 134217728, 134234112, 134250496, 134266880, 134283264, 134348800
+   \              0x0800'4000  
+   \              0x0800'8000  
+   \              0x0800'C000  
+   \              0x0801'0000  
+   \              0x0802'0000  
+   \       0x18   0x0804'0000        DC32 134479872, 134610944, 134742016, 134873088, 135004160, 135135232
+   \              0x0806'0000  
+   \              0x0808'0000  
+   \              0x080A'0000  
+   \              0x080C'0000  
+   \              0x080E'0000  
+   \       0x30   0x0810'0000        DC32 135266304, 135282688, 135299072, 135315456, 135331840, 135397376
+   \              0x0810'4000  
+   \              0x0810'8000  
+   \              0x0810'C000  
+   \              0x0811'0000  
+   \              0x0812'0000  
+   \       0x48   0x0814'0000        DC32 135528448, 135659520, 135790592, 135921664, 136052736, 136183808
+   \              0x0816'0000  
+   \              0x0818'0000  
+   \              0x081A'0000  
+   \              0x081C'0000  
+   \              0x081E'0000  
+   \       0x60   0x081F'FFFF        DC32 136314879
+     32          { 0x08000000, 0x08004000, 0x08008000, 0x0800C000, 0x08010000, 0x08020000,
+     33                  0x08040000, 0x08060000, 0x08080000, 0x080A0000, 0x080C0000, 0x080E0000,
+     34                  0x08100000, 0x08104000, 0x08108000, 0x0810C000, 0x08110000, 0x08120000,
+     35                  0x08140000, 0x08160000, 0x08180000, 0x081A0000, 0x081C0000, 0x081E0000,
+     36                  0x081FFFFF };
+
+   \                                 In section .rodata, align 4
+     37          const static u16 s_flashSector[24] =
+   \                     s_flashSector:
+   \        0x0   0x0000 0x0008      DC16 0, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 128, 136, 144, 152
+   \               0x0010 0x001
+   \              8 0x0020 0x00
+   \              28 0x0030 0x0
+   \              038 0x0040 0x
+   \              0048 0x0050 0
+   \              x0058 0x0080 
+   \              0x0088 0x0090
+   \               0x0098      
+   \       0x20   0x00A0 0x00A8      DC16 160, 168, 176, 184, 192, 200, 208, 216
+   \               0x00B0 0x00B
+   \              8 0x00C0 0x00
+   \              C8 0x00D0 0x0
+   \              0D8          
+     38          { FLASH_Sector_0, FLASH_Sector_1, FLASH_Sector_2, FLASH_Sector_3,
+     39          FLASH_Sector_4,
+     40          FLASH_Sector_5, FLASH_Sector_6, FLASH_Sector_7, FLASH_Sector_8,
+     41          FLASH_Sector_9,
+     42          FLASH_Sector_10, FLASH_Sector_11, FLASH_Sector_12, FLASH_Sector_13,
+     43          FLASH_Sector_14,
+     44          FLASH_Sector_15, FLASH_Sector_16, FLASH_Sector_17, FLASH_Sector_18,
+     45          FLASH_Sector_19,
+     46          FLASH_Sector_20, FLASH_Sector_21, FLASH_Sector_22, FLASH_Sector_23 };
+     47          
+     48          typedef void (*JumpFun)(void); //定义一个函数类型的参数.
+     49          
+     50          /**
+     51           * @brief 获取地址所在的扇区号 0-23
+     52           * @param addr
+     53           * @return
+     54           */
+
+   \                                 In section .text, align 2, keep-with-next
+     55          static uint16_t UpdateDriver_GetFlashSector(u32 addr)
+     56          {
+   \                     UpdateDriver_GetFlashSector: (+1)
+   \        0x0   0x0001             MOVS     R1,R0
+     57              u8 i;
+     58              for (i = 0; i < 24; i++)
+   \        0x2   0x2000             MOVS     R0,#+0
+   \                     ??UpdateDriver_GetFlashSector_0: (+1)
+   \        0x4   0x0002             MOVS     R2,R0
+   \        0x6   0xB2D2             UXTB     R2,R2            ;; ZeroExt  R2,R2,#+24,#+24
+   \        0x8   0x2A18             CMP      R2,#+24
+   \        0xA   0xDA0A             BGE.N    ??UpdateDriver_GetFlashSector_1
+     59              {
+     60                  if (addr < s_flashSectorAddr[i + 1])
+   \        0xC   0x.... 0x....      LDR.W    R2,??DataTable10_2
+   \       0x10   0x0003             MOVS     R3,R0
+   \       0x12   0xB2DB             UXTB     R3,R3            ;; ZeroExt  R3,R3,#+24,#+24
+   \       0x14   0xEB02 0x0283      ADD      R2,R2,R3, LSL #+2
+   \       0x18   0x6852             LDR      R2,[R2, #+4]
+   \       0x1A   0x4291             CMP      R1,R2
+   \       0x1C   0xD301             BCC.N    ??UpdateDriver_GetFlashSector_1
+     61                  {
+     62                      break;
+     63                  }
+     64              }
+   \                     ??UpdateDriver_GetFlashSector_2: (+1)
+   \       0x1E   0x1C40             ADDS     R0,R0,#+1
+   \       0x20   0xE7F0             B.N      ??UpdateDriver_GetFlashSector_0
+     65              if(i >= 24)  i = 23;
+   \                     ??UpdateDriver_GetFlashSector_1: (+1)
+   \       0x22   0x0002             MOVS     R2,R0
+   \       0x24   0xB2D2             UXTB     R2,R2            ;; ZeroExt  R2,R2,#+24,#+24
+   \       0x26   0x2A18             CMP      R2,#+24
+   \       0x28   0xDB01             BLT.N    ??UpdateDriver_GetFlashSector_3
+   \       0x2A   0x2217             MOVS     R2,#+23
+   \       0x2C   0x0010             MOVS     R0,R2
+     66              return i;
+   \                     ??UpdateDriver_GetFlashSector_3: (+1)
+   \       0x2E   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x30   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x32   0x4770             BX       LR               ;; return
+     67          }
+     68          
+
+   \                                 In section .text, align 2, keep-with-next
+     69          static u16 UpdateDriver_ReadHalfWord(u32 faddr)
+     70          {
+     71              return *(vu16*) faddr;
+   \                     UpdateDriver_ReadHalfWord: (+1)
+   \        0x0   0x8800             LDRH     R0,[R0, #+0]
+   \        0x2   0x4770             BX       LR               ;; return
+     72          }
+     73          
+
+   \                                 In section .text, align 2, keep-with-next
+     74          void UpdateDriver_Read(u32 OffsetAddr, u32 numToRead, u8 *buffer)
+     75          {
+   \                     UpdateDriver_Read: (+1)
+   \        0x0   0xE92D 0x41F0      PUSH     {R4-R8,LR}
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+   \        0x8   0x0016             MOVS     R6,R2
+     76          
+     77              u32 i, readAddr = CODE_START_ADDR + OffsetAddr;
+   \        0xA   0x.... 0x....      LDR.W    R8,??DataTable10_3  ;; 0x8020000
+   \        0xE   0xEB18 0x0804      ADDS     R8,R8,R4
+     78          
+     79              TRACE_MARK("\n readAddr: 0x%x ", readAddr);
+   \       0x12   0x....             LDR.N    R0,??DataTable10_4
+   \       0x14   0x7800             LDRB     R0,[R0, #+0]
+   \       0x16   0x2806             CMP      R0,#+6
+   \       0x18   0xDB03             BLT.N    ??UpdateDriver_Read_0
+   \       0x1A   0x4641             MOV      R1,R8
+   \       0x1C   0x....             LDR.N    R0,??DataTable10_5
+   \       0x1E   0x.... 0x....      BL       Console_Out
+     80              for (i = 0; i < numToRead; i += 2)
+   \                     ??UpdateDriver_Read_0: (+1)
+   \       0x22   0x2700             MOVS     R7,#+0
+   \                     ??UpdateDriver_Read_1: (+1)
+   \       0x24   0x42AF             CMP      R7,R5
+   \       0x26   0xD207             BCS.N    ??UpdateDriver_Read_2
+     81              {
+     82                  *(u16 *) (buffer + i) = UpdateDriver_ReadHalfWord(readAddr);
+   \       0x28   0x4640             MOV      R0,R8
+   \       0x2A   0x.... 0x....      BL       UpdateDriver_ReadHalfWord
+   \       0x2E   0x53F0             STRH     R0,[R6, R7]
+     83                  readAddr += 2;
+   \       0x30   0xF118 0x0802      ADDS     R8,R8,#+2
+     84              }
+   \       0x34   0x1CBF             ADDS     R7,R7,#+2
+   \       0x36   0xE7F5             B.N      ??UpdateDriver_Read_1
+     85          }
+   \                     ??UpdateDriver_Read_2: (+1)
+   \       0x38   0xE8BD 0x81F0      POP      {R4-R8,PC}       ;; return
+     86          
+     87          /**
+     88           * @note 注意此写函数在写的过程中遇到没擦除的FLAHSH的话，会把地址所在的整片擦除，
+     89           *      之前写入的内容不会保存。
+     90           * @param offsetAddr
+     91           * @param numToWrite
+     92           * @param buffer
+     93           * @return
+     94           */
+
+   \                                 In section .text, align 2, keep-with-next
+     95          Bool UpdateDriver_Write(u32 offsetAddr, u32 numToWrite, u8 *buffer)
+     96          {
+   \                     UpdateDriver_Write: (+1)
+   \        0x0   0xE92D 0x4FF1      PUSH     {R0,R4-R11,LR}
+   \        0x4   0xB082             SUB      SP,SP,#+8
+   \        0x6   0x000C             MOVS     R4,R1
+   \        0x8   0x0015             MOVS     R5,R2
+     97              FLASH_Status status = FLASH_COMPLETE;
+   \        0xA   0x2609             MOVS     R6,#+9
+     98              Bool ret = TRUE;
+   \        0xC   0x2701             MOVS     R7,#+1
+     99              u32 addrx = 0;
+   \        0xE   0x2000             MOVS     R0,#+0
+   \       0x10   0x9000             STR      R0,[SP, #+0]
+    100              u32 endaddr = 0;
+   \       0x12   0xF05F 0x0800      MOVS     R8,#+0
+    101              u32 writeAddr = CODE_START_ADDR + offsetAddr;
+   \       0x16   0x....             LDR.N    R0,??DataTable10_3  ;; 0x8020000
+   \       0x18   0xF8DD 0x9008      LDR      R9,[SP, #+8]
+   \       0x1C   0xEB10 0x0909      ADDS     R9,R0,R9
+    102          
+    103              if (writeAddr < CODE_START_ADDR || writeAddr > CODE_END_ADDR
+    104                      || writeAddr % 2) //非法地址
+   \       0x20   0x4581             CMP      R9,R0
+   \       0x22   0xD305             BCC.N    ??UpdateDriver_Write_0
+   \       0x24   0xF1B9 0x6F02      CMP      R9,#+136314880
+   \       0x28   0xD202             BCS.N    ??UpdateDriver_Write_0
+   \       0x2A   0xEA5F 0x70C9      LSLS     R0,R9,#+31
+   \       0x2E   0xD512             BPL.N    ??UpdateDriver_Write_1
+    105              {
+    106                  TRACE_ERROR("\n writeAddr: 0x%x ", writeAddr);
+   \                     ??UpdateDriver_Write_0: (+1)
+   \       0x30   0x.... 0x....      LDR.W    R10,??DataTable10_4
+   \       0x34   0xF89A 0x0000      LDRB     R0,[R10, #+0]
+   \       0x38   0x2802             CMP      R0,#+2
+   \       0x3A   0xDB03             BLT.N    ??UpdateDriver_Write_2
+   \       0x3C   0x4649             MOV      R1,R9
+   \       0x3E   0x....             LDR.N    R0,??DataTable10_6
+   \       0x40   0x.... 0x....      BL       Console_Out
+    107                  TRACE_ERROR("\n Illegal address, write failed.");
+   \                     ??UpdateDriver_Write_2: (+1)
+   \       0x44   0xF89A 0x0000      LDRB     R0,[R10, #+0]
+   \       0x48   0x2802             CMP      R0,#+2
+   \       0x4A   0xDB02             BLT.N    ??UpdateDriver_Write_3
+   \       0x4C   0x....             LDR.N    R0,??DataTable10_7
+   \       0x4E   0x.... 0x....      BL       Console_Out
+    108                  return FALSE;
+   \                     ??UpdateDriver_Write_3: (+1)
+   \       0x52   0x2000             MOVS     R0,#+0
+   \       0x54   0xE05F             B.N      ??UpdateDriver_Write_4
+    109              }
+    110              TRACE_MARK("\n writeAddr: 0x%x ", writeAddr);
+   \                     ??UpdateDriver_Write_1: (+1)
+   \       0x56   0x.... 0x....      LDR.W    R10,??DataTable10_4
+   \       0x5A   0xF89A 0x0000      LDRB     R0,[R10, #+0]
+   \       0x5E   0x2806             CMP      R0,#+6
+   \       0x60   0xDB03             BLT.N    ??UpdateDriver_Write_5
+   \       0x62   0x4649             MOV      R1,R9
+   \       0x64   0x....             LDR.N    R0,??DataTable10_6
+   \       0x66   0x.... 0x....      BL       Console_Out
+    111              FLASH_Unlock(); //解锁
+   \                     ??UpdateDriver_Write_5: (+1)
+   \       0x6A   0x.... 0x....      BL       FLASH_Unlock
+    112              FLASH_DataCacheCmd(DISABLE); //FLASH擦除期间必须禁止数据缓存
+   \       0x6E   0x2000             MOVS     R0,#+0
+   \       0x70   0x.... 0x....      BL       FLASH_DataCacheCmd
+    113          
+    114              addrx = writeAddr;
+   \       0x74   0x46CB             MOV      R11,R9
+    115              endaddr = writeAddr + numToWrite;
+   \       0x76   0xEB14 0x0009      ADDS     R0,R4,R9
+   \       0x7A   0x9000             STR      R0,[SP, #+0]
+    116          
+    117              if (addrx < 0X1FFF0000) //只有主存储区才能被擦除
+   \       0x7C   0x....             LDR.N    R0,??DataTable10_8  ;; 0x1fff0000
+   \       0x7E   0x4583             CMP      R11,R0
+   \       0x80   0xD227             BCS.N    ??UpdateDriver_Write_6
+    118              {
+    119                  while (addrx < endaddr) //寻找是否有数据，有则擦除
+   \                     ??UpdateDriver_Write_7: (+1)
+   \       0x82   0x9800             LDR      R0,[SP, #+0]
+   \       0x84   0x4583             CMP      R11,R0
+   \       0x86   0xD224             BCS.N    ??UpdateDriver_Write_6
+    120                  {
+    121                      //判断当前地址是否没被擦除，没擦除则擦除该扇区，否则无法写入数据
+    122                      if (UpdateDriver_ReadHalfWord(addrx) != 0XFFFF)
+   \       0x88   0x4658             MOV      R0,R11
+   \       0x8A   0x.... 0x....      BL       UpdateDriver_ReadHalfWord
+   \       0x8E   0xF64F 0x71FF      MOVW     R1,#+65535
+   \       0x92   0x4288             CMP      R0,R1
+   \       0x94   0xD01A             BEQ.N    ??UpdateDriver_Write_8
+    123                      {
+    124                          u16 index = UpdateDriver_GetFlashSector(addrx);
+   \       0x96   0x4658             MOV      R0,R11
+   \       0x98   0x.... 0x....      BL       UpdateDriver_GetFlashSector
+   \       0x9C   0x4680             MOV      R8,R0
+    125                          status = FLASH_EraseSector(s_flashSector[index],
+    126                                  VoltageRange_2);
+   \       0x9E   0x2101             MOVS     R1,#+1
+   \       0xA0   0x....             LDR.N    R0,??DataTable10_9
+   \       0xA2   0x4642             MOV      R2,R8
+   \       0xA4   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0xA6   0xF830 0x0012      LDRH     R0,[R0, R2, LSL #+1]
+   \       0xAA   0x.... 0x....      BL       FLASH_EraseSector
+   \       0xAE   0x0006             MOVS     R6,R0
+    127                          if (status != FLASH_COMPLETE)
+   \       0xB0   0x0030             MOVS     R0,R6
+   \       0xB2   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0xB4   0x2809             CMP      R0,#+9
+   \       0xB6   0xD0E4             BEQ.N    ??UpdateDriver_Write_7
+    128                          {
+    129                              ret = FALSE;
+   \       0xB8   0x2000             MOVS     R0,#+0
+   \       0xBA   0x0007             MOVS     R7,R0
+    130                              TRACE_ERROR("\n EraseSector Write failed.");
+   \       0xBC   0xF89A 0x0000      LDRB     R0,[R10, #+0]
+   \       0xC0   0x2802             CMP      R0,#+2
+   \       0xC2   0xDB02             BLT.N    ??UpdateDriver_Write_9
+   \       0xC4   0x....             LDR.N    R0,??DataTable10_10
+   \       0xC6   0x.... 0x....      BL       Console_Out
+    131                              break;
+   \                     ??UpdateDriver_Write_9: (+1)
+   \       0xCA   0xE002             B.N      ??UpdateDriver_Write_6
+    132                          }
+    133                      }
+    134                      else
+    135                      {
+    136                          addrx += 2;
+   \                     ??UpdateDriver_Write_8: (+1)
+   \       0xCC   0xF11B 0x0B02      ADDS     R11,R11,#+2
+   \       0xD0   0xE7D7             B.N      ??UpdateDriver_Write_7
+    137                      }
+    138                  }
+    139              }
+    140          
+    141              if (status == FLASH_COMPLETE)
+   \                     ??UpdateDriver_Write_6: (+1)
+   \       0xD2   0x0030             MOVS     R0,R6
+   \       0xD4   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0xD6   0x2809             CMP      R0,#+9
+   \       0xD8   0xD116             BNE.N    ??UpdateDriver_Write_10
+    142              {
+    143                  while (writeAddr < endaddr) //写数据
+   \                     ??UpdateDriver_Write_11: (+1)
+   \       0xDA   0x9800             LDR      R0,[SP, #+0]
+   \       0xDC   0x4581             CMP      R9,R0
+   \       0xDE   0xD213             BCS.N    ??UpdateDriver_Write_10
+    144                  {
+    145                      if (FLASH_ProgramHalfWord(writeAddr, *(u16*) buffer)
+    146                              != FLASH_COMPLETE)
+   \       0xE0   0x8829             LDRH     R1,[R5, #+0]
+   \       0xE2   0x4648             MOV      R0,R9
+   \       0xE4   0x.... 0x....      BL       FLASH_ProgramHalfWord
+   \       0xE8   0x2809             CMP      R0,#+9
+   \       0xEA   0xD009             BEQ.N    ??UpdateDriver_Write_12
+    147                      {
+    148                          ret = FALSE;
+   \       0xEC   0x2000             MOVS     R0,#+0
+   \       0xEE   0x0007             MOVS     R7,R0
+    149                          TRACE_ERROR("\n ProgramHalfWord Write failed.");
+   \       0xF0   0xF89A 0x0000      LDRB     R0,[R10, #+0]
+   \       0xF4   0x2802             CMP      R0,#+2
+   \       0xF6   0xDB02             BLT.N    ??UpdateDriver_Write_13
+   \       0xF8   0x....             LDR.N    R0,??DataTable10_11
+   \       0xFA   0x.... 0x....      BL       Console_Out
+    150                          break;
+   \                     ??UpdateDriver_Write_13: (+1)
+   \       0xFE   0xE003             B.N      ??UpdateDriver_Write_10
+    151                      }
+    152                      writeAddr += 2;
+   \                     ??UpdateDriver_Write_12: (+1)
+   \      0x100   0xF119 0x0902      ADDS     R9,R9,#+2
+    153                      buffer += 2;
+   \      0x104   0x1CAD             ADDS     R5,R5,#+2
+   \      0x106   0xE7E8             B.N      ??UpdateDriver_Write_11
+    154                  }
+    155              }
+    156              FLASH_DataCacheCmd(ENABLE);
+   \                     ??UpdateDriver_Write_10: (+1)
+   \      0x108   0x2001             MOVS     R0,#+1
+   \      0x10A   0x.... 0x....      BL       FLASH_DataCacheCmd
+    157              FLASH_Lock();
+   \      0x10E   0x.... 0x....      BL       FLASH_Lock
+    158              return ret;
+   \      0x112   0x0038             MOVS     R0,R7
+   \      0x114   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \                     ??UpdateDriver_Write_4: (+1)
+   \      0x116   0xE8BD 0x8FFE      POP      {R1-R11,PC}      ;; return
+    159          }
+    160          
+    161          /**
+    162           * @brief 删除index号扇区
+    163           * @param index 扇区序号
+    164           */
+
+   \                                 In section .text, align 2, keep-with-next
+    165          static void UpdateDriver_EraseSector(u16 index)
+    166          {
+   \                     UpdateDriver_EraseSector: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+    167              FLASH_Unlock(); //解锁
+   \        0x4   0x.... 0x....      BL       FLASH_Unlock
+    168              FLASH_DataCacheCmd(DISABLE); //FLASH擦除期间必须禁止数据缓存
+   \        0x8   0x2000             MOVS     R0,#+0
+   \        0xA   0x.... 0x....      BL       FLASH_DataCacheCmd
+    169          
+    170              FLASH_EraseSector(index, VoltageRange_2);
+   \        0xE   0x2101             MOVS     R1,#+1
+   \       0x10   0x0020             MOVS     R0,R4
+   \       0x12   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x14   0x.... 0x....      BL       FLASH_EraseSector
+    171          
+    172              FLASH_DataCacheCmd(ENABLE);
+   \       0x18   0x2001             MOVS     R0,#+1
+   \       0x1A   0x.... 0x....      BL       FLASH_DataCacheCmd
+    173              FLASH_Lock();
+   \       0x1E   0x.... 0x....      BL       FLASH_Lock
+    174          }
+   \       0x22   0xBD10             POP      {R4,PC}          ;; return
+    175          
+    176          /**
+    177           * @brief 擦除由几个扇区组成的区域
+    178           * @param startAddr 区域的起始地址
+    179           * @param endAddr 区域的终止地址
+    180           */
+
+   \                                 In section .text, align 2, keep-with-next
+    181          static void UpdateDriver_EraseRegion(u32 startAddr, u32 endAddr)
+    182          {
+   \                     UpdateDriver_EraseRegion: (+1)
+   \        0x0   0xE92D 0x41F0      PUSH     {R4-R8,LR}
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+    183              u8 startSector;
+    184              u8 endSector;
+    185          
+    186              startSector = UpdateDriver_GetFlashSector(startAddr);//获取起始地址所在的扇区号
+   \        0x8   0x0020             MOVS     R0,R4
+   \        0xA   0x.... 0x....      BL       UpdateDriver_GetFlashSector
+   \        0xE   0x0006             MOVS     R6,R0
+    187              endSector = UpdateDriver_GetFlashSector(endAddr);
+   \       0x10   0x0028             MOVS     R0,R5
+   \       0x12   0x.... 0x....      BL       UpdateDriver_GetFlashSector
+   \       0x16   0x0007             MOVS     R7,R0
+    188          
+    189              for (u8 i = startSector; i <= endSector; i++)
+   \       0x18   0x46B0             MOV      R8,R6
+   \                     ??UpdateDriver_EraseRegion_0: (+1)
+   \       0x1A   0x0038             MOVS     R0,R7
+   \       0x1C   0x4641             MOV      R1,R8
+   \       0x1E   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x20   0xB2C9             UXTB     R1,R1            ;; ZeroExt  R1,R1,#+24,#+24
+   \       0x22   0x4288             CMP      R0,R1
+   \       0x24   0xD309             BCC.N    ??UpdateDriver_EraseRegion_1
+    190              {
+    191                  UpdateDriver_EraseSector(s_flashSector[i]);
+   \       0x26   0x....             LDR.N    R0,??DataTable10_9
+   \       0x28   0x4641             MOV      R1,R8
+   \       0x2A   0xB2C9             UXTB     R1,R1            ;; ZeroExt  R1,R1,#+24,#+24
+   \       0x2C   0xF830 0x0011      LDRH     R0,[R0, R1, LSL #+1]
+   \       0x30   0x.... 0x....      BL       UpdateDriver_EraseSector
+    192              }
+   \       0x34   0xF118 0x0801      ADDS     R8,R8,#+1
+   \       0x38   0xE7EF             B.N      ??UpdateDriver_EraseRegion_0
+    193              TRACE_MARK("\n startSector: 0x%x endSector: 0x%x",
+    194                      s_flashSector[startSector], s_flashSector[endSector]);
+   \                     ??UpdateDriver_EraseRegion_1: (+1)
+   \       0x3A   0x....             LDR.N    R0,??DataTable10_4
+   \       0x3C   0x7800             LDRB     R0,[R0, #+0]
+   \       0x3E   0x2806             CMP      R0,#+6
+   \       0x40   0xDB0B             BLT.N    ??UpdateDriver_EraseRegion_2
+   \       0x42   0x....             LDR.N    R0,??DataTable10_9
+   \       0x44   0x0039             MOVS     R1,R7
+   \       0x46   0xB2C9             UXTB     R1,R1            ;; ZeroExt  R1,R1,#+24,#+24
+   \       0x48   0xF830 0x2011      LDRH     R2,[R0, R1, LSL #+1]
+   \       0x4C   0x0031             MOVS     R1,R6
+   \       0x4E   0xB2C9             UXTB     R1,R1            ;; ZeroExt  R1,R1,#+24,#+24
+   \       0x50   0xF830 0x1011      LDRH     R1,[R0, R1, LSL #+1]
+   \       0x54   0x....             LDR.N    R0,??DataTable10_12
+   \       0x56   0x.... 0x....      BL       Console_Out
+    195          }
+   \                     ??UpdateDriver_EraseRegion_2: (+1)
+   \       0x5A   0xE8BD 0x81F0      POP      {R4-R8,PC}       ;; return
+    196          
+
+   \                                 In section .text, align 2, keep-with-next
+    197          static Bool UpdateDriver_EraseCheck(u32 startAddr, u32 endAddr)
+    198          {
+   \                     UpdateDriver_EraseCheck: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+    199              for (; startAddr <= endAddr; startAddr += 2)
+   \                     ??UpdateDriver_EraseCheck_0: (+1)
+   \        0x6   0x42A5             CMP      R5,R4
+   \        0x8   0xD317             BCC.N    ??UpdateDriver_EraseCheck_1
+    200              {
+    201                  if (UpdateDriver_ReadHalfWord(startAddr) != 0xffff)
+   \        0xA   0x0020             MOVS     R0,R4
+   \        0xC   0x.... 0x....      BL       UpdateDriver_ReadHalfWord
+   \       0x10   0xF64F 0x71FF      MOVW     R1,#+65535
+   \       0x14   0x4288             CMP      R0,R1
+   \       0x16   0xD00E             BEQ.N    ??UpdateDriver_EraseCheck_2
+    202                  {
+    203                      TRACE_ERROR("\n startAddr = 0x%x , data 0x%x", startAddr,
+    204                              UpdateDriver_ReadHalfWord(startAddr));
+   \       0x18   0x....             LDR.N    R0,??DataTable10_4
+   \       0x1A   0x7800             LDRB     R0,[R0, #+0]
+   \       0x1C   0x2802             CMP      R0,#+2
+   \       0x1E   0xDB08             BLT.N    ??UpdateDriver_EraseCheck_3
+   \       0x20   0x0020             MOVS     R0,R4
+   \       0x22   0x.... 0x....      BL       UpdateDriver_ReadHalfWord
+   \       0x26   0x0002             MOVS     R2,R0
+   \       0x28   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0x2A   0x0021             MOVS     R1,R4
+   \       0x2C   0x....             LDR.N    R0,??DataTable10_13
+   \       0x2E   0x.... 0x....      BL       Console_Out
+    205                      return FALSE;
+   \                     ??UpdateDriver_EraseCheck_3: (+1)
+   \       0x32   0x2000             MOVS     R0,#+0
+   \       0x34   0xE002             B.N      ??UpdateDriver_EraseCheck_4
+    206                  }
+    207              }
+   \                     ??UpdateDriver_EraseCheck_2: (+1)
+   \       0x36   0x1CA4             ADDS     R4,R4,#+2
+   \       0x38   0xE7E5             B.N      ??UpdateDriver_EraseCheck_0
+    208              return TRUE;
+   \                     ??UpdateDriver_EraseCheck_1: (+1)
+   \       0x3A   0x2001             MOVS     R0,#+1
+   \                     ??UpdateDriver_EraseCheck_4: (+1)
+   \       0x3C   0xBD32             POP      {R1,R4,R5,PC}    ;; return
+    209          }
+    210          
+
+   \                                 In section .text, align 2, keep-with-next
+    211          Bool UpdateDriver_Erase(void)
+    212          {
+   \                     UpdateDriver_Erase: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+    213              UpdateDriver_EraseRegion(CODE_START_ADDR, CODE_END_ADDR);
+   \        0x2   0x....             LDR.N    R4,??DataTable10_3  ;; 0x8020000
+   \        0x4   0x....             LDR.N    R5,??DataTable10_14  ;; 0x81fffff
+   \        0x6   0x0029             MOVS     R1,R5
+   \        0x8   0x0020             MOVS     R0,R4
+   \        0xA   0x.... 0x....      BL       UpdateDriver_EraseRegion
+    214              if (TRUE != UpdateDriver_EraseCheck(CODE_START_ADDR, CODE_END_ADDR))
+   \        0xE   0x0029             MOVS     R1,R5
+   \       0x10   0x0020             MOVS     R0,R4
+   \       0x12   0x.... 0x....      BL       UpdateDriver_EraseCheck
+   \       0x16   0x2801             CMP      R0,#+1
+   \       0x18   0xD008             BEQ.N    ??UpdateDriver_Erase_0
+    215              {
+    216                  TRACE_ERROR(
+    217                          "\n Code erase verify error,found that the region is not all of the 1.");
+   \       0x1A   0x....             LDR.N    R0,??DataTable10_4
+   \       0x1C   0x7800             LDRB     R0,[R0, #+0]
+   \       0x1E   0x2802             CMP      R0,#+2
+   \       0x20   0xDB02             BLT.N    ??UpdateDriver_Erase_1
+   \       0x22   0x....             LDR.N    R0,??DataTable10_15
+   \       0x24   0x.... 0x....      BL       Console_Out
+    218                  return FALSE;
+   \                     ??UpdateDriver_Erase_1: (+1)
+   \       0x28   0x2000             MOVS     R0,#+0
+   \       0x2A   0xE000             B.N      ??UpdateDriver_Erase_2
+    219              }
+    220          
+    221              return TRUE;
+   \                     ??UpdateDriver_Erase_0: (+1)
+   \       0x2C   0x2001             MOVS     R0,#+1
+   \                     ??UpdateDriver_Erase_2: (+1)
+   \       0x2E   0xBD32             POP      {R1,R4,R5,PC}    ;; return
+    222          
+    223          }
+    224          
+    225          /**
+    226           * @brief 系统复位。
+    227           * @details 复位后，系统重新启动。
+    228           */
+
+   \                                 In section .text, align 2, keep-with-next
+    229          static void UpdateDriver_Reset(void)
+    230          {
+   \                     UpdateDriver_Reset: (+1)
+   \        0x0   0xB580             PUSH     {R7,LR}
+    231              NVIC_SystemReset();
+   \        0x2   0x.... 0x....      BL       NVIC_SystemReset
+    232          }
+   \        0x6   0xBD01             POP      {R0,PC}          ;; return
+    233          
+
+   \                                 In section .text, align 2, keep-with-next
+    234          static Bool UpdateDriver_CheckCodeExist(void)
+    235          {
+   \                     UpdateDriver_CheckCodeExist: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+    236          
+    237              u8* address = (u8*) CODE_START_ADDR;
+   \        0x2   0x....             LDR.N    R4,??DataTable10_3  ;; 0x8020000
+    238          
+    239              for (u8 i = 0; i < CODE_EXIST_FLAG_LEN; i++)
+   \        0x4   0x2500             MOVS     R5,#+0
+   \                     ??UpdateDriver_CheckCodeExist_0: (+1)
+   \        0x6   0x0028             MOVS     R0,R5
+   \        0x8   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \        0xA   0x2804             CMP      R0,#+4
+   \        0xC   0xDA0F             BGE.N    ??UpdateDriver_CheckCodeExist_1
+    240              {
+    241                  if (address[i] == 0xff)
+   \        0xE   0x0028             MOVS     R0,R5
+   \       0x10   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x12   0x5C20             LDRB     R0,[R4, R0]
+   \       0x14   0x28FF             CMP      R0,#+255
+   \       0x16   0xD108             BNE.N    ??UpdateDriver_CheckCodeExist_2
+    242                  {
+    243                      TRACE_ERROR("\n Code does not exist.");
+   \       0x18   0x....             LDR.N    R0,??DataTable10_4
+   \       0x1A   0x7800             LDRB     R0,[R0, #+0]
+   \       0x1C   0x2802             CMP      R0,#+2
+   \       0x1E   0xDB02             BLT.N    ??UpdateDriver_CheckCodeExist_3
+   \       0x20   0x....             LDR.N    R0,??DataTable10_16
+   \       0x22   0x.... 0x....      BL       Console_Out
+    244                      return FALSE;
+   \                     ??UpdateDriver_CheckCodeExist_3: (+1)
+   \       0x26   0x2000             MOVS     R0,#+0
+   \       0x28   0xE002             B.N      ??UpdateDriver_CheckCodeExist_4
+    245                  }
+    246              }
+   \                     ??UpdateDriver_CheckCodeExist_2: (+1)
+   \       0x2A   0x1C6D             ADDS     R5,R5,#+1
+   \       0x2C   0xE7EB             B.N      ??UpdateDriver_CheckCodeExist_0
+    247              return TRUE;
+   \                     ??UpdateDriver_CheckCodeExist_1: (+1)
+   \       0x2E   0x2001             MOVS     R0,#+1
+   \                     ??UpdateDriver_CheckCodeExist_4: (+1)
+   \       0x30   0xBD32             POP      {R1,R4,R5,PC}    ;; return
+    248          }
+    249          
+    250          #ifdef _CS_APP
+    251          /**
+    252           * @note 由于Update程序是在FLASH的最前面，每次复位启动都是先启动Update程序然后在跳转到APP程序。
+    253           * 如果Update程序被破坏后有很大可能进不了APP程序，从而整个子控器变砖。所以只有Update存在并且是栈顶是
+    254           * 正确的。才会复位程序。
+    255           */
+    256          void UpdateDriver_JumpToUpdater(void)
+    257          {
+    258              u8* ptr = (u8*) BASE_ADDR_BSL_FLAG;
+    259              char flg[] = BL_ENTER_UPDATE_FLAG;
+    260          
+    261              if (TRUE == UpdateDriver_CheckCodeExist())
+    262              {
+    263                  if (((*(vu32*) CODE_START_ADDR) & 0x2FFE0000) == 0x20000000) //检查栈顶地址是否合法.
+    264                  {
+    265                      memcpy(ptr, flg, BL_ENTER_UPDATE_FLAG_LEN);
+    266                      UpdateDriver_Reset();
+    267                      while (1)
+    268                          ;
+    269                  }
+    270                  else
+    271                  {
+    272                      TRACE_ERROR("\n App stack top address illegal.");
+    273                  }
+    274              }
+    275          }
+    276          #else
+
+   \                                 In section .text, align 2, keep-with-next
+    277          void UpdateDriver_JumpToApplication(void)
+    278          {
+   \                     UpdateDriver_JumpToApplication: (+1)
+   \        0x0   0xB5FE             PUSH     {R1-R7,LR}
+    279              u8* ptr = (u8*) BASE_ADDR_BSL_FLAG;
+   \        0x2   0x....             LDR.N    R4,??DataTable10_17  ;; 0x2002fff0
+    280              char flg[] = BL_ENTER_APP_FLAG;
+   \        0x4   0x4668             MOV      R0,SP
+   \        0x6   0x....             LDR.N    R1,??DataTable10_18
+   \        0x8   0xE891 0x002C      LDM      R1,{R2,R3,R5}
+   \        0xC   0xE880 0x002C      STM      R0,{R2,R3,R5}
+    281              memcpy(ptr, flg, BL_ENTER_APP_FLAG_LEN);
+   \       0x10   0x2509             MOVS     R5,#+9
+   \       0x12   0x466E             MOV      R6,SP
+   \       0x14   0x0027             MOVS     R7,R4
+   \       0x16   0x002A             MOVS     R2,R5
+   \       0x18   0x0031             MOVS     R1,R6
+   \       0x1A   0x0038             MOVS     R0,R7
+   \       0x1C   0x.... 0x....      BL       __aeabi_memcpy
+    282              UpdateDriver_Reset();
+   \       0x20   0x.... 0x....      BL       UpdateDriver_Reset
+    283              while(1);
+   \                     ??UpdateDriver_JumpToApplication_0: (+1)
+   \       0x24   0xE7FE             B.N      ??UpdateDriver_JumpToApplication_0
+    284          }
+    285          
+
+   \                                 In section .text, align 2, keep-with-next
+    286          static void UpdateDriver_RunAPP(void)
+    287          {
+   \                     UpdateDriver_RunAPP: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+    288              JumpFun jumpToAPP;
+    289              uint32_t jumpAddress;
+    290          
+    291              if (((*(vu32*) CODE_START_ADDR) & 0x2FFE0000) == 0x20000000) //检查栈顶地址是否合法.
+   \        0x2   0x....             LDR.N    R1,??DataTable10_3  ;; 0x8020000
+   \        0x4   0x680A             LDR      R2,[R1, #+0]
+   \        0x6   0x....             LDR.N    R0,??DataTable10_19  ;; 0x2ffe0000
+   \        0x8   0x4002             ANDS     R2,R0,R2
+   \        0xA   0xF1B2 0x5F00      CMP      R2,#+536870912
+   \        0xE   0xD108             BNE.N    ??UpdateDriver_RunAPP_0
+    292              {
+    293                  jumpAddress = *(vu32*) (CODE_START_ADDR + RESET_VECTOR_OFFSET);
+   \       0x10   0x....             LDR.N    R0,??DataTable10_20  ;; 0x8020004
+   \       0x12   0x6800             LDR      R0,[R0, #+0]
+   \       0x14   0x0005             MOVS     R5,R0
+    294                  jumpToAPP = (JumpFun) jumpAddress;
+   \       0x16   0x002C             MOVS     R4,R5
+    295                  //用户代码区第二个字为程序开始地址(复位地址)
+    296                  __set_MSP(*(vu32*) CODE_START_ADDR);
+   \       0x18   0x6808             LDR      R0,[R1, #+0]
+   \       0x1A   0xF380 0x8808      MSR      MSP,R0
+    297                  //初始化 APP 堆栈指针(用户代码区的第一个字用于存放栈顶地址)
+    298                  jumpToAPP();//跳转到 APP.
+   \       0x1E   0x47A0             BLX      R4
+   \       0x20   0xE006             B.N      ??UpdateDriver_RunAPP_1
+    299              }
+    300              else
+    301              {
+    302                  TRACE_ERROR("\n App stack top address illegal.");
+   \                     ??UpdateDriver_RunAPP_0: (+1)
+   \       0x22   0x....             LDR.N    R0,??DataTable10_4
+   \       0x24   0x7800             LDRB     R0,[R0, #+0]
+   \       0x26   0x2802             CMP      R0,#+2
+   \       0x28   0xDB02             BLT.N    ??UpdateDriver_RunAPP_1
+   \       0x2A   0x....             LDR.N    R0,??DataTable10_21
+   \       0x2C   0x.... 0x....      BL       Console_Out
+    303              }
+    304          }
+   \                     ??UpdateDriver_RunAPP_1: (+1)
+   \       0x30   0xBD31             POP      {R0,R4,R5,PC}    ;; return
+    305          
+
+   \                                 In section .text, align 2, keep-with-next
+    306          void UpdateDriver_Boot(void)
+    307          {
+   \                     UpdateDriver_Boot: (+1)
+   \        0x0   0xB51C             PUSH     {R2-R4,LR}
+    308              u8* ptr = (u8*) BASE_ADDR_BSL_FLAG;
+   \        0x2   0x....             LDR.N    R4,??DataTable10_17  ;; 0x2002fff0
+    309              char flg[] = BL_ENTER_UPDATE_FLAG;
+   \        0x4   0x4668             MOV      R0,SP
+   \        0x6   0x....             LDR.N    R1,??DataTable10_22
+   \        0x8   0xE9D1 0x2300      LDRD     R2,R3,[R1, #+0]
+   \        0xC   0xE9C0 0x2300      STRD     R2,R3,[R0, #+0]
+    310              if (memcmp(flg, ptr, BL_ENTER_UPDATE_FLAG_LEN) != 0)//判断是否要求留在升级程序
+   \       0x10   0x2208             MOVS     R2,#+8
+   \       0x12   0x0021             MOVS     R1,R4
+   \       0x14   0x4668             MOV      R0,SP
+   \       0x16   0x.... 0x....      BL       memcmp
+   \       0x1A   0x2800             CMP      R0,#+0
+   \       0x1C   0xD005             BEQ.N    ??UpdateDriver_Boot_0
+    311              {
+    312                  if (TRUE == UpdateDriver_CheckCodeExist())
+   \       0x1E   0x.... 0x....      BL       UpdateDriver_CheckCodeExist
+   \       0x22   0x2801             CMP      R0,#+1
+   \       0x24   0xD101             BNE.N    ??UpdateDriver_Boot_0
+    313                  {
+    314                      UpdateDriver_RunAPP();
+   \       0x26   0x.... 0x....      BL       UpdateDriver_RunAPP
+    315                  }
+    316              }
+    317          }
+   \                     ??UpdateDriver_Boot_0: (+1)
+   \       0x2A   0xBD13             POP      {R0,R1,R4,PC}    ;; return
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10:
+   \        0x0   0xE000'ED0C        DC32     0xe000ed0c
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_1:
+   \        0x0   0x05FA'0004        DC32     0x5fa0004
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_2:
+   \        0x0   0x....'....        DC32     s_flashSectorAddr
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_3:
+   \        0x0   0x0802'0000        DC32     0x8020000
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_4:
+   \        0x0   0x....'....        DC32     g_traceLevel
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_5:
+   \        0x0   0x....'....        DC32     ?_0
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_6:
+   \        0x0   0x....'....        DC32     ?_1
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_7:
+   \        0x0   0x....'....        DC32     ?_2
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_8:
+   \        0x0   0x1FFF'0000        DC32     0x1fff0000
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_9:
+   \        0x0   0x....'....        DC32     s_flashSector
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_10:
+   \        0x0   0x....'....        DC32     ?_3
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_11:
+   \        0x0   0x....'....        DC32     ?_4
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_12:
+   \        0x0   0x....'....        DC32     ?_5
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_13:
+   \        0x0   0x....'....        DC32     ?_6
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_14:
+   \        0x0   0x081F'FFFF        DC32     0x81fffff
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_15:
+   \        0x0   0x....'....        DC32     ?_7
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_16:
+   \        0x0   0x....'....        DC32     ?_8
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_17:
+   \        0x0   0x2002'FFF0        DC32     0x2002fff0
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_18:
+   \        0x0   0x....'....        DC32     ?_9
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_19:
+   \        0x0   0x2FFE'0000        DC32     0x2ffe0000
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_20:
+   \        0x0   0x0802'0004        DC32     0x8020004
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_21:
+   \        0x0   0x....'....        DC32     ?_10
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable10_22:
+   \        0x0   0x....'....        DC32     ?_11
+
+   \                                 In section .rodata, align 4
+   \                     ?_0:
+   \        0x0   0x0A 0x20          DC8 "\012 readAddr: 0x%x "
+   \              0x72 0x65    
+   \              0x61 0x64    
+   \              0x41 0x64    
+   \              0x64 0x72    
+   \              0x3A 0x20    
+   \              0x30 0x78    
+   \              0x25 0x78    
+   \              0x20 0x00    
+   \       0x12   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_1:
+   \        0x0   0x0A 0x20          DC8 "\012 writeAddr: 0x%x "
+   \              0x77 0x72    
+   \              0x69 0x74    
+   \              0x65 0x41    
+   \              0x64 0x64    
+   \              0x72 0x3A    
+   \              0x20 0x30    
+   \              0x78 0x25    
+   \              0x78 0x20    
+   \              0x00         
+   \       0x13   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_2:
+   \        0x0   0x0A 0x20          DC8 "\012 Illegal address, write failed."
+   \              0x49 0x6C    
+   \              0x6C 0x65    
+   \              0x67 0x61    
+   \              0x6C 0x20    
+   \              0x61 0x64    
+   \              0x64 0x72    
+   \              0x65 0x73    
+   \              0x73 0x2C    
+   \              0x20 0x77    
+   \              0x72 0x69    
+   \              0x74 0x65    
+   \              0x20 0x66    
+   \              0x61 0x69    
+   \              0x6C 0x65    
+   \              0x64 0x2E    
+   \              0x00         
+   \       0x21   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_3:
+   \        0x0   0x0A 0x20          DC8 "\012 EraseSector Write failed."
+   \              0x45 0x72    
+   \              0x61 0x73    
+   \              0x65 0x53    
+   \              0x65 0x63    
+   \              0x74 0x6F    
+   \              0x72 0x20    
+   \              0x57 0x72    
+   \              0x69 0x74    
+   \              0x65 0x20    
+   \              0x66 0x61    
+   \              0x69 0x6C    
+   \              0x65 0x64    
+   \              0x2E 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_4:
+   \        0x0   0x0A 0x20          DC8 "\012 ProgramHalfWord Write failed."
+   \              0x50 0x72    
+   \              0x6F 0x67    
+   \              0x72 0x61    
+   \              0x6D 0x48    
+   \              0x61 0x6C    
+   \              0x66 0x57    
+   \              0x6F 0x72    
+   \              0x64 0x20    
+   \              0x57 0x72    
+   \              0x69 0x74    
+   \              0x65 0x20    
+   \              0x66 0x61    
+   \              0x69 0x6C    
+   \              0x65 0x64    
+   \              0x2E 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_5:
+   \        0x0   0x0A 0x20          DC8 "\012 startSector: 0x%x endSector: 0x%x"
+   \              0x73 0x74    
+   \              0x61 0x72    
+   \              0x74 0x53    
+   \              0x65 0x63    
+   \              0x74 0x6F    
+   \              0x72 0x3A    
+   \              0x20 0x30    
+   \              0x78 0x25    
+   \              0x78 0x20    
+   \              0x65 0x6E    
+   \              0x64 0x53    
+   \              0x65 0x63    
+   \              0x74 0x6F    
+   \              0x72 0x3A    
+   \              0x20 0x30    
+   \              0x78 0x25    
+   \              0x78 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_6:
+   \        0x0   0x0A 0x20          DC8 "\012 startAddr = 0x%x , data 0x%x"
+   \              0x73 0x74    
+   \              0x61 0x72    
+   \              0x74 0x41    
+   \              0x64 0x64    
+   \              0x72 0x20    
+   \              0x3D 0x20    
+   \              0x30 0x78    
+   \              0x25 0x78    
+   \              0x20 0x2C    
+   \              0x20 0x64    
+   \              0x61 0x74    
+   \              0x61 0x20    
+   \              0x30 0x78    
+   \              0x25 0x78    
+   \              0x00         
+   \       0x1F   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_7:
+   \        0x0   0x0A 0x20          DC8 0AH, 20H, 43H, 6FH, 64H, 65H, 20H, 65H
+   \              0x43 0x6F    
+   \              0x64 0x65    
+   \              0x20 0x65    
+   \        0x8   0x72 0x61          DC8 72H, 61H, 73H, 65H, 20H, 76H, 65H, 72H
+   \              0x73 0x65    
+   \              0x20 0x76    
+   \              0x65 0x72    
+   \       0x10   0x69 0x66          DC8 69H, 66H, 79H, 20H, 65H, 72H, 72H, 6FH
+   \              0x79 0x20    
+   \              0x65 0x72    
+   \              0x72 0x6F    
+   \       0x18   0x72 0x2C          DC8 72H, 2CH, 66H, 6FH, 75H, 6EH, 64H, 20H
+   \              0x66 0x6F    
+   \              0x75 0x6E    
+   \              0x64 0x20    
+   \       0x20   0x74 0x68          DC8 74H, 68H, 61H, 74H, 20H, 74H, 68H, 65H
+   \              0x61 0x74    
+   \              0x20 0x74    
+   \              0x68 0x65    
+   \       0x28   0x20 0x72          DC8 20H, 72H, 65H, 67H, 69H, 6FH, 6EH, 20H
+   \              0x65 0x67    
+   \              0x69 0x6F    
+   \              0x6E 0x20    
+   \       0x30   0x69 0x73          DC8 69H, 73H, 20H, 6EH, 6FH, 74H, 20H, 61H
+   \              0x20 0x6E    
+   \              0x6F 0x74    
+   \              0x20 0x61    
+   \       0x38   0x6C 0x6C          DC8 6CH, 6CH, 20H, 6FH, 66H, 20H, 74H, 68H
+   \              0x20 0x6F    
+   \              0x66 0x20    
+   \              0x74 0x68    
+   \       0x40   0x65 0x20          DC8 65H, 20H, 31H, 2EH, 0
+   \              0x31 0x2E    
+   \              0x00         
+   \       0x45   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_8:
+   \        0x0   0x0A 0x20          DC8 "\012 Code does not exist."
+   \              0x43 0x6F    
+   \              0x64 0x65    
+   \              0x20 0x64    
+   \              0x6F 0x65    
+   \              0x73 0x20    
+   \              0x6E 0x6F    
+   \              0x74 0x20    
+   \              0x65 0x78    
+   \              0x69 0x73    
+   \              0x74 0x2E    
+   \              0x00         
+   \       0x17   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_9:
+   \        0x0   0x65 0x6E          DC8 "enterAPP"
+   \              0x74 0x65    
+   \              0x72 0x41    
+   \              0x50 0x50    
+   \              0x00         
+   \        0x9   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_10:
+   \        0x0   0x0A 0x20          DC8 "\012 App stack top address illegal."
+   \              0x41 0x70    
+   \              0x70 0x20    
+   \              0x73 0x74    
+   \              0x61 0x63    
+   \              0x6B 0x20    
+   \              0x74 0x6F    
+   \              0x70 0x20    
+   \              0x61 0x64    
+   \              0x64 0x72    
+   \              0x65 0x73    
+   \              0x73 0x20    
+   \              0x69 0x6C    
+   \              0x6C 0x65    
+   \              0x67 0x61    
+   \              0x6C 0x2E    
+   \              0x00         
+   \       0x21   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_11:
+   \        0x0   0x65 0x6E          DC8 "enterUp"
+   \              0x74 0x65    
+   \              0x72 0x55    
+   \              0x70 0x00    
+    318          #endif
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       0   NVIC_SystemReset
+      16   UpdateDriver_Boot
+        16   -> UpdateDriver_CheckCodeExist
+        16   -> UpdateDriver_RunAPP
+        16   -> memcmp
+      16   UpdateDriver_CheckCodeExist
+        16   -> Console_Out
+      16   UpdateDriver_Erase
+        16   -> Console_Out
+        16   -> UpdateDriver_EraseCheck
+        16   -> UpdateDriver_EraseRegion
+      16   UpdateDriver_EraseCheck
+        16   -> Console_Out
+        16   -> UpdateDriver_ReadHalfWord
+      24   UpdateDriver_EraseRegion
+        24   -> Console_Out
+        24   -> UpdateDriver_EraseSector
+        24   -> UpdateDriver_GetFlashSector
+       8   UpdateDriver_EraseSector
+         8   -> FLASH_DataCacheCmd
+         8   -> FLASH_EraseSector
+         8   -> FLASH_Lock
+         8   -> FLASH_Unlock
+       0   UpdateDriver_GetFlashSector
+      32   UpdateDriver_JumpToApplication
+        32   -> UpdateDriver_Reset
+        32   -> __aeabi_memcpy
+      24   UpdateDriver_Read
+        24   -> Console_Out
+        24   -> UpdateDriver_ReadHalfWord
+       0   UpdateDriver_ReadHalfWord
+       8   UpdateDriver_Reset
+         8   -> NVIC_SystemReset
+      16   UpdateDriver_RunAPP
+        16   -- Indirect call
+        16   -> Console_Out
+      48   UpdateDriver_Write
+        48   -> Console_Out
+        48   -> FLASH_DataCacheCmd
+        48   -> FLASH_EraseSector
+        48   -> FLASH_Lock
+        48   -> FLASH_ProgramHalfWord
+        48   -> FLASH_Unlock
+        48   -> UpdateDriver_GetFlashSector
+        48   -> UpdateDriver_ReadHalfWord
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable10
+       4  ??DataTable10_1
+       4  ??DataTable10_10
+       4  ??DataTable10_11
+       4  ??DataTable10_12
+       4  ??DataTable10_13
+       4  ??DataTable10_14
+       4  ??DataTable10_15
+       4  ??DataTable10_16
+       4  ??DataTable10_17
+       4  ??DataTable10_18
+       4  ??DataTable10_19
+       4  ??DataTable10_2
+       4  ??DataTable10_20
+       4  ??DataTable10_21
+       4  ??DataTable10_22
+       4  ??DataTable10_3
+       4  ??DataTable10_4
+       4  ??DataTable10_5
+       4  ??DataTable10_6
+       4  ??DataTable10_7
+       4  ??DataTable10_8
+       4  ??DataTable10_9
+      20  ?_0
+      20  ?_1
+      36  ?_10
+       8  ?_11
+      36  ?_2
+      28  ?_3
+      32  ?_4
+      36  ?_5
+      32  ?_6
+      72  ?_7
+      24  ?_8
+      12  ?_9
+      30  NVIC_SystemReset
+      44  UpdateDriver_Boot
+      50  UpdateDriver_CheckCodeExist
+      48  UpdateDriver_Erase
+      62  UpdateDriver_EraseCheck
+      94  UpdateDriver_EraseRegion
+      36  UpdateDriver_EraseSector
+      52  UpdateDriver_GetFlashSector
+      38  UpdateDriver_JumpToApplication
+      60  UpdateDriver_Read
+       4  UpdateDriver_ReadHalfWord
+       8  UpdateDriver_Reset
+      50  UpdateDriver_RunAPP
+     282  UpdateDriver_Write
+      48  s_flashSector
+     100  s_flashSectorAddr
+
+ 
+ 504 bytes in section .rodata
+ 950 bytes in section .text
+ 
+ 950 bytes of CODE  memory
+ 504 bytes of CONST memory
+
+Errors: none
+Warnings: none

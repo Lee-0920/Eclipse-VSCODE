@@ -1,0 +1,373 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:14
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\eCek\DNCP\Base\Frame.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\eCek\DNCP\Base\Frame.lst --dependencies=m + -o
+#        .\build\Debug\.obj\eCek\DNCP\Base\Frame.o .\eCek\DNCP\Base\Frame.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\eCek\DNCP\Base\Frame.lst
+#    Object file  =  .\build\Debug\.obj\eCek\DNCP\Base\Frame.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\eCek\DNCP\Base\Frame.c
+      1          /**
+      2           * @addtogroup module_DNCP
+      3           * @{
+      4           */
+      5          
+      6          
+      7          /**
+      8           * @file
+      9           * @brief 链路层帧对象，通常作为各层交换数据的载体而使用。
+     10           * @details 提供链路层数据帧的基本操作接口，如帧分配、释放等。
+     11           * @version 1.0.0
+     12           * @author kim.xiejinqiang
+     13           * @date 2013-1-4
+     14           */
+     15          
+     16          #include <string.h>
+     17          #include "Common/SafeHeap.h"
+     18          
+     19          #include "Frame.h"
+     20          
+     21          // 帧数据头部大小
+     22          #define FRAME_HEADER_SIZE           4
+     23          
+     24          /**
+     25           * @brief 安全分配帧数据。
+     26           * @param[in] len 要分配的帧长度，单位为字节。
+     27           * @return 分配好的帧对象。
+     28           */
+
+   \                                 In section .text, align 2, keep-with-next
+     29          Frame* Frame_New(Uint8 len)
+     30          {
+   \                     Frame_New: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+     31              Frame* self;
+     32              self = (Frame*) SafeHeap_Alloc(len + FRAME_HEADER_SIZE);
+   \        0x4   0x0020             MOVS     R0,R4
+   \        0x6   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \        0x8   0x1D00             ADDS     R0,R0,#+4
+   \        0xA   0x.... 0x....      BL       SafeHeap_Alloc
+     33              if (self)
+   \        0xE   0x2800             CMP      R0,#+0
+   \       0x10   0xD006             BEQ.N    ??Frame_New_0
+     34              {
+     35                  self->len = len;
+   \       0x12   0x7004             STRB     R4,[R0, #+0]
+     36                  self->refCount = 1;
+   \       0x14   0x2101             MOVS     R1,#+1
+   \       0x16   0x7081             STRB     R1,[R0, #+2]
+     37                  self->packOffset = 0;
+   \       0x18   0x2100             MOVS     R1,#+0
+   \       0x1A   0x7041             STRB     R1,[R0, #+1]
+     38                  self->destAddr = 0;
+   \       0x1C   0x2100             MOVS     R1,#+0
+   \       0x1E   0x70C1             STRB     R1,[R0, #+3]
+     39              }
+     40              return self;
+   \                     ??Frame_New_0: (+1)
+   \       0x20   0xBD10             POP      {R4,PC}          ;; return
+     41          }
+     42          
+     43          /**
+     44           * @brief 拷贝构造一个新的数据帧。
+     45           * @param[in] original 原始数据帧。
+     46           * @return 分配好的新帧对象。
+     47           */
+
+   \                                 In section .text, align 2, keep-with-next
+     48          Frame* Frame_CopyNew(Frame* original)
+     49          {
+   \                     Frame_CopyNew: (+1)
+   \        0x0   0xE92D 0x43F8      PUSH     {R3-R9,LR}
+   \        0x4   0x0004             MOVS     R4,R0
+     50              Frame* self;
+     51              int rawLen = original->len + FRAME_HEADER_SIZE;
+   \        0x6   0x7826             LDRB     R6,[R4, #+0]
+   \        0x8   0x1D36             ADDS     R6,R6,#+4
+     52              self = (Frame*) SafeHeap_Alloc(rawLen);
+   \        0xA   0x0030             MOVS     R0,R6
+   \        0xC   0x.... 0x....      BL       SafeHeap_Alloc
+   \       0x10   0x0005             MOVS     R5,R0
+     53              memcpy(self, original, rawLen);
+   \       0x12   0x0037             MOVS     R7,R6
+   \       0x14   0x46A0             MOV      R8,R4
+   \       0x16   0x46A9             MOV      R9,R5
+   \       0x18   0x003A             MOVS     R2,R7
+   \       0x1A   0x4641             MOV      R1,R8
+   \       0x1C   0x4648             MOV      R0,R9
+   \       0x1E   0x.... 0x....      BL       __aeabi_memcpy
+     54              self->refCount = 1;
+   \       0x22   0x2001             MOVS     R0,#+1
+   \       0x24   0x70A8             STRB     R0,[R5, #+2]
+     55              return self;
+   \       0x26   0x0028             MOVS     R0,R5
+   \       0x28   0xE8BD 0x83F2      POP      {R1,R4-R9,PC}    ;; return
+     56          }
+     57          
+     58          /**
+     59           * @brief 以应用封包的规格分配帧数据。
+     60           * @param[in] packOffset 封包数据的偏移量，单位为字节。
+     61           * @param[in] packSize 封包数据长度，单位为字节。
+     62           * @return 分配好的帧对象。
+     63           */
+
+   \                                 In section .text, align 2, keep-with-next
+     64          Frame* Frame_NewPack(Uint8 packOffset, Uint8 packSize)
+     65          {
+   \                     Frame_NewPack: (+1)
+   \        0x0   0xB570             PUSH     {R4-R6,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+   \        0x4   0x000D             MOVS     R5,R1
+     66              Frame* self;
+     67              Uint8 len;
+     68          
+     69              // 多出2字节作为 CRC 检验域
+     70              len = packOffset + packSize + 2;
+   \        0x6   0x192E             ADDS     R6,R5,R4
+   \        0x8   0x1CB6             ADDS     R6,R6,#+2
+     71          
+     72              self = (Frame*) SafeHeap_Alloc(len + FRAME_HEADER_SIZE);
+   \        0xA   0x0030             MOVS     R0,R6
+   \        0xC   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \        0xE   0x1D00             ADDS     R0,R0,#+4
+   \       0x10   0x.... 0x....      BL       SafeHeap_Alloc
+     73              if (self)
+   \       0x14   0x2800             CMP      R0,#+0
+   \       0x16   0xD005             BEQ.N    ??Frame_NewPack_0
+     74              {
+     75                  self->len = len;
+   \       0x18   0x7006             STRB     R6,[R0, #+0]
+     76                  self->refCount = 1;
+   \       0x1A   0x2101             MOVS     R1,#+1
+   \       0x1C   0x7081             STRB     R1,[R0, #+2]
+     77                  self->packOffset = packOffset;
+   \       0x1E   0x7044             STRB     R4,[R0, #+1]
+     78                  self->destAddr = 0;
+   \       0x20   0x2100             MOVS     R1,#+0
+   \       0x22   0x70C1             STRB     R1,[R0, #+3]
+     79              }
+     80              return self;
+   \                     ??Frame_NewPack_0: (+1)
+   \       0x24   0xBD70             POP      {R4-R6,PC}       ;; return
+     81          }
+     82          
+     83          /**
+     84           * @brief 为帧数据增加引用。
+     85           * @param[in] self 要操作的帧对象。
+     86           */
+
+   \                                 In section .text, align 2, keep-with-next
+     87          void Frame_AddRef(Frame* self)
+     88          {
+     89              ++(self->refCount);
+   \                     Frame_AddRef: (+1)
+   \        0x0   0x7881             LDRB     R1,[R0, #+2]
+   \        0x2   0x1C49             ADDS     R1,R1,#+1
+   \        0x4   0x7081             STRB     R1,[R0, #+2]
+     90          }
+   \        0x6   0x4770             BX       LR               ;; return
+     91          
+     92          /**
+     93           * @brief 安全释放帧数据。
+     94           * @param[in] me 要释放的帧对象指针。
+     95           */
+
+   \                                 In section .text, align 2, keep-with-next
+     96          void Frame_Delete(Frame* self)
+     97          {
+   \                     Frame_Delete: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+     98              --(self->refCount);
+   \        0x4   0x78A0             LDRB     R0,[R4, #+2]
+   \        0x6   0x1E40             SUBS     R0,R0,#+1
+   \        0x8   0x70A0             STRB     R0,[R4, #+2]
+     99          
+    100              // 引用计数为0时，才真正释放内存
+    101              if (self->refCount <= 0)
+   \        0xA   0x78A0             LDRB     R0,[R4, #+2]
+   \        0xC   0x2800             CMP      R0,#+0
+   \        0xE   0xD102             BNE.N    ??Frame_Delete_0
+    102                  SafeHeap_Free(self);
+   \       0x10   0x0020             MOVS     R0,R4
+   \       0x12   0x.... 0x....      BL       SafeHeap_Free
+    103          }
+   \                     ??Frame_Delete_0: (+1)
+   \       0x16   0xBD10             POP      {R4,PC}          ;; return
+    104          
+    105          /**
+    106           * @brief 从外部拷贝数据到帧对象中。
+    107           * @param[in] self 要操作的帧对象。
+    108           * @param[in] data 外部数据的源地址。
+    109           * @param[in] bytes 要拷贝的字节数。
+    110           */
+
+   \                                 In section .text, align 2, keep-with-next
+    111          void Frame_CopyFrom(Frame* self, Byte* data, Uint16 bytes)
+    112          {
+   \                     Frame_CopyFrom: (+1)
+   \        0x0   0xE92D 0x43F8      PUSH     {R3-R9,LR}
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+   \        0x8   0x0016             MOVS     R6,R2
+    113              memcpy((Byte*)self + FRAME_HEADER_SIZE, data, bytes);
+   \        0xA   0x0037             MOVS     R7,R6
+   \        0xC   0xB2BF             UXTH     R7,R7            ;; ZeroExt  R7,R7,#+16,#+16
+   \        0xE   0x46A8             MOV      R8,R5
+   \       0x10   0xF114 0x0904      ADDS     R9,R4,#+4
+   \       0x14   0x003A             MOVS     R2,R7
+   \       0x16   0x4641             MOV      R1,R8
+   \       0x18   0x4648             MOV      R0,R9
+   \       0x1A   0x.... 0x....      BL       __aeabi_memcpy
+    114          }
+   \       0x1E   0xE8BD 0x83F1      POP      {R0,R4-R9,PC}    ;; return
+    115          
+    116          /**
+    117           * @brief 拷贝帧数据到到指定地址。
+    118           * @param[in] self 要操作的帧对象。
+    119           * @param[in] data 外部数据的目的地址。
+    120           * @param[in] bytes 要拷贝的字节数。
+    121           */
+
+   \                                 In section .text, align 2, keep-with-next
+    122          void Frame_CopyTo(Frame* self, Byte* data, Uint16 bytes)
+    123          {
+   \                     Frame_CopyTo: (+1)
+   \        0x0   0xE92D 0x43F8      PUSH     {R3-R9,LR}
+   \        0x4   0x0004             MOVS     R4,R0
+   \        0x6   0x000D             MOVS     R5,R1
+   \        0x8   0x0016             MOVS     R6,R2
+    124              memcpy(data, (Byte*)self + FRAME_HEADER_SIZE, bytes);
+   \        0xA   0x0037             MOVS     R7,R6
+   \        0xC   0xB2BF             UXTH     R7,R7            ;; ZeroExt  R7,R7,#+16,#+16
+   \        0xE   0xF114 0x0804      ADDS     R8,R4,#+4
+   \       0x12   0x46A9             MOV      R9,R5
+   \       0x14   0x003A             MOVS     R2,R7
+   \       0x16   0x4641             MOV      R1,R8
+   \       0x18   0x4648             MOV      R0,R9
+   \       0x1A   0x.... 0x....      BL       __aeabi_memcpy
+    125          }
+   \       0x1E   0xE8BD 0x83F1      POP      {R0,R4-R9,PC}    ;; return
+    126          
+    127          /**
+    128           * @brief 获取帧的裸数据指针。
+    129           * @param[in] self 要操作的帧对象。
+    130           * @return 帧裸数据的访问地址。
+    131           */
+
+   \                                 In section .text, align 2, keep-with-next
+    132          Byte* Frame_GetData(Frame* self)
+    133          {
+    134              return ((Byte*)self + FRAME_HEADER_SIZE);
+   \                     Frame_GetData: (+1)
+   \        0x0   0x1D00             ADDS     R0,R0,#+4
+   \        0x2   0x4770             BX       LR               ;; return
+    135          }
+    136          
+    137          /**
+    138           * @brief 获取封包数据指针。
+    139           * @param[in] self 要操作的帧对象。
+    140           * @return 封包数据的访问地址。
+    141           */
+
+   \                                 In section .text, align 2, keep-with-next
+    142          Byte* Frame_GetPackData(Frame* self)
+    143          {
+    144              return ((Byte*)self + FRAME_HEADER_SIZE + self->packOffset);
+   \                     Frame_GetPackData: (+1)
+   \        0x0   0x7841             LDRB     R1,[R0, #+1]
+   \        0x2   0x4408             ADD      R0,R0,R1
+   \        0x4   0x1D00             ADDS     R0,R0,#+4
+   \        0x6   0x4770             BX       LR               ;; return
+    145          }
+    146          
+    147          /**
+    148           * @brief 获取封包数据长度。
+    149           * @param[in] self 要操作的帧对象。
+    150           * @return 封包数据长度。
+    151           */
+
+   \                                 In section .text, align 2, keep-with-next
+    152          Uint8 Frame_GetPackSize(Frame* self)
+    153          {
+    154              return (self->len - self->packOffset - 2);
+   \                     Frame_GetPackSize: (+1)
+   \        0x0   0x7801             LDRB     R1,[R0, #+0]
+   \        0x2   0x7840             LDRB     R0,[R0, #+1]
+   \        0x4   0x1A09             SUBS     R1,R1,R0
+   \        0x6   0x1E88             SUBS     R0,R1,#+2
+   \        0x8   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \        0xA   0x4770             BX       LR               ;; return
+    155          }
+    156          
+    157          /** @} */
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       0   Frame_AddRef
+      32   Frame_CopyFrom
+        32   -> __aeabi_memcpy
+      32   Frame_CopyNew
+        32   -> SafeHeap_Alloc
+        32   -> __aeabi_memcpy
+      32   Frame_CopyTo
+        32   -> __aeabi_memcpy
+       8   Frame_Delete
+         8   -> SafeHeap_Free
+       0   Frame_GetData
+       0   Frame_GetPackData
+       0   Frame_GetPackSize
+       8   Frame_New
+         8   -> SafeHeap_Alloc
+      16   Frame_NewPack
+        16   -> SafeHeap_Alloc
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       8  Frame_AddRef
+      34  Frame_CopyFrom
+      44  Frame_CopyNew
+      34  Frame_CopyTo
+      24  Frame_Delete
+       4  Frame_GetData
+       8  Frame_GetPackData
+      12  Frame_GetPackSize
+      34  Frame_New
+      38  Frame_NewPack
+
+ 
+ 240 bytes in section .text
+ 
+ 240 bytes of CODE memory
+
+Errors: none
+Warnings: none

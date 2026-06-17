@@ -1,0 +1,1076 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:13
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\FreeRTOS\portable\IAR\ARM_CM4F\port.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F\port.lst
+#        --dependencies=m + -o
+#        .\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F\port.o
+#        .\FreeRTOS\portable\IAR\ARM_CM4F\port.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F\port.lst
+#    Object file  =  .\build\Debug\.obj\FreeRTOS\portable\IAR\ARM_CM4F\port.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\FreeRTOS\portable\IAR\ARM_CM4F\port.c
+      1          /*
+      2              FreeRTOS V8.2.1 - Copyright (C) 2015 Real Time Engineers Ltd.
+      3              All rights reserved
+      4          
+      5              VISIT http://www.FreeRTOS.org TO ENSURE YOU ARE USING THE LATEST VERSION.
+      6          
+      7              This file is part of the FreeRTOS distribution.
+      8          
+      9              FreeRTOS is free software; you can redistribute it and/or modify it under
+     10              the terms of the GNU General Public License (version 2) as published by the
+     11              Free Software Foundation >>!AND MODIFIED BY!<< the FreeRTOS exception.
+     12          
+     13              ***************************************************************************
+     14              >>!   NOTE: The modification to the GPL is included to allow you to     !<<
+     15              >>!   distribute a combined work that includes FreeRTOS without being   !<<
+     16              >>!   obliged to provide the source code for proprietary components     !<<
+     17              >>!   outside of the FreeRTOS kernel.                                   !<<
+     18              ***************************************************************************
+     19          
+     20              FreeRTOS is distributed in the hope that it will be useful, but WITHOUT ANY
+     21              WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+     22              FOR A PARTICULAR PURPOSE.  Full license text is available on the following
+     23              link: http://www.freertos.org/a00114.html
+     24          
+     25              ***************************************************************************
+     26               *                                                                       *
+     27               *    FreeRTOS provides completely free yet professionally developed,    *
+     28               *    robust, strictly quality controlled, supported, and cross          *
+     29               *    platform software that is more than just the market leader, it     *
+     30               *    is the industry's de facto standard.                               *
+     31               *                                                                       *
+     32               *    Help yourself get started quickly while simultaneously helping     *
+     33               *    to support the FreeRTOS project by purchasing a FreeRTOS           *
+     34               *    tutorial book, reference manual, or both:                          *
+     35               *    http://www.FreeRTOS.org/Documentation                              *
+     36               *                                                                       *
+     37              ***************************************************************************
+     38          
+     39              http://www.FreeRTOS.org/FAQHelp.html - Having a problem?  Start by reading
+     40              the FAQ page "My application does not run, what could be wrong?".  Have you
+     41              defined configASSERT()?
+     42          
+     43              http://www.FreeRTOS.org/support - In return for receiving this top quality
+     44              embedded software for free we request you assist our global community by
+     45              participating in the support forum.
+     46          
+     47              http://www.FreeRTOS.org/training - Investing in training allows your team to
+     48              be as productive as possible as early as possible.  Now you can receive
+     49              FreeRTOS training directly from Richard Barry, CEO of Real Time Engineers
+     50              Ltd, and the world's leading authority on the world's leading RTOS.
+     51          
+     52              http://www.FreeRTOS.org/plus - A selection of FreeRTOS ecosystem products,
+     53              including FreeRTOS+Trace - an indispensable productivity tool, a DOS
+     54              compatible FAT file system, and our tiny thread aware UDP/IP stack.
+     55          
+     56              http://www.FreeRTOS.org/labs - Where new FreeRTOS products go to incubate.
+     57              Come and try FreeRTOS+TCP, our new open source TCP/IP stack for FreeRTOS.
+     58          
+     59              http://www.OpenRTOS.com - Real Time Engineers ltd. license FreeRTOS to High
+     60              Integrity Systems ltd. to sell under the OpenRTOS brand.  Low cost OpenRTOS
+     61              licenses offer ticketed support, indemnification and commercial middleware.
+     62          
+     63              http://www.SafeRTOS.com - High Integrity Systems also provide a safety
+     64              engineered and independently SIL3 certified version for use in safety and
+     65              mission critical applications that require provable dependability.
+     66          
+     67              1 tab == 4 spaces!
+     68          */
+     69          
+     70          /*-----------------------------------------------------------
+     71           * Implementation of functions defined in portable.h for the ARM CM4F port.
+     72           *----------------------------------------------------------*/
+     73          
+     74          /* Compiler includes. */
+     75          #include <intrinsics.h>
+     76          
+     77          /* Scheduler includes. */
+     78          #include "FreeRTOS.h"
+     79          #include "task.h"
+     80          
+     81          #ifndef __ARMVFP__
+     82          	#error This port can only be used when the project options are configured to enable hardware floating point support.
+     83          #endif
+     84          
+     85          #if configMAX_SYSCALL_INTERRUPT_PRIORITY == 0
+     86          	#error configMAX_SYSCALL_INTERRUPT_PRIORITY must not be set to 0.  See http://www.FreeRTOS.org/RTOS-Cortex-M3-M4.html
+     87          #endif
+     88          
+     89          #ifndef configSYSTICK_CLOCK_HZ
+     90          	#define configSYSTICK_CLOCK_HZ configCPU_CLOCK_HZ
+     91          	/* Ensure the SysTick is clocked at the same frequency as the core. */
+     92          	#define portNVIC_SYSTICK_CLK_BIT	( 1UL << 2UL )
+     93          #else
+     94          	/* The way the SysTick is clocked is not modified in case it is not the same
+     95          	as the core. */
+     96          	#define portNVIC_SYSTICK_CLK_BIT	( 0 )
+     97          #endif
+     98          
+     99          /* Constants required to manipulate the core.  Registers first... */
+    100          #define portNVIC_SYSTICK_CTRL_REG			( * ( ( volatile uint32_t * ) 0xe000e010 ) )
+    101          #define portNVIC_SYSTICK_LOAD_REG			( * ( ( volatile uint32_t * ) 0xe000e014 ) )
+    102          #define portNVIC_SYSTICK_CURRENT_VALUE_REG	( * ( ( volatile uint32_t * ) 0xe000e018 ) )
+    103          #define portNVIC_SYSPRI2_REG				( * ( ( volatile uint32_t * ) 0xe000ed20 ) )
+    104          /* ...then bits in the registers. */
+    105          #define portNVIC_SYSTICK_INT_BIT			( 1UL << 1UL )
+    106          #define portNVIC_SYSTICK_ENABLE_BIT			( 1UL << 0UL )
+    107          #define portNVIC_SYSTICK_COUNT_FLAG_BIT		( 1UL << 16UL )
+    108          #define portNVIC_PENDSVCLEAR_BIT 			( 1UL << 27UL )
+    109          #define portNVIC_PEND_SYSTICK_CLEAR_BIT		( 1UL << 25UL )
+    110          
+    111          /* Constants used to detect a Cortex-M7 r0p1 core, which should use the ARM_CM7
+    112          r0p1 port. */
+    113          #define portCPUID							( * ( ( volatile uint32_t * ) 0xE000ed00 ) )
+    114          #define portCORTEX_M7_r0p1_ID				( 0x410FC271UL )
+    115          #define portCORTEX_M7_r0p0_ID				( 0x410FC270UL )
+    116          
+    117          #define portNVIC_PENDSV_PRI					( ( ( uint32_t ) configKERNEL_INTERRUPT_PRIORITY ) << 16UL )
+    118          #define portNVIC_SYSTICK_PRI				( ( ( uint32_t ) configKERNEL_INTERRUPT_PRIORITY ) << 24UL )
+    119          
+    120          /* Constants required to check the validity of an interrupt priority. */
+    121          #define portFIRST_USER_INTERRUPT_NUMBER		( 16 )
+    122          #define portNVIC_IP_REGISTERS_OFFSET_16 	( 0xE000E3F0 )
+    123          #define portAIRCR_REG						( * ( ( volatile uint32_t * ) 0xE000ED0C ) )
+    124          #define portMAX_8_BIT_VALUE					( ( uint8_t ) 0xff )
+    125          #define portTOP_BIT_OF_BYTE					( ( uint8_t ) 0x80 )
+    126          #define portMAX_PRIGROUP_BITS				( ( uint8_t ) 7 )
+    127          #define portPRIORITY_GROUP_MASK				( 0x07UL << 8UL )
+    128          #define portPRIGROUP_SHIFT					( 8UL )
+    129          
+    130          /* Masks off all bits but the VECTACTIVE bits in the ICSR register. */
+    131          #define portVECTACTIVE_MASK					( 0xFFUL )
+    132          
+    133          /* Constants required to manipulate the VFP. */
+    134          #define portFPCCR							( ( volatile uint32_t * ) 0xe000ef34 ) /* Floating point context control register. */
+    135          #define portASPEN_AND_LSPEN_BITS			( 0x3UL << 30UL )
+    136          
+    137          /* Constants required to set up the initial stack. */
+    138          #define portINITIAL_XPSR					( 0x01000000 )
+    139          #define portINITIAL_EXEC_RETURN				( 0xfffffffd )
+    140          
+    141          /* The systick is a 24-bit counter. */
+    142          #define portMAX_24_BIT_NUMBER				( 0xffffffUL )
+    143          
+    144          /* A fiddle factor to estimate the number of SysTick counts that would have
+    145          occurred while the SysTick counter is stopped during tickless idle
+    146          calculations. */
+    147          #define portMISSED_COUNTS_FACTOR			( 45UL )
+    148          
+    149          
+    150          /* Each task maintains its own interrupt status in the critical nesting
+    151          variable. */
+
+   \                                 In section .data, align 4
+    152          static UBaseType_t uxCriticalNesting = 0xaaaaaaaa;
+   \                     uxCriticalNesting:
+   \        0x0   0xAAAA'AAAA        DC32 2863311530
+    153          
+    154          /*
+    155           * Setup the timer to generate the tick interrupts.  The implementation in this
+    156           * file is weak to allow application writers to change the timer used to
+    157           * generate the tick interrupt.
+    158           */
+    159          void vPortSetupTimerInterrupt( void );
+    160          
+    161          /*
+    162           * Exception handlers.
+    163           */
+    164          void xPortSysTickHandler( void );
+    165          
+    166          /*
+    167           * Start first task is a separate function so it can be tested in isolation.
+    168           */
+    169          extern void vPortStartFirstTask( void );
+    170          
+    171          /*
+    172           * Turn the VFP on.
+    173           */
+    174          extern void vPortEnableVFP( void );
+    175          
+    176          /*
+    177           * Used to catch tasks that attempt to return from their implementing function.
+    178           */
+    179          static void prvTaskExitError( void );
+    180          
+    181          /*-----------------------------------------------------------*/
+    182          
+    183          /*
+    184           * The number of SysTick increments that make up one tick period.
+    185           */
+    186          #if configUSE_TICKLESS_IDLE == 1
+    187          	static uint32_t ulTimerCountsForOneTick = 0;
+    188          #endif /* configUSE_TICKLESS_IDLE */
+    189          
+    190          /*
+    191           * The maximum number of tick periods that can be suppressed is limited by the
+    192           * 24 bit resolution of the SysTick timer.
+    193           */
+    194          #if configUSE_TICKLESS_IDLE == 1
+    195          	static uint32_t xMaximumPossibleSuppressedTicks = 0;
+    196          #endif /* configUSE_TICKLESS_IDLE */
+    197          
+    198          /*
+    199           * Compensate for the CPU cycles that pass while the SysTick is stopped (low
+    200           * power functionality only.
+    201           */
+    202          #if configUSE_TICKLESS_IDLE == 1
+    203          	static uint32_t ulStoppedTimerCompensation = 0;
+    204          #endif /* configUSE_TICKLESS_IDLE */
+    205          
+    206          /*
+    207           * Used by the portASSERT_IF_INTERRUPT_PRIORITY_INVALID() macro to ensure
+    208           * FreeRTOS API functions are not called from interrupts that have been assigned
+    209           * a priority above configMAX_SYSCALL_INTERRUPT_PRIORITY.
+    210           */
+    211          #if ( configASSERT_DEFINED == 1 )
+
+   \                                 In section .bss, align 1
+    212          	 static uint8_t ucMaxSysCallPriority = 0;
+   \                     ucMaxSysCallPriority:
+   \        0x0                      DS8 1
+
+   \                                 In section .bss, align 4
+    213          	 static uint32_t ulMaxPRIGROUPValue = 0;
+   \                     ulMaxPRIGROUPValue:
+   \        0x0                      DS8 4
+
+   \                                 In section .rodata, align 4
+    214          	 static const volatile uint8_t * const pcInterruptPriorityRegisters = ( const volatile uint8_t * const ) portNVIC_IP_REGISTERS_OFFSET_16;
+   \                     pcInterruptPriorityRegisters:
+   \        0x0   0xE000'E3F0        DC32 0E000E3F0H
+    215          #endif /* configASSERT_DEFINED */
+    216          
+    217          /*-----------------------------------------------------------*/
+    218          
+    219          /*
+    220           * See header file for description.
+    221           */
+
+   \                                 In section .text, align 2, keep-with-next
+    222          StackType_t *pxPortInitialiseStack( StackType_t *pxTopOfStack, TaskFunction_t pxCode, void *pvParameters )
+    223          {
+    224          	/* Simulate the stack frame as it would be created by a context switch
+    225          	interrupt. */
+    226          
+    227          	/* Offset added to account for the way the MCU uses the stack on entry/exit
+    228          	of interrupts, and to ensure alignment. */
+    229          	pxTopOfStack--;
+   \                     pxPortInitialiseStack: (+1)
+   \        0x0   0x1F00             SUBS     R0,R0,#+4
+    230          
+    231          	*pxTopOfStack = portINITIAL_XPSR;	/* xPSR */
+   \        0x2   0xF05F 0x7380      MOVS     R3,#+16777216
+   \        0x6   0x6003             STR      R3,[R0, #+0]
+    232          	pxTopOfStack--;
+   \        0x8   0x1F00             SUBS     R0,R0,#+4
+    233          	*pxTopOfStack = ( StackType_t ) pxCode;	/* PC */
+   \        0xA   0x6001             STR      R1,[R0, #+0]
+    234          	pxTopOfStack--;
+   \        0xC   0x1F00             SUBS     R0,R0,#+4
+    235          	*pxTopOfStack = ( StackType_t ) prvTaskExitError;	/* LR */
+   \        0xE   0x.... 0x....      ADR.W    R3,prvTaskExitError
+   \       0x12   0x6003             STR      R3,[R0, #+0]
+    236          
+    237          	/* Save code space by skipping register initialisation. */
+    238          	pxTopOfStack -= 5;	/* R12, R3, R2 and R1. */
+   \       0x14   0x3814             SUBS     R0,R0,#+20
+    239          	*pxTopOfStack = ( StackType_t ) pvParameters;	/* R0 */
+   \       0x16   0x6002             STR      R2,[R0, #+0]
+    240          
+    241          	/* A save method is being used that requires each task to maintain its
+    242          	own exec return value. */
+    243          	pxTopOfStack--;
+   \       0x18   0x1F00             SUBS     R0,R0,#+4
+    244          	*pxTopOfStack = portINITIAL_EXEC_RETURN;
+   \       0x1A   0xF07F 0x0302      MVNS     R3,#+2
+   \       0x1E   0x6003             STR      R3,[R0, #+0]
+    245          
+    246          	pxTopOfStack -= 8;	/* R11, R10, R9, R8, R7, R6, R5 and R4. */
+   \       0x20   0x3820             SUBS     R0,R0,#+32
+    247          
+    248          	return pxTopOfStack;
+   \       0x22   0x4770             BX       LR               ;; return
+    249          }
+    250          /*-----------------------------------------------------------*/
+    251          
+
+   \                                 In section .text, align 4, keep-with-next
+    252          static void prvTaskExitError( void )
+    253          {
+    254          	/* A function that implements a task must not exit or attempt to return to
+    255          	its caller as there is nothing to return to.  If a task wants to exit it
+    256          	should instead call vTaskDelete( NULL ).
+    257          
+    258          	Artificially force an assert() to be triggered if configASSERT() is
+    259          	defined, then stop here so application writers can catch the error. */
+    260          	configASSERT( uxCriticalNesting == ~0UL );
+   \                     prvTaskExitError: (+1)
+   \        0x0   0x....             LDR.N    R0,??DataTable7
+   \        0x2   0x6800             LDR      R0,[R0, #+0]
+   \        0x4   0xF110 0x0F01      CMN      R0,#+1
+   \        0x8   0xD007             BEQ.N    ??prvTaskExitError_0
+   \        0xA   0x2050             MOVS     R0,#+80
+   \        0xC   0xF380 0x8811      MSR      BASEPRI,R0
+   \       0x10   0xF3BF 0x8F4F      DSB      SY
+   \       0x14   0xF3BF 0x8F6F      ISB      SY
+   \                     ??prvTaskExitError_1: (+1)
+   \       0x18   0xE7FE             B.N      ??prvTaskExitError_1
+    261          	portDISABLE_INTERRUPTS();
+   \                     ??prvTaskExitError_0: (+1)
+   \       0x1A   0x2050             MOVS     R0,#+80
+   \       0x1C   0xF380 0x8811      MSR      BASEPRI,R0
+   \       0x20   0xF3BF 0x8F4F      DSB      SY
+   \       0x24   0xF3BF 0x8F6F      ISB      SY
+    262          	for( ;; );
+   \                     ??prvTaskExitError_2: (+1)
+   \       0x28   0xE7FE             B.N      ??prvTaskExitError_2
+    263          }
+    264          /*-----------------------------------------------------------*/
+    265          
+    266          /*
+    267           * See header file for description.
+    268           */
+
+   \                                 In section .text, align 2, keep-with-next
+    269          BaseType_t xPortStartScheduler( void )
+    270          {
+   \                     xPortStartScheduler: (+1)
+   \        0x0   0xB5E0             PUSH     {R5-R7,LR}
+    271          	/* configMAX_SYSCALL_INTERRUPT_PRIORITY must not be set to 0.
+    272          	See http://www.FreeRTOS.org/RTOS-Cortex-M3-M4.html */
+    273          	configASSERT( configMAX_SYSCALL_INTERRUPT_PRIORITY );
+    274          
+    275          	/* This port can be used on all revisions of the Cortex-M7 core other than
+    276          	the r0p1 parts.  r0p1 parts should use the port from the
+    277          	/source/portable/GCC/ARM_CM7/r0p1 directory. */
+    278          	configASSERT( portCPUID != portCORTEX_M7_r0p1_ID );
+   \        0x2   0x....             LDR.N    R0,??DataTable7_1  ;; 0xe000ed00
+   \        0x4   0x6801             LDR      R1,[R0, #+0]
+   \        0x6   0x....             LDR.N    R2,??DataTable7_2  ;; 0x410fc271
+   \        0x8   0x4291             CMP      R1,R2
+   \        0xA   0xD107             BNE.N    ??xPortStartScheduler_0
+   \        0xC   0x2050             MOVS     R0,#+80
+   \        0xE   0xF380 0x8811      MSR      BASEPRI,R0
+   \       0x12   0xF3BF 0x8F4F      DSB      SY
+   \       0x16   0xF3BF 0x8F6F      ISB      SY
+   \                     ??xPortStartScheduler_1: (+1)
+   \       0x1A   0xE7FE             B.N      ??xPortStartScheduler_1
+    279          	configASSERT( portCPUID != portCORTEX_M7_r0p0_ID );
+   \                     ??xPortStartScheduler_0: (+1)
+   \       0x1C   0x6800             LDR      R0,[R0, #+0]
+   \       0x1E   0x....             LDR.N    R1,??DataTable7_3  ;; 0x410fc270
+   \       0x20   0x4288             CMP      R0,R1
+   \       0x22   0xD107             BNE.N    ??xPortStartScheduler_2
+   \       0x24   0x2050             MOVS     R0,#+80
+   \       0x26   0xF380 0x8811      MSR      BASEPRI,R0
+   \       0x2A   0xF3BF 0x8F4F      DSB      SY
+   \       0x2E   0xF3BF 0x8F6F      ISB      SY
+   \                     ??xPortStartScheduler_3: (+1)
+   \       0x32   0xE7FE             B.N      ??xPortStartScheduler_3
+    280          
+    281          	#if( configASSERT_DEFINED == 1 )
+    282          	{
+    283          		volatile uint32_t ulOriginalPriority;
+    284          		volatile uint8_t * const pucFirstUserPriorityRegister = ( volatile uint8_t * const ) ( portNVIC_IP_REGISTERS_OFFSET_16 + portFIRST_USER_INTERRUPT_NUMBER );
+   \                     ??xPortStartScheduler_2: (+1)
+   \       0x34   0x....             LDR.N    R0,??DataTable7_4  ;; 0xe000e400
+    285          		volatile uint8_t ucMaxPriorityValue;
+    286          
+    287          		/* Determine the maximum priority from which ISR safe FreeRTOS API
+    288          		functions can be called.  ISR safe functions are those that end in
+    289          		"FromISR".  FreeRTOS maintains separate thread and ISR API functions to
+    290          		ensure interrupt entry is as fast and simple as possible.
+    291          
+    292          		Save the interrupt priority value that is about to be clobbered. */
+    293          		ulOriginalPriority = *pucFirstUserPriorityRegister;
+   \       0x36   0x7801             LDRB     R1,[R0, #+0]
+   \       0x38   0x9101             STR      R1,[SP, #+4]
+    294          
+    295          		/* Determine the number of priority bits available.  First write to all
+    296          		possible bits. */
+    297          		*pucFirstUserPriorityRegister = portMAX_8_BIT_VALUE;
+   \       0x3A   0x21FF             MOVS     R1,#+255
+   \       0x3C   0x7001             STRB     R1,[R0, #+0]
+    298          
+    299          		/* Read the value back to see how many bits stuck. */
+    300          		ucMaxPriorityValue = *pucFirstUserPriorityRegister;
+   \       0x3E   0x7801             LDRB     R1,[R0, #+0]
+   \       0x40   0xF88D 0x1000      STRB     R1,[SP, #+0]
+    301          
+    302          		/* Use the same mask on the maximum system call priority. */
+    303          		ucMaxSysCallPriority = configMAX_SYSCALL_INTERRUPT_PRIORITY & ucMaxPriorityValue;
+   \       0x44   0xF89D 0x1000      LDRB     R1,[SP, #+0]
+   \       0x48   0xF011 0x0150      ANDS     R1,R1,#0x50
+   \       0x4C   0x....             LDR.N    R2,??DataTable7_5
+   \       0x4E   0x7011             STRB     R1,[R2, #+0]
+    304          
+    305          		/* Calculate the maximum acceptable priority group value for the number
+    306          		of bits read back. */
+    307          		ulMaxPRIGROUPValue = portMAX_PRIGROUP_BITS;
+   \       0x50   0x....             LDR.N    R1,??DataTable7_6
+   \       0x52   0x2207             MOVS     R2,#+7
+   \       0x54   0x600A             STR      R2,[R1, #+0]
+    308          		while( ( ucMaxPriorityValue & portTOP_BIT_OF_BYTE ) == portTOP_BIT_OF_BYTE )
+   \                     ??xPortStartScheduler_4: (+1)
+   \       0x56   0xF89D 0x2000      LDRB     R2,[SP, #+0]
+   \       0x5A   0x0612             LSLS     R2,R2,#+24
+   \       0x5C   0xD508             BPL.N    ??xPortStartScheduler_5
+    309          		{
+    310          			ulMaxPRIGROUPValue--;
+   \       0x5E   0x680A             LDR      R2,[R1, #+0]
+   \       0x60   0x1E52             SUBS     R2,R2,#+1
+   \       0x62   0x600A             STR      R2,[R1, #+0]
+    311          			ucMaxPriorityValue <<= ( uint8_t ) 0x01;
+   \       0x64   0xF89D 0x2000      LDRB     R2,[SP, #+0]
+   \       0x68   0x0052             LSLS     R2,R2,#+1
+   \       0x6A   0xF88D 0x2000      STRB     R2,[SP, #+0]
+   \       0x6E   0xE7F2             B.N      ??xPortStartScheduler_4
+    312          		}
+    313          
+    314          		/* Shift the priority group value back to its position within the AIRCR
+    315          		register. */
+    316          		ulMaxPRIGROUPValue <<= portPRIGROUP_SHIFT;
+   \                     ??xPortStartScheduler_5: (+1)
+   \       0x70   0x680A             LDR      R2,[R1, #+0]
+   \       0x72   0x0212             LSLS     R2,R2,#+8
+   \       0x74   0x600A             STR      R2,[R1, #+0]
+    317          		ulMaxPRIGROUPValue &= portPRIORITY_GROUP_MASK;
+   \       0x76   0x680A             LDR      R2,[R1, #+0]
+   \       0x78   0xF412 0x62E0      ANDS     R2,R2,#0x700
+   \       0x7C   0x600A             STR      R2,[R1, #+0]
+    318          
+    319          		/* Restore the clobbered interrupt priority register to its original
+    320          		value. */
+    321          		*pucFirstUserPriorityRegister = ulOriginalPriority;
+   \       0x7E   0x9901             LDR      R1,[SP, #+4]
+   \       0x80   0x7001             STRB     R1,[R0, #+0]
+    322          	}
+    323          	#endif /* conifgASSERT_DEFINED */
+    324          
+    325          	/* Make PendSV and SysTick the lowest priority interrupts. */
+    326          	portNVIC_SYSPRI2_REG |= portNVIC_PENDSV_PRI;
+   \       0x82   0x....             LDR.N    R0,??DataTable7_7  ;; 0xe000ed20
+   \       0x84   0x6801             LDR      R1,[R0, #+0]
+   \       0x86   0xF451 0x0170      ORRS     R1,R1,#0xF00000
+   \       0x8A   0x6001             STR      R1,[R0, #+0]
+    327          	portNVIC_SYSPRI2_REG |= portNVIC_SYSTICK_PRI;
+   \       0x8C   0x6801             LDR      R1,[R0, #+0]
+   \       0x8E   0xF051 0x4170      ORRS     R1,R1,#0xF0000000
+   \       0x92   0x6001             STR      R1,[R0, #+0]
+    328          
+    329          	/* Start the timer that generates the tick ISR.  Interrupts are disabled
+    330          	here already. */
+    331          	vPortSetupTimerInterrupt();
+   \       0x94   0x.... 0x....      BL       vPortSetupTimerInterrupt
+    332          
+    333          	/* Initialise the critical nesting count ready for the first task. */
+    334          	uxCriticalNesting = 0;
+   \       0x98   0x2000             MOVS     R0,#+0
+   \       0x9A   0x....             LDR.N    R1,??DataTable7
+   \       0x9C   0x6008             STR      R0,[R1, #+0]
+    335          
+    336          	/* Ensure the VFP is enabled - it should be anyway. */
+    337          	vPortEnableVFP();
+   \       0x9E   0x.... 0x....      BL       vPortEnableVFP
+    338          
+    339          	/* Lazy save always. */
+    340          	*( portFPCCR ) |= portASPEN_AND_LSPEN_BITS;
+   \       0xA2   0x....             LDR.N    R0,??DataTable7_8  ;; 0xe000ef34
+   \       0xA4   0x6801             LDR      R1,[R0, #+0]
+   \       0xA6   0xF051 0x4140      ORRS     R1,R1,#0xC0000000
+   \       0xAA   0x6001             STR      R1,[R0, #+0]
+    341          
+    342          	/* Start the first task. */
+    343          	vPortStartFirstTask();
+   \       0xAC   0x.... 0x....      BL       vPortStartFirstTask
+    344          
+    345          	/* Should not get here! */
+    346          	return 0;
+   \       0xB0   0x2000             MOVS     R0,#+0
+   \       0xB2   0xBD0E             POP      {R1-R3,PC}       ;; return
+    347          }
+    348          /*-----------------------------------------------------------*/
+    349          
+
+   \                                 In section .text, align 2, keep-with-next
+    350          void vPortEndScheduler( void )
+    351          {
+    352          	/* Not implemented in ports where there is nothing to return to.
+    353          	Artificially force an assert. */
+    354          	configASSERT( uxCriticalNesting == 1000UL );
+   \                     vPortEndScheduler: (+1)
+   \        0x0   0x....             LDR.N    R0,??DataTable7
+   \        0x2   0x6800             LDR      R0,[R0, #+0]
+   \        0x4   0xF5B0 0x7F7A      CMP      R0,#+1000
+   \        0x8   0xD007             BEQ.N    ??vPortEndScheduler_0
+   \        0xA   0x2050             MOVS     R0,#+80
+   \        0xC   0xF380 0x8811      MSR      BASEPRI,R0
+   \       0x10   0xF3BF 0x8F4F      DSB      SY
+   \       0x14   0xF3BF 0x8F6F      ISB      SY
+   \                     ??vPortEndScheduler_1: (+1)
+   \       0x18   0xE7FE             B.N      ??vPortEndScheduler_1
+    355          }
+   \                     ??vPortEndScheduler_0: (+1)
+   \       0x1A   0x4770             BX       LR               ;; return
+    356          /*-----------------------------------------------------------*/
+    357          
+
+   \                                 In section .text, align 2, keep-with-next
+    358          void vPortEnterCritical( void )
+    359          {
+    360          	portDISABLE_INTERRUPTS();
+   \                     vPortEnterCritical: (+1)
+   \        0x0   0x2050             MOVS     R0,#+80
+   \        0x2   0xF380 0x8811      MSR      BASEPRI,R0
+   \        0x6   0xF3BF 0x8F4F      DSB      SY
+   \        0xA   0xF3BF 0x8F6F      ISB      SY
+    361          	uxCriticalNesting++;
+   \        0xE   0x....             LDR.N    R1,??DataTable7
+   \       0x10   0x680A             LDR      R2,[R1, #+0]
+   \       0x12   0x1C52             ADDS     R2,R2,#+1
+   \       0x14   0x600A             STR      R2,[R1, #+0]
+    362          
+    363          	/* This is not the interrupt safe version of the enter critical function so
+    364          	assert() if it is being called from an interrupt context.  Only API
+    365          	functions that end in "FromISR" can be used in an interrupt.  Only assert if
+    366          	the critical nesting count is 1 to protect against recursive calls if the
+    367          	assert function also uses a critical section. */
+    368          	if( uxCriticalNesting == 1 )
+   \       0x16   0x6809             LDR      R1,[R1, #+0]
+   \       0x18   0x2901             CMP      R1,#+1
+   \       0x1A   0xD10A             BNE.N    ??vPortEnterCritical_0
+    369          	{
+    370          		configASSERT( ( portNVIC_INT_CTRL_REG & portVECTACTIVE_MASK ) == 0 );
+   \       0x1C   0x....             LDR.N    R1,??DataTable7_9  ;; 0xe000ed04
+   \       0x1E   0x6809             LDR      R1,[R1, #+0]
+   \       0x20   0x0609             LSLS     R1,R1,#+24
+   \       0x22   0xD006             BEQ.N    ??vPortEnterCritical_0
+   \       0x24   0xF380 0x8811      MSR      BASEPRI,R0
+   \       0x28   0xF3BF 0x8F4F      DSB      SY
+   \       0x2C   0xF3BF 0x8F6F      ISB      SY
+   \                     ??vPortEnterCritical_1: (+1)
+   \       0x30   0xE7FE             B.N      ??vPortEnterCritical_1
+    371          	}
+    372          }
+   \                     ??vPortEnterCritical_0: (+1)
+   \       0x32   0x4770             BX       LR               ;; return
+    373          /*-----------------------------------------------------------*/
+    374          
+
+   \                                 In section .text, align 2, keep-with-next
+    375          void vPortExitCritical( void )
+    376          {
+    377          	configASSERT( uxCriticalNesting );
+   \                     vPortExitCritical: (+1)
+   \        0x0   0x....             LDR.N    R1,??DataTable7
+   \        0x2   0x6808             LDR      R0,[R1, #+0]
+   \        0x4   0x2800             CMP      R0,#+0
+   \        0x6   0xD107             BNE.N    ??vPortExitCritical_0
+   \        0x8   0x2050             MOVS     R0,#+80
+   \        0xA   0xF380 0x8811      MSR      BASEPRI,R0
+   \        0xE   0xF3BF 0x8F4F      DSB      SY
+   \       0x12   0xF3BF 0x8F6F      ISB      SY
+   \                     ??vPortExitCritical_1: (+1)
+   \       0x16   0xE7FE             B.N      ??vPortExitCritical_1
+    378          	uxCriticalNesting--;
+   \                     ??vPortExitCritical_0: (+1)
+   \       0x18   0x6808             LDR      R0,[R1, #+0]
+   \       0x1A   0x1E40             SUBS     R0,R0,#+1
+   \       0x1C   0x6008             STR      R0,[R1, #+0]
+    379          	if( uxCriticalNesting == 0 )
+   \       0x1E   0x6808             LDR      R0,[R1, #+0]
+   \       0x20   0x2800             CMP      R0,#+0
+   \       0x22   0xD102             BNE.N    ??vPortExitCritical_2
+    380          	{
+    381          		portENABLE_INTERRUPTS();
+   \       0x24   0x2000             MOVS     R0,#+0
+   \       0x26   0xF380 0x8811      MSR      BASEPRI,R0
+    382          	}
+    383          }
+   \                     ??vPortExitCritical_2: (+1)
+   \       0x2A   0x4770             BX       LR               ;; return
+    384          /*-----------------------------------------------------------*/
+    385          
+
+   \                                 In section .text, align 2, keep-with-next
+    386          void xPortSysTickHandler( void )
+    387          {
+   \                     xPortSysTickHandler: (+1)
+   \        0x0   0xB580             PUSH     {R7,LR}
+    388          	/* The SysTick runs at the lowest interrupt priority, so when this interrupt
+    389          	executes all interrupts must be unmasked.  There is therefore no need to
+    390          	save and then restore the interrupt mask value as its value is already
+    391          	known. */
+    392          	( void ) portSET_INTERRUPT_MASK_FROM_ISR();
+   \        0x2   0xF3EF 0x8011      MRS      R0,BASEPRI
+   \        0x6   0x2050             MOVS     R0,#+80
+   \        0x8   0xF380 0x8811      MSR      BASEPRI,R0
+   \        0xC   0xF3BF 0x8F4F      DSB      SY
+   \       0x10   0xF3BF 0x8F6F      ISB      SY
+    393          	{
+    394          		/* Increment the RTOS tick. */
+    395          		if( xTaskIncrementTick() != pdFALSE )
+   \       0x14   0x.... 0x....      BL       xTaskIncrementTick
+   \       0x18   0x2800             CMP      R0,#+0
+   \       0x1A   0xD003             BEQ.N    ??xPortSysTickHandler_0
+    396          		{
+    397          			/* A context switch is required.  Context switching is performed in
+    398          			the PendSV interrupt.  Pend the PendSV interrupt. */
+    399          			portNVIC_INT_CTRL_REG = portNVIC_PENDSVSET_BIT;
+   \       0x1C   0xF05F 0x5080      MOVS     R0,#+268435456
+   \       0x20   0x....             LDR.N    R1,??DataTable7_9  ;; 0xe000ed04
+   \       0x22   0x6008             STR      R0,[R1, #+0]
+    400          		}
+    401          	}
+    402          	portCLEAR_INTERRUPT_MASK_FROM_ISR( 0 );
+   \                     ??xPortSysTickHandler_0: (+1)
+   \       0x24   0x2000             MOVS     R0,#+0
+   \       0x26   0xF380 0x8811      MSR      BASEPRI,R0
+    403          }
+   \       0x2A   0xBD01             POP      {R0,PC}          ;; return
+    404          /*-----------------------------------------------------------*/
+    405          
+    406          #if configUSE_TICKLESS_IDLE == 1
+    407          
+    408          	__weak void vPortSuppressTicksAndSleep( TickType_t xExpectedIdleTime )
+    409          	{
+    410          	uint32_t ulReloadValue, ulCompleteTickPeriods, ulCompletedSysTickDecrements, ulSysTickCTRL;
+    411          	TickType_t xModifiableIdleTime;
+    412          
+    413          		/* Make sure the SysTick reload value does not overflow the counter. */
+    414          		if( xExpectedIdleTime > xMaximumPossibleSuppressedTicks )
+    415          		{
+    416          			xExpectedIdleTime = xMaximumPossibleSuppressedTicks;
+    417          		}
+    418          
+    419          		/* Stop the SysTick momentarily.  The time the SysTick is stopped for
+    420          		is accounted for as best it can be, but using the tickless mode will
+    421          		inevitably result in some tiny drift of the time maintained by the
+    422          		kernel with respect to calendar time. */
+    423          		portNVIC_SYSTICK_CTRL_REG &= ~portNVIC_SYSTICK_ENABLE_BIT;
+    424          
+    425          		/* Calculate the reload value required to wait xExpectedIdleTime
+    426          		tick periods.  -1 is used because this code will execute part way
+    427          		through one of the tick periods. */
+    428          		ulReloadValue = portNVIC_SYSTICK_CURRENT_VALUE_REG + ( ulTimerCountsForOneTick * ( xExpectedIdleTime - 1UL ) );
+    429          		if( ulReloadValue > ulStoppedTimerCompensation )
+    430          		{
+    431          			ulReloadValue -= ulStoppedTimerCompensation;
+    432          		}
+    433          
+    434          		/* Enter a critical section but don't use the taskENTER_CRITICAL()
+    435          		method as that will mask interrupts that should exit sleep mode. */
+    436          		__disable_interrupt();
+    437          
+    438          		/* If a context switch is pending or a task is waiting for the scheduler
+    439          		to be unsuspended then abandon the low power entry. */
+    440          		if( eTaskConfirmSleepModeStatus() == eAbortSleep )
+    441          		{
+    442          			/* Restart from whatever is left in the count register to complete
+    443          			this tick period. */
+    444          			portNVIC_SYSTICK_LOAD_REG = portNVIC_SYSTICK_CURRENT_VALUE_REG;
+    445          
+    446          			/* Restart SysTick. */
+    447          			portNVIC_SYSTICK_CTRL_REG |= portNVIC_SYSTICK_ENABLE_BIT;
+    448          
+    449          			/* Reset the reload register to the value required for normal tick
+    450          			periods. */
+    451          			portNVIC_SYSTICK_LOAD_REG = ulTimerCountsForOneTick - 1UL;
+    452          
+    453          			/* Re-enable interrupts - see comments above __disable_interrupt()
+    454          			call above. */
+    455          			__enable_interrupt();
+    456          		}
+    457          		else
+    458          		{
+    459          			/* Set the new reload value. */
+    460          			portNVIC_SYSTICK_LOAD_REG = ulReloadValue;
+    461          
+    462          			/* Clear the SysTick count flag and set the count value back to
+    463          			zero. */
+    464          			portNVIC_SYSTICK_CURRENT_VALUE_REG = 0UL;
+    465          
+    466          			/* Restart SysTick. */
+    467          			portNVIC_SYSTICK_CTRL_REG |= portNVIC_SYSTICK_ENABLE_BIT;
+    468          
+    469          			/* Sleep until something happens.  configPRE_SLEEP_PROCESSING() can
+    470          			set its parameter to 0 to indicate that its implementation contains
+    471          			its own wait for interrupt or wait for event instruction, and so wfi
+    472          			should not be executed again.  However, the original expected idle
+    473          			time variable must remain unmodified, so a copy is taken. */
+    474          			xModifiableIdleTime = xExpectedIdleTime;
+    475          			configPRE_SLEEP_PROCESSING( &xModifiableIdleTime );
+    476          			if( xModifiableIdleTime > 0 )
+    477          			{
+    478          				__DSB();
+    479          				__WFI();
+    480          				__ISB();
+    481          			}
+    482          			configPOST_SLEEP_PROCESSING( &xExpectedIdleTime );
+    483          
+    484          			/* Stop SysTick.  Again, the time the SysTick is stopped for is
+    485          			accounted for as best it can be, but using the tickless mode will
+    486          			inevitably result in some tiny drift of the time maintained by the
+    487          			kernel with respect to calendar time. */
+    488          			ulSysTickCTRL = portNVIC_SYSTICK_CTRL_REG;
+    489          			portNVIC_SYSTICK_CTRL_REG = ( ulSysTickCTRL & ~portNVIC_SYSTICK_ENABLE_BIT );
+    490          
+    491          			/* Re-enable interrupts - see comments above __disable_interrupt()
+    492          			call above. */
+    493          			__enable_interrupt();
+    494          
+    495          			if( ( ulSysTickCTRL & portNVIC_SYSTICK_COUNT_FLAG_BIT ) != 0 )
+    496          			{
+    497          				uint32_t ulCalculatedLoadValue;
+    498          
+    499          				/* The tick interrupt has already executed, and the SysTick
+    500          				count reloaded with ulReloadValue.  Reset the
+    501          				portNVIC_SYSTICK_LOAD_REG with whatever remains of this tick
+    502          				period. */
+    503          				ulCalculatedLoadValue = ( ulTimerCountsForOneTick - 1UL ) - ( ulReloadValue - portNVIC_SYSTICK_CURRENT_VALUE_REG );
+    504          
+    505          				/* Don't allow a tiny value, or values that have somehow
+    506          				underflowed because the post sleep hook did something
+    507          				that took too long. */
+    508          				if( ( ulCalculatedLoadValue < ulStoppedTimerCompensation ) || ( ulCalculatedLoadValue > ulTimerCountsForOneTick ) )
+    509          				{
+    510          					ulCalculatedLoadValue = ( ulTimerCountsForOneTick - 1UL );
+    511          				}
+    512          
+    513          				portNVIC_SYSTICK_LOAD_REG = ulCalculatedLoadValue;
+    514          
+    515          				/* The tick interrupt handler will already have pended the tick
+    516          				processing in the kernel.  As the pending tick will be
+    517          				processed as soon as this function exits, the tick value
+    518          				maintained by the tick is stepped forward by one less than the
+    519          				time spent waiting. */
+    520          				ulCompleteTickPeriods = xExpectedIdleTime - 1UL;
+    521          			}
+    522          			else
+    523          			{
+    524          				/* Something other than the tick interrupt ended the sleep.
+    525          				Work out how long the sleep lasted rounded to complete tick
+    526          				periods (not the ulReload value which accounted for part
+    527          				ticks). */
+    528          				ulCompletedSysTickDecrements = ( xExpectedIdleTime * ulTimerCountsForOneTick ) - portNVIC_SYSTICK_CURRENT_VALUE_REG;
+    529          
+    530          				/* How many complete tick periods passed while the processor
+    531          				was waiting? */
+    532          				ulCompleteTickPeriods = ulCompletedSysTickDecrements / ulTimerCountsForOneTick;
+    533          
+    534          				/* The reload value is set to whatever fraction of a single tick
+    535          				period remains. */
+    536          				portNVIC_SYSTICK_LOAD_REG = ( ( ulCompleteTickPeriods + 1 ) * ulTimerCountsForOneTick ) - ulCompletedSysTickDecrements;
+    537          			}
+    538          
+    539          			/* Restart SysTick so it runs from portNVIC_SYSTICK_LOAD_REG
+    540          			again, then set portNVIC_SYSTICK_LOAD_REG back to its standard
+    541          			value.  The critical section is used to ensure the tick interrupt
+    542          			can only execute once in the case that the reload register is near
+    543          			zero. */
+    544          			portNVIC_SYSTICK_CURRENT_VALUE_REG = 0UL;
+    545          			portENTER_CRITICAL();
+    546          			{
+    547          				portNVIC_SYSTICK_CTRL_REG |= portNVIC_SYSTICK_ENABLE_BIT;
+    548          				vTaskStepTick( ulCompleteTickPeriods );
+    549          				portNVIC_SYSTICK_LOAD_REG = ulTimerCountsForOneTick - 1UL;
+    550          			}
+    551          			portEXIT_CRITICAL();
+    552          		}
+    553          	}
+    554          
+    555          #endif /* #if configUSE_TICKLESS_IDLE */
+    556          /*-----------------------------------------------------------*/
+    557          
+    558          /*
+    559           * Setup the systick timer to generate the tick interrupts at the required
+    560           * frequency.
+    561           */
+
+   \                                 In section .text, align 4
+    562          __weak void vPortSetupTimerInterrupt( void )
+    563          {
+    564          	/* Calculate the constants required to configure the tick interrupt. */
+    565          	#if( configUSE_TICKLESS_IDLE == 1 )
+    566          	{
+    567          		ulTimerCountsForOneTick = ( configSYSTICK_CLOCK_HZ / configTICK_RATE_HZ );
+    568          		xMaximumPossibleSuppressedTicks = portMAX_24_BIT_NUMBER / ulTimerCountsForOneTick;
+    569          		ulStoppedTimerCompensation = portMISSED_COUNTS_FACTOR / ( configCPU_CLOCK_HZ / configSYSTICK_CLOCK_HZ );
+    570          	}
+    571          	#endif /* configUSE_TICKLESS_IDLE */
+    572          
+    573          	/* Configure SysTick to interrupt at the requested rate. */
+    574          	portNVIC_SYSTICK_LOAD_REG = ( configSYSTICK_CLOCK_HZ / configTICK_RATE_HZ ) - 1UL;
+   \                     vPortSetupTimerInterrupt: (+1)
+   \        0x0   0x4806             LDR.N    R0,??vPortSetupTimerInterrupt_0
+   \        0x2   0x6800             LDR      R0,[R0, #+0]
+   \        0x4   0xF44F 0x717A      MOV      R1,#+1000
+   \        0x8   0xFBB0 0xF0F1      UDIV     R0,R0,R1
+   \        0xC   0x1E40             SUBS     R0,R0,#+1
+   \        0xE   0x4904             LDR.N    R1,??vPortSetupTimerInterrupt_0+0x4  ;; 0xe000e014
+   \       0x10   0x6008             STR      R0,[R1, #+0]
+    575          	portNVIC_SYSTICK_CTRL_REG = ( portNVIC_SYSTICK_CLK_BIT | portNVIC_SYSTICK_INT_BIT | portNVIC_SYSTICK_ENABLE_BIT );
+   \       0x12   0x2007             MOVS     R0,#+7
+   \       0x14   0x4903             LDR.N    R1,??vPortSetupTimerInterrupt_0+0x8  ;; 0xe000e010
+   \       0x16   0x6008             STR      R0,[R1, #+0]
+    576          }
+   \       0x18   0x4770             BX       LR               ;; return
+   \       0x1A   0xBF00             Nop      
+   \                     ??vPortSetupTimerInterrupt_0:
+   \       0x1C   0x....'....        DC32     SystemCoreClock
+   \       0x20   0xE000'E014        DC32     0xe000e014
+   \       0x24   0xE000'E010        DC32     0xe000e010
+    577          /*-----------------------------------------------------------*/
+    578          
+    579          #if( configASSERT_DEFINED == 1 )
+    580          
+
+   \                                 In section .text, align 4, keep-with-next
+    581          	void vPortValidateInterruptPriority( void )
+    582          	{
+    583          	uint32_t ulCurrentInterrupt;
+    584          	uint8_t ucCurrentPriority;
+    585          
+    586          		/* Obtain the number of the currently executing interrupt. */
+    587          		__asm volatile( "mrs %0, ipsr" : "=r"( ulCurrentInterrupt ) );
+   \                     vPortValidateInterruptPriority: (+1)
+   \        0x0   0xF3EF 0x8005      mrs R0, ipsr
+    588          
+    589          		/* Is the interrupt number a user defined interrupt? */
+    590          		if( ulCurrentInterrupt >= portFIRST_USER_INTERRUPT_NUMBER )
+   \        0x4   0x2810             CMP      R0,#+16
+   \        0x6   0xD311             BCC.N    ??vPortValidateInterruptPriority_0
+    591          		{
+    592          			/* Look up the interrupt's priority. */
+    593          			ucCurrentPriority = pcInterruptPriorityRegisters[ ulCurrentInterrupt ];
+   \        0x8   0x....             LDR.N    R2,??DataTable7_10
+   \        0xA   0x6812             LDR      R2,[R2, #+0]
+   \        0xC   0x5C12             LDRB     R2,[R2, R0]
+   \        0xE   0x0011             MOVS     R1,R2
+    594          
+    595          			/* The following assertion will fail if a service routine (ISR) for
+    596          			an interrupt that has been assigned a priority above
+    597          			configMAX_SYSCALL_INTERRUPT_PRIORITY calls an ISR safe FreeRTOS API
+    598          			function.  ISR safe FreeRTOS API functions must *only* be called
+    599          			from interrupts that have been assigned a priority at or below
+    600          			configMAX_SYSCALL_INTERRUPT_PRIORITY.
+    601          
+    602          			Numerically low interrupt priority numbers represent logically high
+    603          			interrupt priorities, therefore the priority of the interrupt must
+    604          			be set to a value equal to or numerically *higher* than
+    605          			configMAX_SYSCALL_INTERRUPT_PRIORITY.
+    606          
+    607          			Interrupts that	use the FreeRTOS API must not be left at their
+    608          			default priority of	zero as that is the highest possible priority,
+    609          			which is guaranteed to be above configMAX_SYSCALL_INTERRUPT_PRIORITY,
+    610          			and	therefore also guaranteed to be invalid.
+    611          
+    612          			FreeRTOS maintains separate thread and ISR API functions to ensure
+    613          			interrupt entry is as fast and simple as possible.
+    614          
+    615          			The following links provide detailed information:
+    616          			http://www.freertos.org/RTOS-Cortex-M3-M4.html
+    617          			http://www.freertos.org/FAQHelp.html */
+    618          			configASSERT( ucCurrentPriority >= ucMaxSysCallPriority );
+   \       0x10   0x000A             MOVS     R2,R1
+   \       0x12   0x....             LDR.N    R3,??DataTable7_5
+   \       0x14   0x781B             LDRB     R3,[R3, #+0]
+   \       0x16   0xB2D2             UXTB     R2,R2            ;; ZeroExt  R2,R2,#+24,#+24
+   \       0x18   0x429A             CMP      R2,R3
+   \       0x1A   0xD207             BCS.N    ??vPortValidateInterruptPriority_0
+   \       0x1C   0x2250             MOVS     R2,#+80
+   \       0x1E   0xF382 0x8811      MSR      BASEPRI,R2
+   \       0x22   0xF3BF 0x8F4F      DSB      SY
+   \       0x26   0xF3BF 0x8F6F      ISB      SY
+   \                     ??vPortValidateInterruptPriority_1: (+1)
+   \       0x2A   0xE7FE             B.N      ??vPortValidateInterruptPriority_1
+    619          		}
+    620          
+    621          		/* Priority grouping:  The interrupt controller (NVIC) allows the bits
+    622          		that define each interrupt's priority to be split between bits that
+    623          		define the interrupt's pre-emption priority bits and bits that define
+    624          		the interrupt's sub-priority.  For simplicity all bits must be defined
+    625          		to be pre-emption priority bits.  The following assertion will fail if
+    626          		this is not the case (if some bits represent a sub-priority).
+    627          
+    628          		If the application only uses CMSIS libraries for interrupt
+    629          		configuration then the correct setting can be achieved on all Cortex-M
+    630          		devices by calling NVIC_SetPriorityGrouping( 0 ); before starting the
+    631          		scheduler.  Note however that some vendor specific peripheral libraries
+    632          		assume a non-zero priority group setting, in which cases using a value
+    633          		of zero will result in unpredicable behaviour. */
+    634          		configASSERT( ( portAIRCR_REG & portPRIORITY_GROUP_MASK ) <= ulMaxPRIGROUPValue );
+   \                     ??vPortValidateInterruptPriority_0: (+1)
+   \       0x2C   0x....             LDR.N    R2,??DataTable7_6
+   \       0x2E   0x6812             LDR      R2,[R2, #+0]
+   \       0x30   0x....             LDR.N    R3,??DataTable7_11  ;; 0xe000ed0c
+   \       0x32   0x681B             LDR      R3,[R3, #+0]
+   \       0x34   0xF413 0x63E0      ANDS     R3,R3,#0x700
+   \       0x38   0x429A             CMP      R2,R3
+   \       0x3A   0xD207             BCS.N    ??vPortValidateInterruptPriority_2
+   \       0x3C   0x2250             MOVS     R2,#+80
+   \       0x3E   0xF382 0x8811      MSR      BASEPRI,R2
+   \       0x42   0xF3BF 0x8F4F      DSB      SY
+   \       0x46   0xF3BF 0x8F6F      ISB      SY
+   \                     ??vPortValidateInterruptPriority_3: (+1)
+   \       0x4A   0xE7FE             B.N      ??vPortValidateInterruptPriority_3
+    635          	}
+   \                     ??vPortValidateInterruptPriority_2: (+1)
+   \       0x4C   0x4770             BX       LR               ;; return
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7:
+   \        0x0   0x....'....        DC32     uxCriticalNesting
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_1:
+   \        0x0   0xE000'ED00        DC32     0xe000ed00
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_2:
+   \        0x0   0x410F'C271        DC32     0x410fc271
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_3:
+   \        0x0   0x410F'C270        DC32     0x410fc270
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_4:
+   \        0x0   0xE000'E400        DC32     0xe000e400
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_5:
+   \        0x0   0x....'....        DC32     ucMaxSysCallPriority
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_6:
+   \        0x0   0x....'....        DC32     ulMaxPRIGROUPValue
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_7:
+   \        0x0   0xE000'ED20        DC32     0xe000ed20
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_8:
+   \        0x0   0xE000'EF34        DC32     0xe000ef34
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_9:
+   \        0x0   0xE000'ED04        DC32     0xe000ed04
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_10:
+   \        0x0   0x....'....        DC32     pcInterruptPriorityRegisters
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_11:
+   \        0x0   0xE000'ED0C        DC32     0xe000ed0c
+    636          
+    637          #endif /* configASSERT_DEFINED */
+    638          
+    639          
+    640          
+    641          
+    642          
+    643          
+    644          
+    645          
+    646          
+    647          
+    648          
+    649          
+    650          
+    651          
+    652          
+    653          
+    654          
+    655          
+    656          
+    657          
+    658          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+       0   prvTaskExitError
+       0   pxPortInitialiseStack
+       0   vPortEndScheduler
+       0   vPortEnterCritical
+       0   vPortExitCritical
+       0   vPortSetupTimerInterrupt
+       0   vPortValidateInterruptPriority
+      16   xPortStartScheduler
+        16   -> vPortEnableVFP
+        16   -> vPortSetupTimerInterrupt
+        16   -> vPortStartFirstTask
+       8   xPortSysTickHandler
+         8   -> xTaskIncrementTick
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable7
+       4  ??DataTable7_1
+       4  ??DataTable7_10
+       4  ??DataTable7_11
+       4  ??DataTable7_2
+       4  ??DataTable7_3
+       4  ??DataTable7_4
+       4  ??DataTable7_5
+       4  ??DataTable7_6
+       4  ??DataTable7_7
+       4  ??DataTable7_8
+       4  ??DataTable7_9
+       4  pcInterruptPriorityRegisters
+      42  prvTaskExitError
+      36  pxPortInitialiseStack
+       1  ucMaxSysCallPriority
+       4  ulMaxPRIGROUPValue
+       4  uxCriticalNesting
+      28  vPortEndScheduler
+      52  vPortEnterCritical
+      44  vPortExitCritical
+      40  vPortSetupTimerInterrupt
+      78  vPortValidateInterruptPriority
+     180  xPortStartScheduler
+      44  xPortSysTickHandler
+
+ 
+   5 bytes in section .bss
+   4 bytes in section .data
+   4 bytes in section .rodata
+ 592 bytes in section .text
+ 
+ 552 bytes of CODE  memory (+ 40 bytes shared)
+   4 bytes of CONST memory
+   9 bytes of DATA  memory
+
+Errors: none
+Warnings: none

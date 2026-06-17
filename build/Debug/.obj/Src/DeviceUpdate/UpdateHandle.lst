@@ -1,0 +1,1119 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:13
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  .\Src\DeviceUpdate\UpdateHandle.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN .\build\Debug\.obj\Src\DeviceUpdate\UpdateHandle.lst
+#        --dependencies=m + -o
+#        .\build\Debug\.obj\Src\DeviceUpdate\UpdateHandle.o
+#        .\Src\DeviceUpdate\UpdateHandle.c
+#    Locale       =  C
+#    List file    =  .\build\Debug\.obj\Src\DeviceUpdate\UpdateHandle.lst
+#    Object file  =  .\build\Debug\.obj\Src\DeviceUpdate\UpdateHandle.o
+#
+###############################################################################
+
+d:\liwenqin\Eclipse_8.1\VSCODE\Bootloader\Src\DeviceUpdate\UpdateHandle.c
+      1          /*
+      2           * UpdateHandle.c
+      3           *
+      4           *  Created on: 2016年7月19日
+      5           *      Author: LIANG
+      6           */
+      7          
+      8          #include <DeviceUpdate/UpdateHandle.h>
+      9          #include "DNCP/App/DscpSysDefine.h"
+     10          #include "string.h"
+     11          #include "LuipApi/DeviceUpdateInterface.h"
+     12          #include "Tracer/trace.h"
+     13          #include "Common/MessageDigest.h"
+     14          #include "UpdateDriver.h"
+     15          #include "FreeRTOS.h"
+     16          #include "task.h"
+     17          #include "System.h"
+     18          #include "DncpStack/DncpStack.h"
+     19          #include "SystemConfig.h"
+     20          
+     21          #define MAX_FRAGMENT_SIZE             192 // 最大允许一次传输的文件内容片的大小，取64的倍数
+
+   \                                 In section .bss, align 4
+     22          static Uint32 s_offsetAddr = 0;
+   \                     s_offsetAddr:
+   \        0x0                      DS8 4
+
+   \                                 In section .bss, align 4
+     23          static Uint32 s_fileHead;  // 文件的头几个字节，升级完成后，再写入到flash中，用于bootloader分辨是否有完整的应用程序
+   \                     s_fileHead:
+   \        0x0                      DS8 4
+
+   \                                 In section .bss, align 2
+     24          static Uint16 s_seq = 0;
+   \                     s_seq:
+   \        0x0                      DS8 2
+
+   \                                 In section .bss, align 4
+     25          Uint8 buffer[MAX_FRAGMENT_SIZE] =
+   \                     buffer:
+   \        0x0                      DS8 192
+     26          { 0 };
+     27          
+     28          #ifdef _CS_APP
+     29          static DeviceRunMode s_runMode = DEVICE_MODE_APPLICATION;
+     30          #else
+
+   \                                 In section .data, align 1
+     31          static DeviceRunMode s_runMode = DEVICE_MODE_UPDATER;
+   \                     s_runMode:
+   \        0x0   0x01               DC8 1
+     32          #endif
+     33          
+     34          static void UpdateHandle_EraseTask(void *argument);
+
+   \                                 In section .bss, align 4
+     35          static xTaskHandle s_eraseHandle;
+   \                     s_eraseHandle:
+   \        0x0                      DS8 4
+
+   \                                 In section .bss, align 1
+     36          static Bool s_isSendEvent = FALSE;
+   \                     s_isSendEvent:
+   \        0x0                      DS8 1
+     37          typedef enum
+     38          {
+     39              ERASE_IDLE, ERASE_BUSY
+     40          } EraseStatus;
+
+   \                                 In section .bss, align 1
+     41          static EraseStatus s_eraseStatus = ERASE_IDLE;
+   \                     s_eraseStatus:
+   \        0x0                      DS8 1
+     42          
+
+   \                                 In section .text, align 2, keep-with-next
+     43          void UpdateHandle_Init(void)
+     44          {
+   \                     UpdateHandle_Init: (+1)
+   \        0x0   0xB5F8             PUSH     {R3-R7,LR}
+     45              xTaskCreate(UpdateHandle_EraseTask, "EraseTask",
+     46                      UPDATER_ERASE_STK_SIZE, NULL,
+     47                      UPDATER_ERASE_TASK_PRIO, &s_eraseHandle);
+   \        0x2   0x2000             MOVS     R0,#+0
+   \        0x4   0x9003             STR      R0,[SP, #+12]
+   \        0x6   0x2000             MOVS     R0,#+0
+   \        0x8   0x9002             STR      R0,[SP, #+8]
+   \        0xA   0x.... 0x....      LDR.W    R0,??DataTable7
+   \        0xE   0x9001             STR      R0,[SP, #+4]
+   \       0x10   0x2004             MOVS     R0,#+4
+   \       0x12   0x9000             STR      R0,[SP, #+0]
+   \       0x14   0x2300             MOVS     R3,#+0
+   \       0x16   0x2280             MOVS     R2,#+128
+   \       0x18   0x.... 0x....      LDR.W    R1,??DataTable7_1
+   \       0x1C   0x.... 0x....      ADR.W    R0,UpdateHandle_EraseTask
+   \       0x20   0x.... 0x....      BL       xTaskGenericCreate
+     48          }
+   \       0x24   0xB005             ADD      SP,SP,#+20
+   \       0x26   0xBD00             POP      {PC}             ;; return
+     49          
+
+   \                                 In section .text, align 2, keep-with-next
+     50          void UpdateHandle_SendEventOpen(void)
+     51          {
+     52              s_isSendEvent = TRUE;
+   \                     UpdateHandle_SendEventOpen: (+1)
+   \        0x0   0x2001             MOVS     R0,#+1
+   \        0x2   0x.... 0x....      LDR.W    R1,??DataTable7_2
+   \        0x6   0x7008             STRB     R0,[R1, #+0]
+     53          }
+   \        0x8   0x4770             BX       LR               ;; return
+     54          
+
+   \                                 In section .text, align 4, keep-with-next
+     55          void UpdateHandle_EraseTask(void *argument)
+     56          {
+   \                     UpdateHandle_EraseTask: (+1)
+   \        0x0   0xB538             PUSH     {R3-R5,LR}
+   \        0x2   0x0004             MOVS     R4,R0
+     57              EraseResult result;
+     58              vTaskSuspend(NULL);
+   \        0x4   0x2000             MOVS     R0,#+0
+   \        0x6   0x.... 0x....      BL       vTaskSuspend
+     59              while (1)
+     60              {
+     61                  switch (s_eraseStatus)
+   \                     ??UpdateHandle_EraseTask_0: (+1)
+   \        0xA   0x....             LDR.N    R5,??DataTable7_3
+   \        0xC   0x7828             LDRB     R0,[R5, #+0]
+   \        0xE   0x2800             CMP      R0,#+0
+   \       0x10   0xD002             BEQ.N    ??UpdateHandle_EraseTask_1
+   \       0x12   0x2801             CMP      R0,#+1
+   \       0x14   0xD004             BEQ.N    ??UpdateHandle_EraseTask_2
+   \       0x16   0xE7F8             B.N      ??UpdateHandle_EraseTask_0
+     62                  {
+     63                  case ERASE_IDLE:
+     64                      vTaskSuspend(NULL);
+   \                     ??UpdateHandle_EraseTask_1: (+1)
+   \       0x18   0x2000             MOVS     R0,#+0
+   \       0x1A   0x.... 0x....      BL       vTaskSuspend
+     65                      break;
+   \       0x1E   0xE7F4             B.N      ??UpdateHandle_EraseTask_0
+     66                  case ERASE_BUSY:
+     67                      System_Delay(2000);
+   \                     ??UpdateHandle_EraseTask_2: (+1)
+   \       0x20   0xF44F 0x60FA      MOV      R0,#+2000
+   \       0x24   0x.... 0x....      BL       System_Delay
+     68          #ifdef _CS_APP
+     69                      s_runMode = DEVICE_MODE_UPGRADER;
+     70          #endif
+     71                      if(TRUE == UpdateDriver_Erase())
+   \       0x28   0x.... 0x....      BL       UpdateDriver_Erase
+   \       0x2C   0x2801             CMP      R0,#+1
+   \       0x2E   0xD103             BNE.N    ??UpdateHandle_EraseTask_3
+     72                      {
+     73                          result = ERASE_RESULT_FINISHED;
+   \       0x30   0x2000             MOVS     R0,#+0
+   \       0x32   0xF88D 0x0000      STRB     R0,[SP, #+0]
+   \       0x36   0xE002             B.N      ??UpdateHandle_EraseTask_4
+     74                      }
+     75                      else
+     76                      {
+     77                          result = ERASE_RESULT_CHECK_ERROR;
+   \                     ??UpdateHandle_EraseTask_3: (+1)
+   \       0x38   0x2001             MOVS     R0,#+1
+   \       0x3A   0xF88D 0x0000      STRB     R0,[SP, #+0]
+     78                      }
+     79                      s_offsetAddr = 0;
+   \                     ??UpdateHandle_EraseTask_4: (+1)
+   \       0x3E   0x2000             MOVS     R0,#+0
+   \       0x40   0x....             LDR.N    R1,??DataTable7_4
+   \       0x42   0x6008             STR      R0,[R1, #+0]
+     80                      s_seq = 0;
+   \       0x44   0x2000             MOVS     R0,#+0
+   \       0x46   0x....             LDR.N    R1,??DataTable7_5
+   \       0x48   0x8008             STRH     R0,[R1, #+0]
+     81                      s_eraseStatus = ERASE_IDLE;
+   \       0x4A   0x2000             MOVS     R0,#+0
+   \       0x4C   0x7028             STRB     R0,[R5, #+0]
+     82                      if (TRUE == s_isSendEvent)
+   \       0x4E   0x....             LDR.N    R5,??DataTable7_2
+   \       0x50   0x7828             LDRB     R0,[R5, #+0]
+   \       0x52   0x2801             CMP      R0,#+1
+   \       0x54   0xD105             BNE.N    ??UpdateHandle_EraseTask_5
+     83                      {
+     84                          DncpStack_SendEvent(DSCP_EVENT_DUI_ERASE_RESULT, &result,
+     85                                  sizeof(EraseResult));
+   \       0x56   0x2201             MOVS     R2,#+1
+   \       0x58   0x4669             MOV      R1,SP
+   \       0x5A   0xF24C 0x0001      MOVW     R0,#+49153
+   \       0x5E   0x.... 0x....      BL       DncpStack_SendEvent
+     86                      }
+     87                      s_isSendEvent = FALSE;
+   \                     ??UpdateHandle_EraseTask_5: (+1)
+   \       0x62   0x2000             MOVS     R0,#+0
+   \       0x64   0x7028             STRB     R0,[R5, #+0]
+     88                      TRACE_INFO("\n Erase result %d", result);
+   \       0x66   0x....             LDR.N    R0,??DataTable7_6
+   \       0x68   0x7800             LDRB     R0,[R0, #+0]
+   \       0x6A   0x2804             CMP      R0,#+4
+   \       0x6C   0xDB04             BLT.N    ??UpdateHandle_EraseTask_6
+   \       0x6E   0xF89D 0x1000      LDRB     R1,[SP, #+0]
+   \       0x72   0x....             LDR.N    R0,??DataTable7_7
+   \       0x74   0x.... 0x....      BL       Console_Out
+     89                      break;
+   \                     ??UpdateHandle_EraseTask_6: (+1)
+   \       0x78   0xE7C7             B.N      ??UpdateHandle_EraseTask_0
+     90                  }
+     91              }
+     92          }
+     93          
+
+   \                                 In section .text, align 2, keep-with-next
+     94          Bool UpdateHandle_StartErase(void)
+     95          {
+   \                     UpdateHandle_StartErase: (+1)
+   \        0x0   0xB510             PUSH     {R4,LR}
+     96              Bool ret = TRUE;
+   \        0x2   0x2401             MOVS     R4,#+1
+     97              if (s_eraseStatus == ERASE_IDLE)             // 采集处于空闲
+   \        0x4   0x....             LDR.N    R1,??DataTable7_3
+   \        0x6   0x7808             LDRB     R0,[R1, #+0]
+   \        0x8   0x2800             CMP      R0,#+0
+   \        0xA   0xD10D             BNE.N    ??UpdateHandle_StartErase_0
+     98              {
+     99                  s_eraseStatus = ERASE_BUSY;
+   \        0xC   0x2001             MOVS     R0,#+1
+   \        0xE   0x7008             STRB     R0,[R1, #+0]
+    100                  TRACE_INFO("\n StartAcquirer Erase");
+   \       0x10   0x....             LDR.N    R0,??DataTable7_6
+   \       0x12   0x7800             LDRB     R0,[R0, #+0]
+   \       0x14   0x2804             CMP      R0,#+4
+   \       0x16   0xDB02             BLT.N    ??UpdateHandle_StartErase_1
+   \       0x18   0x....             LDR.N    R0,??DataTable7_8
+   \       0x1A   0x.... 0x....      BL       Console_Out
+    101                  vTaskResume(s_eraseHandle);
+   \                     ??UpdateHandle_StartErase_1: (+1)
+   \       0x1E   0x....             LDR.N    R0,??DataTable7
+   \       0x20   0x6800             LDR      R0,[R0, #+0]
+   \       0x22   0x.... 0x....      BL       vTaskResume
+   \       0x26   0xE008             B.N      ??UpdateHandle_StartErase_2
+    102              }
+    103              else
+    104              {
+    105                  TRACE_ERROR("\n Erase is busy");
+   \                     ??UpdateHandle_StartErase_0: (+1)
+   \       0x28   0x....             LDR.N    R0,??DataTable7_6
+   \       0x2A   0x7800             LDRB     R0,[R0, #+0]
+   \       0x2C   0x2802             CMP      R0,#+2
+   \       0x2E   0xDB02             BLT.N    ??UpdateHandle_StartErase_3
+   \       0x30   0x....             LDR.N    R0,??DataTable7_9
+   \       0x32   0x.... 0x....      BL       Console_Out
+    106                  ret = FALSE;
+   \                     ??UpdateHandle_StartErase_3: (+1)
+   \       0x36   0x2000             MOVS     R0,#+0
+   \       0x38   0x0004             MOVS     R4,R0
+    107              }
+    108              return ret;
+   \                     ??UpdateHandle_StartErase_2: (+1)
+   \       0x3A   0x0020             MOVS     R0,R4
+   \       0x3C   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0x3E   0xBD10             POP      {R4,PC}          ;; return
+    109          }
+    110          
+    111          /**
+    112           * @note 注意：此函数是不会检查data的长度是否和length记录的长度相等
+    113           * @param data
+    114           * @param length
+    115           * @return
+    116           */
+
+   \                                 In section .text, align 2, keep-with-next
+    117          WriteProgramResult UpdateHandle_WriteProgram(Byte *data, Uint16 length, Uint16 seq)
+    118          {
+   \                     UpdateHandle_WriteProgram: (+1)
+   \        0x0   0xE92D 0x4FFE      PUSH     {R1-R11,LR}
+   \        0x4   0x0005             MOVS     R5,R0
+   \        0x6   0x000E             MOVS     R6,R1
+   \        0x8   0x0014             MOVS     R4,R2
+    119              WriteProgramResult result;
+    120              if(seq == s_seq)
+   \        0xA   0x....             LDR.N    R7,??DataTable7_5
+   \        0xC   0x0020             MOVS     R0,R4
+   \        0xE   0x8839             LDRH     R1,[R7, #+0]
+   \       0x10   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x12   0x4288             CMP      R0,R1
+   \       0x14   0xF040 0x808E      BNE.W    ??UpdateHandle_WriteProgram_0
+    121              {
+    122                  if (length <= MAX_FRAGMENT_SIZE)
+   \       0x18   0x0030             MOVS     R0,R6
+   \       0x1A   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x1C   0x28C1             CMP      R0,#+193
+   \       0x1E   0xDA7D             BGE.N    ??UpdateHandle_WriteProgram_1
+    123                  {
+    124                      // 升级程序的首4字节暂时不写入FLASH，等升级完成后再写入，bootloader用于识别是否有完整的APP
+    125                      if (0 == s_offsetAddr)
+   \       0x20   0x.... 0x....      LDR.W    R8,??DataTable7_4
+   \       0x24   0xF8D8 0x0000      LDR      R0,[R8, #+0]
+   \       0x28   0x2800             CMP      R0,#+0
+   \       0x2A   0xD12C             BNE.N    ??UpdateHandle_WriteProgram_2
+    126                      {
+    127                          if(length >= 4)
+   \       0x2C   0x0030             MOVS     R0,R6
+   \       0x2E   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x30   0x2804             CMP      R0,#+4
+   \       0x32   0xDB1B             BLT.N    ??UpdateHandle_WriteProgram_3
+    128                          {
+    129                              memcpy(&s_fileHead, data, sizeof(s_fileHead));
+   \       0x34   0xF05F 0x0904      MOVS     R9,#+4
+   \       0x38   0x9501             STR      R5,[SP, #+4]
+   \       0x3A   0x.... 0x....      LDR.W    R10,??DataTable7_10
+   \       0x3E   0x46D3             MOV      R11,R10
+   \       0x40   0x464A             MOV      R2,R9
+   \       0x42   0x9901             LDR      R1,[SP, #+4]
+   \       0x44   0x4658             MOV      R0,R11
+   \       0x46   0x.... 0x....      BL       __aeabi_memcpy
+    130          
+    131                              data += 4;
+   \       0x4A   0x1D2D             ADDS     R5,R5,#+4
+    132                              length -= 4;
+   \       0x4C   0x1F36             SUBS     R6,R6,#+4
+    133                              s_offsetAddr += 4;
+   \       0x4E   0xF8D8 0x0000      LDR      R0,[R8, #+0]
+   \       0x52   0x1D00             ADDS     R0,R0,#+4
+   \       0x54   0xF8C8 0x0000      STR      R0,[R8, #+0]
+    134                              TRACE_DEBUG("\n 0x%x", s_fileHead);
+   \       0x58   0x....             LDR.N    R0,??DataTable7_6
+   \       0x5A   0x7800             LDRB     R0,[R0, #+0]
+   \       0x5C   0x2805             CMP      R0,#+5
+   \       0x5E   0xDB12             BLT.N    ??UpdateHandle_WriteProgram_2
+   \       0x60   0xF8DA 0x1000      LDR      R1,[R10, #+0]
+   \       0x64   0x....             LDR.N    R0,??DataTable7_11
+   \       0x66   0x.... 0x....      BL       Console_Out
+   \       0x6A   0xE00C             B.N      ??UpdateHandle_WriteProgram_2
+    135                          }
+    136                          else
+    137                          {
+    138                              TRACE_ERROR("\n length < 4 Wrong data length.");
+   \                     ??UpdateHandle_WriteProgram_3: (+1)
+   \       0x6C   0x....             LDR.N    R0,??DataTable7_6
+   \       0x6E   0x7800             LDRB     R0,[R0, #+0]
+   \       0x70   0x2802             CMP      R0,#+2
+   \       0x72   0xDB02             BLT.N    ??UpdateHandle_WriteProgram_4
+   \       0x74   0x....             LDR.N    R0,??DataTable7_12
+   \       0x76   0x.... 0x....      BL       Console_Out
+    139                              result.status = DUI_WRITE_SIZE_ERROR;
+   \                     ??UpdateHandle_WriteProgram_4: (+1)
+   \       0x7A   0xF244 0x0008      MOVW     R0,#+16392
+   \       0x7E   0xF8AD 0x0000      STRH     R0,[SP, #+0]
+    140                              return result;
+   \       0x82   0x9800             LDR      R0,[SP, #+0]
+   \       0x84   0xE065             B.N      ??UpdateHandle_WriteProgram_5
+    141                          }
+    142                      }
+    143          
+    144                      if (TRUE == UpdateDriver_Write(s_offsetAddr, length, data))
+   \                     ??UpdateHandle_WriteProgram_2: (+1)
+   \       0x86   0x002A             MOVS     R2,R5
+   \       0x88   0x0031             MOVS     R1,R6
+   \       0x8A   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x8C   0xF8D8 0x0000      LDR      R0,[R8, #+0]
+   \       0x90   0x.... 0x....      BL       UpdateDriver_Write
+   \       0x94   0x2801             CMP      R0,#+1
+   \       0x96   0xD135             BNE.N    ??UpdateHandle_WriteProgram_6
+    145                      {
+    146                          UpdateDriver_Read(s_offsetAddr, length, buffer);
+   \       0x98   0x.... 0x....      LDR.W    R9,??DataTable7_13
+   \       0x9C   0x464A             MOV      R2,R9
+   \       0x9E   0x0031             MOVS     R1,R6
+   \       0xA0   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0xA2   0xF8D8 0x0000      LDR      R0,[R8, #+0]
+   \       0xA6   0x.... 0x....      BL       UpdateDriver_Read
+    147                          if(0 == memcmp(buffer, data, length))
+   \       0xAA   0x0032             MOVS     R2,R6
+   \       0xAC   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0xAE   0x0029             MOVS     R1,R5
+   \       0xB0   0x4648             MOV      R0,R9
+   \       0xB2   0x.... 0x....      BL       memcmp
+   \       0xB6   0x2800             CMP      R0,#+0
+   \       0xB8   0xD118             BNE.N    ??UpdateHandle_WriteProgram_7
+    148                          {
+    149                              s_offsetAddr += length;
+   \       0xBA   0xF8D8 0x0000      LDR      R0,[R8, #+0]
+   \       0xBE   0xFA10 0xF086      UXTAH    R0,R0,R6
+   \       0xC2   0xF8C8 0x0000      STR      R0,[R8, #+0]
+    150                              TRACE_DEBUG("\n new s_offsetAddr: 0x%x, length = %d, seq = %d", s_offsetAddr,
+    151                                      length, s_seq);
+   \       0xC6   0x....             LDR.N    R0,??DataTable7_6
+   \       0xC8   0x7800             LDRB     R0,[R0, #+0]
+   \       0xCA   0x2805             CMP      R0,#+5
+   \       0xCC   0xDB07             BLT.N    ??UpdateHandle_WriteProgram_8
+   \       0xCE   0x883B             LDRH     R3,[R7, #+0]
+   \       0xD0   0x0032             MOVS     R2,R6
+   \       0xD2   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0xD4   0xF8D8 0x1000      LDR      R1,[R8, #+0]
+   \       0xD8   0x....             LDR.N    R0,??DataTable7_14
+   \       0xDA   0x.... 0x....      BL       Console_Out
+    152                              s_seq++;
+   \                     ??UpdateHandle_WriteProgram_8: (+1)
+   \       0xDE   0x8838             LDRH     R0,[R7, #+0]
+   \       0xE0   0x1C40             ADDS     R0,R0,#+1
+   \       0xE2   0x8038             STRH     R0,[R7, #+0]
+    153                              result.status = DSCP_OK;
+   \       0xE4   0x2000             MOVS     R0,#+0
+   \       0xE6   0xF8AD 0x0000      STRH     R0,[SP, #+0]
+   \       0xEA   0xE02E             B.N      ??UpdateHandle_WriteProgram_9
+    154                          }
+    155                          else
+    156                          {
+    157                              TRACE_ERROR("\n Write check error, the result is not consistent with expectations .");
+   \                     ??UpdateHandle_WriteProgram_7: (+1)
+   \       0xEC   0x....             LDR.N    R0,??DataTable7_6
+   \       0xEE   0x7800             LDRB     R0,[R0, #+0]
+   \       0xF0   0x2802             CMP      R0,#+2
+   \       0xF2   0xDB02             BLT.N    ??UpdateHandle_WriteProgram_10
+   \       0xF4   0x....             LDR.N    R0,??DataTable7_15
+   \       0xF6   0x.... 0x....      BL       Console_Out
+    158                              result.status = DUI_WRITE_CHECK_ERROR;
+   \                     ??UpdateHandle_WriteProgram_10: (+1)
+   \       0xFA   0xF244 0x0005      MOVW     R0,#+16389
+   \       0xFE   0xF8AD 0x0000      STRH     R0,[SP, #+0]
+   \      0x102   0xE022             B.N      ??UpdateHandle_WriteProgram_9
+    159                          }
+    160                      }
+    161                      else
+    162                      {
+    163                          result.status = DUI_WRITE_FAILED;
+   \                     ??UpdateHandle_WriteProgram_6: (+1)
+   \      0x104   0xF244 0x0004      MOVW     R0,#+16388
+   \      0x108   0xF8AD 0x0000      STRH     R0,[SP, #+0]
+    164                          TRACE_ERROR("\n write failed.");
+   \      0x10C   0x....             LDR.N    R0,??DataTable7_6
+   \      0x10E   0x7800             LDRB     R0,[R0, #+0]
+   \      0x110   0x2802             CMP      R0,#+2
+   \      0x112   0xDB1A             BLT.N    ??UpdateHandle_WriteProgram_9
+   \      0x114   0x....             LDR.N    R0,??DataTable7_16
+   \      0x116   0x.... 0x....      BL       Console_Out
+   \      0x11A   0xE016             B.N      ??UpdateHandle_WriteProgram_9
+    165                      }
+    166                  }
+    167                  else
+    168                  {
+    169                      TRACE_ERROR("\n Wrong data length.");
+   \                     ??UpdateHandle_WriteProgram_1: (+1)
+   \      0x11C   0x....             LDR.N    R0,??DataTable7_6
+   \      0x11E   0x7800             LDRB     R0,[R0, #+0]
+   \      0x120   0x2802             CMP      R0,#+2
+   \      0x122   0xDB02             BLT.N    ??UpdateHandle_WriteProgram_11
+   \      0x124   0x....             LDR.N    R0,??DataTable7_17
+   \      0x126   0x.... 0x....      BL       Console_Out
+    170                      result.status = DUI_WRITE_SIZE_ERROR;
+   \                     ??UpdateHandle_WriteProgram_11: (+1)
+   \      0x12A   0xF244 0x0008      MOVW     R0,#+16392
+   \      0x12E   0xF8AD 0x0000      STRH     R0,[SP, #+0]
+   \      0x132   0xE00A             B.N      ??UpdateHandle_WriteProgram_9
+    171                  }
+    172              }
+    173              else
+    174              {
+    175                  TRACE_ERROR("\n seq error.");
+   \                     ??UpdateHandle_WriteProgram_0: (+1)
+   \      0x134   0x....             LDR.N    R0,??DataTable7_6
+   \      0x136   0x7800             LDRB     R0,[R0, #+0]
+   \      0x138   0x2802             CMP      R0,#+2
+   \      0x13A   0xDB02             BLT.N    ??UpdateHandle_WriteProgram_12
+   \      0x13C   0x....             LDR.N    R0,??DataTable7_18
+   \      0x13E   0x.... 0x....      BL       Console_Out
+    176                  result.status = DUI_WRITE_SEQ_ERROR;
+   \                     ??UpdateHandle_WriteProgram_12: (+1)
+   \      0x142   0xF244 0x0009      MOVW     R0,#+16393
+   \      0x146   0xF8AD 0x0000      STRH     R0,[SP, #+0]
+    177              }
+    178              result.seq = s_seq;
+   \                     ??UpdateHandle_WriteProgram_9: (+1)
+   \      0x14A   0x8838             LDRH     R0,[R7, #+0]
+   \      0x14C   0xF8AD 0x0002      STRH     R0,[SP, #+2]
+    179          
+    180              return result;
+   \      0x150   0x9800             LDR      R0,[SP, #+0]
+   \                     ??UpdateHandle_WriteProgram_5: (+1)
+   \      0x152   0xE8BD 0x8FFE      POP      {R1-R11,PC}      ;; return
+    181          }
+    182          
+    183          
+
+   \                                 In section .text, align 2, keep-with-next
+    184          Bool UpdateHandle_CheckIntegrity(Uint16 checksum)
+    185          {
+   \                     UpdateHandle_CheckIntegrity: (+1)
+   \        0x0   0xE92D 0x43F8      PUSH     {R3-R9,LR}
+   \        0x4   0x0004             MOVS     R4,R0
+    186              Bool ret = TRUE;
+   \        0x6   0x2501             MOVS     R5,#+1
+    187              Uint16 crc16 = 0;
+   \        0x8   0x2600             MOVS     R6,#+0
+    188          
+    189              if (0 != checksum && 0 != s_offsetAddr)
+   \        0xA   0x0020             MOVS     R0,R4
+   \        0xC   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \        0xE   0x2800             CMP      R0,#+0
+   \       0x10   0xD034             BEQ.N    ??UpdateHandle_CheckIntegrity_0
+   \       0x12   0x....             LDR.N    R7,??DataTable7_4
+   \       0x14   0x6838             LDR      R0,[R7, #+0]
+   \       0x16   0x2800             CMP      R0,#+0
+   \       0x18   0xD030             BEQ.N    ??UpdateHandle_CheckIntegrity_0
+    190              {
+    191                  Uint32 offset = 4;
+   \       0x1A   0xF05F 0x0804      MOVS     R8,#+4
+    192          
+    193                  crc16 = MessageDigest_Crc16Ccitt(crc16, (Uint8 *) &s_fileHead, 4);
+   \       0x1E   0x2204             MOVS     R2,#+4
+   \       0x20   0x....             LDR.N    R1,??DataTable7_10
+   \       0x22   0x0030             MOVS     R0,R6
+   \       0x24   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x26   0x.... 0x....      BL       MessageDigest_Crc16Ccitt
+   \       0x2A   0x4681             MOV      R9,R0
+    194                  //当前写入程序比一片数据大
+    195                  if (s_offsetAddr > MAX_FRAGMENT_SIZE)
+   \       0x2C   0x6838             LDR      R0,[R7, #+0]
+   \       0x2E   0x28C1             CMP      R0,#+193
+   \       0x30   0xD313             BCC.N    ??UpdateHandle_CheckIntegrity_1
+    196                  {
+    197                      //如果当前的偏移地址读取的程序还够一片数据，则按片大小读取
+    198                      for (; offset < (s_offsetAddr - MAX_FRAGMENT_SIZE); offset +=
+   \                     ??UpdateHandle_CheckIntegrity_2: (+1)
+   \       0x32   0x6838             LDR      R0,[R7, #+0]
+   \       0x34   0x38C0             SUBS     R0,R0,#+192
+   \       0x36   0x4580             CMP      R8,R0
+   \       0x38   0xD20F             BCS.N    ??UpdateHandle_CheckIntegrity_1
+    199                              MAX_FRAGMENT_SIZE)
+    200                      {
+    201                          UpdateDriver_Read(offset, MAX_FRAGMENT_SIZE, buffer);
+   \       0x3A   0x....             LDR.N    R6,??DataTable7_13
+   \       0x3C   0x0032             MOVS     R2,R6
+   \       0x3E   0x21C0             MOVS     R1,#+192
+   \       0x40   0x4640             MOV      R0,R8
+   \       0x42   0x.... 0x....      BL       UpdateDriver_Read
+    202                          crc16 = MessageDigest_Crc16Ccitt(crc16, buffer,
+    203                                  MAX_FRAGMENT_SIZE);
+   \       0x46   0x22C0             MOVS     R2,#+192
+   \       0x48   0x0031             MOVS     R1,R6
+   \       0x4A   0x4648             MOV      R0,R9
+   \       0x4C   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x4E   0x.... 0x....      BL       MessageDigest_Crc16Ccitt
+   \       0x52   0x4681             MOV      R9,R0
+    204                      }
+   \       0x54   0xF118 0x08C0      ADDS     R8,R8,#+192
+   \       0x58   0xE7EB             B.N      ??UpdateHandle_CheckIntegrity_2
+    205                  }
+    206          
+    207                  UpdateDriver_Read(offset, s_offsetAddr - offset, buffer);
+   \                     ??UpdateHandle_CheckIntegrity_1: (+1)
+   \       0x5A   0x....             LDR.N    R6,??DataTable7_13
+   \       0x5C   0x0032             MOVS     R2,R6
+   \       0x5E   0x6839             LDR      R1,[R7, #+0]
+   \       0x60   0xEBB1 0x0108      SUBS     R1,R1,R8
+   \       0x64   0x4640             MOV      R0,R8
+   \       0x66   0x.... 0x....      BL       UpdateDriver_Read
+    208                  crc16 = MessageDigest_Crc16Ccitt(crc16, buffer, s_offsetAddr - offset);
+   \       0x6A   0x683A             LDR      R2,[R7, #+0]
+   \       0x6C   0xEBB2 0x0208      SUBS     R2,R2,R8
+   \       0x70   0x0031             MOVS     R1,R6
+   \       0x72   0x4648             MOV      R0,R9
+   \       0x74   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x76   0x.... 0x....      BL       MessageDigest_Crc16Ccitt
+   \       0x7A   0x0006             MOVS     R6,R0
+    209              }
+    210          
+    211              if (0 == checksum || crc16 == checksum)
+   \                     ??UpdateHandle_CheckIntegrity_0: (+1)
+   \       0x7C   0x0020             MOVS     R0,R4
+   \       0x7E   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x80   0x2800             CMP      R0,#+0
+   \       0x82   0xD005             BEQ.N    ??UpdateHandle_CheckIntegrity_3
+   \       0x84   0x0030             MOVS     R0,R6
+   \       0x86   0x0021             MOVS     R1,R4
+   \       0x88   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x8A   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0x8C   0x4288             CMP      R0,R1
+   \       0x8E   0xD105             BNE.N    ??UpdateHandle_CheckIntegrity_4
+    212              {
+    213                  UpdateDriver_Write(0, 4, (Uint8 *) &s_fileHead);
+   \                     ??UpdateHandle_CheckIntegrity_3: (+1)
+   \       0x90   0x....             LDR.N    R2,??DataTable7_10
+   \       0x92   0x2104             MOVS     R1,#+4
+   \       0x94   0x2000             MOVS     R0,#+0
+   \       0x96   0x.... 0x....      BL       UpdateDriver_Write
+   \       0x9A   0xE012             B.N      ??UpdateHandle_CheckIntegrity_5
+    214              }
+    215              else
+    216              {
+    217                  TRACE_ERROR("\n checksum = %d crc16 = %d.", checksum, crc16);
+   \                     ??UpdateHandle_CheckIntegrity_4: (+1)
+   \       0x9C   0x....             LDR.N    R7,??DataTable7_6
+   \       0x9E   0x7838             LDRB     R0,[R7, #+0]
+   \       0xA0   0x2802             CMP      R0,#+2
+   \       0xA2   0xDB06             BLT.N    ??UpdateHandle_CheckIntegrity_6
+   \       0xA4   0x0032             MOVS     R2,R6
+   \       0xA6   0xB292             UXTH     R2,R2            ;; ZeroExt  R2,R2,#+16,#+16
+   \       0xA8   0x0021             MOVS     R1,R4
+   \       0xAA   0xB289             UXTH     R1,R1            ;; ZeroExt  R1,R1,#+16,#+16
+   \       0xAC   0x....             LDR.N    R0,??DataTable7_19
+   \       0xAE   0x.... 0x....      BL       Console_Out
+    218                  TRACE_ERROR("\n Program integrity check failed.");
+   \                     ??UpdateHandle_CheckIntegrity_6: (+1)
+   \       0xB2   0x7838             LDRB     R0,[R7, #+0]
+   \       0xB4   0x2802             CMP      R0,#+2
+   \       0xB6   0xDB02             BLT.N    ??UpdateHandle_CheckIntegrity_7
+   \       0xB8   0x....             LDR.N    R0,??DataTable7_20
+   \       0xBA   0x.... 0x....      BL       Console_Out
+    219                  ret = FALSE;
+   \                     ??UpdateHandle_CheckIntegrity_7: (+1)
+   \       0xBE   0x2000             MOVS     R0,#+0
+   \       0xC0   0x0005             MOVS     R5,R0
+    220              }
+    221              s_offsetAddr = 0;
+   \                     ??UpdateHandle_CheckIntegrity_5: (+1)
+   \       0xC2   0x2000             MOVS     R0,#+0
+   \       0xC4   0x....             LDR.N    R1,??DataTable7_4
+   \       0xC6   0x6008             STR      R0,[R1, #+0]
+    222              s_seq = 0;
+   \       0xC8   0x2000             MOVS     R0,#+0
+   \       0xCA   0x....             LDR.N    R1,??DataTable7_5
+   \       0xCC   0x8008             STRH     R0,[R1, #+0]
+    223              return ret;
+   \       0xCE   0x0028             MOVS     R0,R5
+   \       0xD0   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0xD2   0xE8BD 0x83F2      POP      {R1,R4-R9,PC}    ;; return
+    224          }
+    225          #ifdef _CS_APP
+    226          
+    227          void UpdateHandle_EnterUpdater(void)
+    228          {
+    229              UpdateDriver_JumpToUpdater();
+    230          }
+    231          
+    232          #else
+    233          
+
+   \                                 In section .text, align 2, keep-with-next
+    234          void UpdateHandle_EnterApplication(void)
+    235          {
+   \                     UpdateHandle_EnterApplication: (+1)
+   \        0x0   0xB580             PUSH     {R7,LR}
+    236              UpdateDriver_JumpToApplication();
+   \        0x2   0x.... 0x....      BL       UpdateDriver_JumpToApplication
+    237          }
+   \        0x6   0xBD01             POP      {R0,PC}          ;; return
+    238          
+    239          #endif
+    240          
+
+   \                                 In section .text, align 2, keep-with-next
+    241          DeviceRunMode UpdateHandle_GetRunMode(void)
+    242          {
+    243              return s_runMode;
+   \                     UpdateHandle_GetRunMode: (+1)
+   \        0x0   0x....             LDR.N    R0,??DataTable7_21
+   \        0x2   0xF990 0x0000      LDRSB    R0,[R0, #+0]
+   \        0x6   0x4770             BX       LR               ;; return
+    244          }
+    245          
+
+   \                                 In section .text, align 2, keep-with-next
+    246          Uint16 UpdateHandle_GetMaxFragmentSize(void)
+    247          {
+    248              s_offsetAddr = 0;
+   \                     UpdateHandle_GetMaxFragmentSize: (+1)
+   \        0x0   0x2000             MOVS     R0,#+0
+   \        0x2   0x....             LDR.N    R1,??DataTable7_4
+   \        0x4   0x6008             STR      R0,[R1, #+0]
+    249              return MAX_FRAGMENT_SIZE;
+   \        0x6   0x20C0             MOVS     R0,#+192
+   \        0x8   0x4770             BX       LR               ;; return
+    250          }
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7:
+   \        0x0   0x....'....        DC32     s_eraseHandle
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_1:
+   \        0x0   0x....'....        DC32     ?_0
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_2:
+   \        0x0   0x....'....        DC32     s_isSendEvent
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_3:
+   \        0x0   0x....'....        DC32     s_eraseStatus
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_4:
+   \        0x0   0x....'....        DC32     s_offsetAddr
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_5:
+   \        0x0   0x....'....        DC32     s_seq
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_6:
+   \        0x0   0x....'....        DC32     g_traceLevel
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_7:
+   \        0x0   0x....'....        DC32     ?_1
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_8:
+   \        0x0   0x....'....        DC32     ?_2
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_9:
+   \        0x0   0x....'....        DC32     ?_3
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_10:
+   \        0x0   0x....'....        DC32     s_fileHead
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_11:
+   \        0x0   0x....'....        DC32     ?_4
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_12:
+   \        0x0   0x....'....        DC32     ?_5
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_13:
+   \        0x0   0x....'....        DC32     buffer
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_14:
+   \        0x0   0x....'....        DC32     ?_6
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_15:
+   \        0x0   0x....'....        DC32     ?_7
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_16:
+   \        0x0   0x....'....        DC32     ?_8
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_17:
+   \        0x0   0x....'....        DC32     ?_9
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_18:
+   \        0x0   0x....'....        DC32     ?_10
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_19:
+   \        0x0   0x....'....        DC32     ?_11
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_20:
+   \        0x0   0x....'....        DC32     ?_12
+
+   \                                 In section .text, align 4, keep-with-next
+   \                     ??DataTable7_21:
+   \        0x0   0x....'....        DC32     s_runMode
+
+   \                                 In section .rodata, align 4
+   \                     ?_0:
+   \        0x0   0x45 0x72          DC8 "EraseTask"
+   \              0x61 0x73    
+   \              0x65 0x54    
+   \              0x61 0x73    
+   \              0x6B 0x00    
+   \        0xA   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_1:
+   \        0x0   0x0A 0x20          DC8 "\012 Erase result %d"
+   \              0x45 0x72    
+   \              0x61 0x73    
+   \              0x65 0x20    
+   \              0x72 0x65    
+   \              0x73 0x75    
+   \              0x6C 0x74    
+   \              0x20 0x25    
+   \              0x64 0x00    
+   \       0x12   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_2:
+   \        0x0   0x0A 0x20          DC8 "\012 StartAcquirer Erase"
+   \              0x53 0x74    
+   \              0x61 0x72    
+   \              0x74 0x41    
+   \              0x63 0x71    
+   \              0x75 0x69    
+   \              0x72 0x65    
+   \              0x72 0x20    
+   \              0x45 0x72    
+   \              0x61 0x73    
+   \              0x65 0x00    
+   \       0x16   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_3:
+   \        0x0   0x0A 0x20          DC8 "\012 Erase is busy"
+   \              0x45 0x72    
+   \              0x61 0x73    
+   \              0x65 0x20    
+   \              0x69 0x73    
+   \              0x20 0x62    
+   \              0x75 0x73    
+   \              0x79 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_4:
+   \        0x0   0x0A 0x20          DC8 "\012 0x%x"
+   \              0x30 0x78    
+   \              0x25 0x78    
+   \              0x00         
+   \        0x7   0x00               DC8 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_5:
+   \        0x0   0x0A 0x20          DC8 "\012 length < 4 Wrong data length."
+   \              0x6C 0x65    
+   \              0x6E 0x67    
+   \              0x74 0x68    
+   \              0x20 0x3C    
+   \              0x20 0x34    
+   \              0x20 0x57    
+   \              0x72 0x6F    
+   \              0x6E 0x67    
+   \              0x20 0x64    
+   \              0x61 0x74    
+   \              0x61 0x20    
+   \              0x6C 0x65    
+   \              0x6E 0x67    
+   \              0x74 0x68    
+   \              0x2E 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_6:
+   \        0x0   0x0A 0x20          DC8 "\012 new s_offsetAddr: 0x%x, length = %d, seq = %d"
+   \              0x6E 0x65    
+   \              0x77 0x20    
+   \              0x73 0x5F    
+   \              0x6F 0x66    
+   \              0x66 0x73    
+   \              0x65 0x74    
+   \              0x41 0x64    
+   \              0x64 0x72    
+   \              0x3A 0x20    
+   \              0x30 0x78    
+   \              0x25 0x78    
+   \              0x2C 0x20    
+   \              0x6C 0x65    
+   \              0x6E 0x67    
+   \              0x74 0x68    
+   \              0x20 0x3D    
+   \              0x20 0x25    
+   \              0x64 0x2C    
+   \              0x20 0x73    
+   \              0x65 0x71    
+   \              0x20 0x3D    
+   \              0x20 0x25    
+   \              0x64 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_7:
+   \        0x0   0x0A 0x20          DC8 0AH, 20H, 57H, 72H, 69H, 74H, 65H, 20H
+   \              0x57 0x72    
+   \              0x69 0x74    
+   \              0x65 0x20    
+   \        0x8   0x63 0x68          DC8 63H, 68H, 65H, 63H, 6BH, 20H, 65H, 72H
+   \              0x65 0x63    
+   \              0x6B 0x20    
+   \              0x65 0x72    
+   \       0x10   0x72 0x6F          DC8 72H, 6FH, 72H, 2CH, 20H, 74H, 68H, 65H
+   \              0x72 0x2C    
+   \              0x20 0x74    
+   \              0x68 0x65    
+   \       0x18   0x20 0x72          DC8 20H, 72H, 65H, 73H, 75H, 6CH, 74H, 20H
+   \              0x65 0x73    
+   \              0x75 0x6C    
+   \              0x74 0x20    
+   \       0x20   0x69 0x73          DC8 69H, 73H, 20H, 6EH, 6FH, 74H, 20H, 63H
+   \              0x20 0x6E    
+   \              0x6F 0x74    
+   \              0x20 0x63    
+   \       0x28   0x6F 0x6E          DC8 6FH, 6EH, 73H, 69H, 73H, 74H, 65H, 6EH
+   \              0x73 0x69    
+   \              0x73 0x74    
+   \              0x65 0x6E    
+   \       0x30   0x74 0x20          DC8 74H, 20H, 77H, 69H, 74H, 68H, 20H, 65H
+   \              0x77 0x69    
+   \              0x74 0x68    
+   \              0x20 0x65    
+   \       0x38   0x78 0x70          DC8 78H, 70H, 65H, 63H, 74H, 61H, 74H, 69H
+   \              0x65 0x63    
+   \              0x74 0x61    
+   \              0x74 0x69    
+   \       0x40   0x6F 0x6E          DC8 6FH, 6EH, 73H, 20H, 2EH, 0
+   \              0x73 0x20    
+   \              0x2E 0x00    
+   \       0x46   0x00 0x00          DC8 0, 0
+
+   \                                 In section .rodata, align 4
+   \                     ?_8:
+   \        0x0   0x0A 0x20          DC8 "\012 write failed."
+   \              0x77 0x72    
+   \              0x69 0x74    
+   \              0x65 0x20    
+   \              0x66 0x61    
+   \              0x69 0x6C    
+   \              0x65 0x64    
+   \              0x2E 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_9:
+   \        0x0   0x0A 0x20          DC8 "\012 Wrong data length."
+   \              0x57 0x72    
+   \              0x6F 0x6E    
+   \              0x67 0x20    
+   \              0x64 0x61    
+   \              0x74 0x61    
+   \              0x20 0x6C    
+   \              0x65 0x6E    
+   \              0x67 0x74    
+   \              0x68 0x2E    
+   \              0x00         
+   \       0x15   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_10:
+   \        0x0   0x0A 0x20          DC8 "\012 seq error."
+   \              0x73 0x65    
+   \              0x71 0x20    
+   \              0x65 0x72    
+   \              0x72 0x6F    
+   \              0x72 0x2E    
+   \              0x00         
+   \        0xD   0x00 0x00          DC8 0, 0, 0
+   \              0x00         
+
+   \                                 In section .rodata, align 4
+   \                     ?_11:
+   \        0x0   0x0A 0x20          DC8 "\012 checksum = %d crc16 = %d."
+   \              0x63 0x68    
+   \              0x65 0x63    
+   \              0x6B 0x73    
+   \              0x75 0x6D    
+   \              0x20 0x3D    
+   \              0x20 0x25    
+   \              0x64 0x20    
+   \              0x63 0x72    
+   \              0x63 0x31    
+   \              0x36 0x20    
+   \              0x3D 0x20    
+   \              0x25 0x64    
+   \              0x2E 0x00    
+
+   \                                 In section .rodata, align 4
+   \                     ?_12:
+   \        0x0   0x0A 0x20          DC8 "\012 Program integrity check failed."
+   \              0x50 0x72    
+   \              0x6F 0x67    
+   \              0x72 0x61    
+   \              0x6D 0x20    
+   \              0x69 0x6E    
+   \              0x74 0x65    
+   \              0x67 0x72    
+   \              0x69 0x74    
+   \              0x79 0x20    
+   \              0x63 0x68    
+   \              0x65 0x63    
+   \              0x6B 0x20    
+   \              0x66 0x61    
+   \              0x69 0x6C    
+   \              0x65 0x64    
+   \              0x2E 0x00    
+   \       0x22   0x00 0x00          DC8 0, 0
+    251          
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+      32   UpdateHandle_CheckIntegrity
+        32   -> Console_Out
+        32   -> MessageDigest_Crc16Ccitt
+        32   -> UpdateDriver_Read
+        32   -> UpdateDriver_Write
+       8   UpdateHandle_EnterApplication
+         8   -> UpdateDriver_JumpToApplication
+      16   UpdateHandle_EraseTask
+        16   -> Console_Out
+        16   -> DncpStack_SendEvent
+        16   -> System_Delay
+        16   -> UpdateDriver_Erase
+        16   -> vTaskSuspend
+       0   UpdateHandle_GetMaxFragmentSize
+       0   UpdateHandle_GetRunMode
+      24   UpdateHandle_Init
+        24   -> xTaskGenericCreate
+       0   UpdateHandle_SendEventOpen
+       8   UpdateHandle_StartErase
+         8   -> Console_Out
+         8   -> vTaskResume
+      48   UpdateHandle_WriteProgram
+        48   -> Console_Out
+        48   -> UpdateDriver_Read
+        48   -> UpdateDriver_Write
+        48   -> __aeabi_memcpy
+        48   -> memcmp
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+       4  ??DataTable7
+       4  ??DataTable7_1
+       4  ??DataTable7_10
+       4  ??DataTable7_11
+       4  ??DataTable7_12
+       4  ??DataTable7_13
+       4  ??DataTable7_14
+       4  ??DataTable7_15
+       4  ??DataTable7_16
+       4  ??DataTable7_17
+       4  ??DataTable7_18
+       4  ??DataTable7_19
+       4  ??DataTable7_2
+       4  ??DataTable7_20
+       4  ??DataTable7_21
+       4  ??DataTable7_3
+       4  ??DataTable7_4
+       4  ??DataTable7_5
+       4  ??DataTable7_6
+       4  ??DataTable7_7
+       4  ??DataTable7_8
+       4  ??DataTable7_9
+      12  ?_0
+      20  ?_1
+      16  ?_10
+      28  ?_11
+      36  ?_12
+      24  ?_2
+      16  ?_3
+       8  ?_4
+      32  ?_5
+      48  ?_6
+      72  ?_7
+      16  ?_8
+      24  ?_9
+     214  UpdateHandle_CheckIntegrity
+       8  UpdateHandle_EnterApplication
+     122  UpdateHandle_EraseTask
+      10  UpdateHandle_GetMaxFragmentSize
+       8  UpdateHandle_GetRunMode
+      40  UpdateHandle_Init
+      10  UpdateHandle_SendEventOpen
+      64  UpdateHandle_StartErase
+     342  UpdateHandle_WriteProgram
+     192  buffer
+       4  s_eraseHandle
+       1  s_eraseStatus
+       4  s_fileHead
+       1  s_isSendEvent
+       4  s_offsetAddr
+       1  s_runMode
+       2  s_seq
+
+ 
+ 208 bytes in section .bss
+   1 byte  in section .data
+ 352 bytes in section .rodata
+ 906 bytes in section .text
+ 
+ 906 bytes of CODE  memory
+ 352 bytes of CONST memory
+ 209 bytes of DATA  memory
+
+Errors: none
+Warnings: none

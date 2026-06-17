@@ -1,0 +1,663 @@
+###############################################################################
+#
+# IAR ANSI C/C++ Compiler V8.30.1.114/W32 for ARM         17/Jun/2026  09:38:12
+# Copyright 1999-2018 IAR Systems AB.
+#
+#    Cpu mode     =  thumb
+#    Endian       =  little
+#    Source file  =  
+#        .\..\..\..\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_hash_sha1.c
+#    Command line =  
+#        --silent -I. -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/CMSIS/STM32F4xx/Include
+#        -I../../../IAR/STM32F4_DSP_StdPeriph/STM32F4xx_StdPeriph_Driver/inc
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench 8.1/arm/inc"
+#        "-Ic:/Program Files (x86)/IAR Systems/Embedded Workbench
+#        8.1/arm/inc/c" -IFreeRTOS/include -IFreeRTOS/portable/IAR/ARM_CM4F
+#        -ISrc -IeCek -ISrc/CmdLine -ISrc/DncpStack -ISrc/DeviceUpdate
+#        -ISrc/Driver -ISrc/Manufacture -ISrc/LuipApi "-Ic:/Program Files
+#        (x86)/IAR Systems/Embedded Workbench 8.1/arm/lib"
+#        -DUSE_STDPERIPH_DRIVER=1 -DSTM32F427_437xx=1 -D_CS_DEBUG
+#        -D_CS_TRACE_LEVEL=7 -Dbool=char -DSTM32F427xx --cpu=Cortex-M4
+#        --fpu=VFPv4_sp --thumb --dlib_config DLib_Config_Normal.h
+#        --endian=little -e -On --no_cse --no_unroll --no_inline
+#        --no_code_motion --no_tbaa --no_clustering --no_scheduling --debug
+#        -lCN
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_hash_sha1.lst
+#        --dependencies=m + -o
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_hash_sha1.o
+#        .\..\..\..\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_hash_sha1.c
+#    Locale       =  C
+#    List file    =  
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_hash_sha1.lst
+#    Object file  =  
+#        .\build\Debug\.obj\__\__\__\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_hash_sha1.o
+#
+###############################################################################
+
+d:\liwenqin\IAR\STM32F4_DSP_StdPeriph\STM32F4xx_StdPeriph_Driver\src\stm32f4xx_hash_sha1.c
+      1          /**
+      2            ******************************************************************************
+      3            * @file    stm32f4xx_hash_sha1.c
+      4            * @author  MCD Application Team
+      5            * @version V1.8.0
+      6            * @date    04-November-2016
+      7            * @brief   This file provides high level functions to compute the HASH SHA1 and
+      8            *          HMAC SHA1 Digest of an input message.
+      9            *          It uses the stm32f4xx_hash.c/.h drivers to access the STM32F4xx HASH
+     10            *          peripheral.
+     11            *
+     12          @verbatim
+     13           ===================================================================
+     14                           ##### How to use this driver #####
+     15           ===================================================================
+     16           [..]
+     17             (#) Enable The HASH controller clock using 
+     18                 RCC_AHB2PeriphClockCmd(RCC_AHB2Periph_HASH, ENABLE); function.
+     19            
+     20             (#) Calculate the HASH SHA1 Digest using HASH_SHA1() function.
+     21            
+     22             (#) Calculate the HMAC SHA1 Digest using HMAC_SHA1() function.
+     23            
+     24          @endverbatim
+     25            *
+     26            ******************************************************************************
+     27            * @attention
+     28            *
+     29            * <h2><center>&copy; COPYRIGHT 2016 STMicroelectronics</center></h2>
+     30            *
+     31            * Licensed under MCD-ST Liberty SW License Agreement V2, (the "License");
+     32            * You may not use this file except in compliance with the License.
+     33            * You may obtain a copy of the License at:
+     34            *
+     35            *        http://www.st.com/software_license_agreement_liberty_v2
+     36            *
+     37            * Unless required by applicable law or agreed to in writing, software 
+     38            * distributed under the License is distributed on an "AS IS" BASIS, 
+     39            * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+     40            * See the License for the specific language governing permissions and
+     41            * limitations under the License.
+     42            *
+     43            ******************************************************************************
+     44            */
+     45          
+     46          /* Includes ------------------------------------------------------------------*/
+     47          #include "stm32f4xx_hash.h"
+     48          
+     49          /** @addtogroup STM32F4xx_StdPeriph_Driver
+     50            * @{
+     51            */
+     52          
+     53          /** @defgroup HASH 
+     54            * @brief HASH driver modules
+     55            * @{
+     56            */
+     57          
+     58          /* Private typedef -----------------------------------------------------------*/
+     59          /* Private define ------------------------------------------------------------*/
+     60          #define SHA1BUSY_TIMEOUT    ((uint32_t) 0x00010000)
+     61          
+     62          /* Private macro -------------------------------------------------------------*/
+     63          /* Private variables ---------------------------------------------------------*/
+     64          /* Private function prototypes -----------------------------------------------*/
+     65          /* Private functions ---------------------------------------------------------*/
+     66          
+     67          /** @defgroup HASH_Private_Functions
+     68            * @{
+     69            */ 
+     70          
+     71          /** @defgroup HASH_Group6 High Level SHA1 functions
+     72           *  @brief   High Level SHA1 Hash and HMAC functions 
+     73           *
+     74          @verbatim   
+     75           ===============================================================================
+     76                         ##### High Level SHA1 Hash and HMAC functions #####
+     77           ===============================================================================
+     78          
+     79          
+     80          @endverbatim
+     81            * @{
+     82            */
+     83          
+     84          /**
+     85            * @brief  Compute the HASH SHA1 digest.
+     86            * @param  Input: pointer to the Input buffer to be treated.
+     87            * @param  Ilen: length of the Input buffer.
+     88            * @param  Output: the returned digest
+     89            * @retval An ErrorStatus enumeration value:
+     90            *          - SUCCESS: digest computation done
+     91            *          - ERROR: digest computation failed
+     92            */
+
+   \                                 In section .text, align 2, keep-with-next
+     93          ErrorStatus HASH_SHA1(uint8_t *Input, uint32_t Ilen, uint8_t Output[20])
+     94          {
+   \                     HASH_SHA1: (+1)
+   \        0x0   0xE92D 0x4FF0      PUSH     {R4-R11,LR}
+   \        0x4   0xB08F             SUB      SP,SP,#+60
+   \        0x6   0x0005             MOVS     R5,R0
+   \        0x8   0x000E             MOVS     R6,R1
+   \        0xA   0x0017             MOVS     R7,R2
+     95            HASH_InitTypeDef SHA1_HASH_InitStructure;
+     96            HASH_MsgDigest SHA1_MessageDigest;
+     97            __IO uint16_t nbvalidbitsdata = 0;
+   \        0xC   0x2000             MOVS     R0,#+0
+   \        0xE   0xF8AD 0x0000      STRH     R0,[SP, #+0]
+     98            uint32_t i = 0;
+   \       0x12   0x2000             MOVS     R0,#+0
+   \       0x14   0x9002             STR      R0,[SP, #+8]
+     99            __IO uint32_t counter = 0;
+   \       0x16   0x2000             MOVS     R0,#+0
+   \       0x18   0x9001             STR      R0,[SP, #+4]
+    100            uint32_t busystatus = 0;
+   \       0x1A   0x2400             MOVS     R4,#+0
+    101            ErrorStatus status = SUCCESS;
+   \       0x1C   0xF05F 0x0801      MOVS     R8,#+1
+    102            uint32_t inputaddr  = (uint32_t)Input;
+   \       0x20   0x46AA             MOV      R10,R5
+    103            uint32_t outputaddr = (uint32_t)Output;
+   \       0x22   0x46B9             MOV      R9,R7
+    104          
+    105            /* Number of valid bits in last word of the Input data */
+    106            nbvalidbitsdata = 8 * (Ilen % 4);
+   \       0x24   0xF016 0x0003      ANDS     R0,R6,#0x3
+   \       0x28   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x2A   0x00C0             LSLS     R0,R0,#+3
+   \       0x2C   0xF8AD 0x0000      STRH     R0,[SP, #+0]
+    107          
+    108            /* HASH peripheral initialization */
+    109            HASH_DeInit();
+   \       0x30   0x.... 0x....      BL       HASH_DeInit
+    110          
+    111            /* HASH Configuration */
+    112            SHA1_HASH_InitStructure.HASH_AlgoSelection = HASH_AlgoSelection_SHA1;
+   \       0x34   0x2000             MOVS     R0,#+0
+   \       0x36   0x9003             STR      R0,[SP, #+12]
+    113            SHA1_HASH_InitStructure.HASH_AlgoMode = HASH_AlgoMode_HASH;
+   \       0x38   0x2000             MOVS     R0,#+0
+   \       0x3A   0x9004             STR      R0,[SP, #+16]
+    114            SHA1_HASH_InitStructure.HASH_DataType = HASH_DataType_8b;
+   \       0x3C   0x2020             MOVS     R0,#+32
+   \       0x3E   0x9005             STR      R0,[SP, #+20]
+    115            HASH_Init(&SHA1_HASH_InitStructure);
+   \       0x40   0xA803             ADD      R0,SP,#+12
+   \       0x42   0x.... 0x....      BL       HASH_Init
+    116          
+    117            /* Configure the number of valid bits in last word of the data */
+    118            HASH_SetLastWordValidBitsNbr(nbvalidbitsdata);
+   \       0x46   0xF8BD 0x0000      LDRH     R0,[SP, #+0]
+   \       0x4A   0x.... 0x....      BL       HASH_SetLastWordValidBitsNbr
+    119          
+    120            /* Write the Input block in the IN FIFO */
+    121            for(i=0; i<Ilen; i+=4)
+   \       0x4E   0xF05F 0x0B00      MOVS     R11,#+0
+   \                     ??HASH_SHA1_0: (+1)
+   \       0x52   0x45B3             CMP      R11,R6
+   \       0x54   0xD208             BCS.N    ??HASH_SHA1_1
+    122            {
+    123              HASH_DataIn(*(uint32_t*)inputaddr);
+   \       0x56   0xF8DA 0x0000      LDR      R0,[R10, #+0]
+   \       0x5A   0x.... 0x....      BL       HASH_DataIn
+    124              inputaddr+=4;
+   \       0x5E   0xF11A 0x0A04      ADDS     R10,R10,#+4
+    125            }
+   \       0x62   0xF11B 0x0B04      ADDS     R11,R11,#+4
+   \       0x66   0xE7F4             B.N      ??HASH_SHA1_0
+    126          
+    127            /* Start the HASH processor */
+    128            HASH_StartDigest();
+   \                     ??HASH_SHA1_1: (+1)
+   \       0x68   0x.... 0x....      BL       HASH_StartDigest
+    129          
+    130            /* wait until the Busy flag is RESET */
+    131            do
+    132            {
+    133              busystatus = HASH_GetFlagStatus(HASH_FLAG_BUSY);
+   \                     ??HASH_SHA1_2: (+1)
+   \       0x6C   0x2008             MOVS     R0,#+8
+   \       0x6E   0x.... 0x....      BL       HASH_GetFlagStatus
+   \       0x72   0x0004             MOVS     R4,R0
+    134              counter++;
+   \       0x74   0x9801             LDR      R0,[SP, #+4]
+   \       0x76   0x1C40             ADDS     R0,R0,#+1
+   \       0x78   0x9001             STR      R0,[SP, #+4]
+    135            }while ((counter != SHA1BUSY_TIMEOUT) && (busystatus != RESET));
+   \       0x7A   0x9801             LDR      R0,[SP, #+4]
+   \       0x7C   0xF5B0 0x3F80      CMP      R0,#+65536
+   \       0x80   0xD001             BEQ.N    ??HASH_SHA1_3
+   \       0x82   0x2C00             CMP      R4,#+0
+   \       0x84   0xD1F2             BNE.N    ??HASH_SHA1_2
+    136          
+    137            if (busystatus != RESET)
+   \                     ??HASH_SHA1_3: (+1)
+   \       0x86   0x2C00             CMP      R4,#+0
+   \       0x88   0xD002             BEQ.N    ??HASH_SHA1_4
+    138            {
+    139               status = ERROR;
+   \       0x8A   0x2000             MOVS     R0,#+0
+   \       0x8C   0x4680             MOV      R8,R0
+   \       0x8E   0xE01E             B.N      ??HASH_SHA1_5
+    140            }
+    141            else
+    142            {
+    143              /* Read the message digest */
+    144              HASH_GetDigest(&SHA1_MessageDigest);
+   \                     ??HASH_SHA1_4: (+1)
+   \       0x90   0xA807             ADD      R0,SP,#+28
+   \       0x92   0x.... 0x....      BL       HASH_GetDigest
+    145              *(uint32_t*)(outputaddr)  = __REV(SHA1_MessageDigest.Data[0]);
+   \       0x96   0x9807             LDR      R0,[SP, #+28]
+   \       0x98   0xBA00             REV      R0,R0
+   \       0x9A   0xF8C9 0x0000      STR      R0,[R9, #+0]
+    146              outputaddr+=4;
+   \       0x9E   0xF119 0x0904      ADDS     R9,R9,#+4
+    147              *(uint32_t*)(outputaddr)  = __REV(SHA1_MessageDigest.Data[1]);
+   \       0xA2   0x9808             LDR      R0,[SP, #+32]
+   \       0xA4   0xBA00             REV      R0,R0
+   \       0xA6   0xF8C9 0x0000      STR      R0,[R9, #+0]
+    148              outputaddr+=4;
+   \       0xAA   0xF119 0x0904      ADDS     R9,R9,#+4
+    149              *(uint32_t*)(outputaddr)  = __REV(SHA1_MessageDigest.Data[2]);
+   \       0xAE   0x9809             LDR      R0,[SP, #+36]
+   \       0xB0   0xBA00             REV      R0,R0
+   \       0xB2   0xF8C9 0x0000      STR      R0,[R9, #+0]
+    150              outputaddr+=4;
+   \       0xB6   0xF119 0x0904      ADDS     R9,R9,#+4
+    151              *(uint32_t*)(outputaddr)  = __REV(SHA1_MessageDigest.Data[3]);
+   \       0xBA   0x980A             LDR      R0,[SP, #+40]
+   \       0xBC   0xBA00             REV      R0,R0
+   \       0xBE   0xF8C9 0x0000      STR      R0,[R9, #+0]
+    152              outputaddr+=4;
+   \       0xC2   0xF119 0x0904      ADDS     R9,R9,#+4
+    153              *(uint32_t*)(outputaddr)  = __REV(SHA1_MessageDigest.Data[4]);
+   \       0xC6   0x980B             LDR      R0,[SP, #+44]
+   \       0xC8   0xBA00             REV      R0,R0
+   \       0xCA   0xF8C9 0x0000      STR      R0,[R9, #+0]
+    154            }
+    155            return status;
+   \                     ??HASH_SHA1_5: (+1)
+   \       0xCE   0x4640             MOV      R0,R8
+   \       0xD0   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \       0xD2   0xB00F             ADD      SP,SP,#+60
+   \       0xD4   0xE8BD 0x8FF0      POP      {R4-R11,PC}      ;; return
+    156          }
+    157          
+    158          /**
+    159            * @brief  Compute the HMAC SHA1 digest.
+    160            * @param  Key: pointer to the Key used for HMAC.
+    161            * @param  Keylen: length of the Key used for HMAC.  
+    162            * @param  Input: pointer to the Input buffer to be treated.
+    163            * @param  Ilen: length of the Input buffer.
+    164            * @param  Output: the returned digest
+    165            * @retval An ErrorStatus enumeration value:
+    166            *          - SUCCESS: digest computation done
+    167            *          - ERROR: digest computation failed
+    168            */
+
+   \                                 In section .text, align 2, keep-with-next
+    169          ErrorStatus HMAC_SHA1(uint8_t *Key, uint32_t Keylen, uint8_t *Input,
+    170                                uint32_t Ilen, uint8_t Output[20])
+    171          {
+   \                     HMAC_SHA1: (+1)
+   \        0x0   0xE92D 0x4FF5      PUSH     {R0,R2,R4-R11,LR}
+   \        0x4   0xB08F             SUB      SP,SP,#+60
+   \        0x6   0x000D             MOVS     R5,R1
+   \        0x8   0x001E             MOVS     R6,R3
+    172            HASH_InitTypeDef SHA1_HASH_InitStructure;
+    173            HASH_MsgDigest SHA1_MessageDigest;
+    174            __IO uint16_t nbvalidbitsdata = 0;
+   \        0xA   0x2000             MOVS     R0,#+0
+   \        0xC   0xF8AD 0x0006      STRH     R0,[SP, #+6]
+    175            __IO uint16_t nbvalidbitskey = 0;
+   \       0x10   0x2000             MOVS     R0,#+0
+   \       0x12   0xF8AD 0x0004      STRH     R0,[SP, #+4]
+    176            uint32_t i = 0;
+   \       0x16   0x2000             MOVS     R0,#+0
+   \       0x18   0x9006             STR      R0,[SP, #+24]
+    177            __IO uint32_t counter = 0;
+   \       0x1A   0x2000             MOVS     R0,#+0
+   \       0x1C   0x9000             STR      R0,[SP, #+0]
+    178            uint32_t busystatus = 0;
+   \       0x1E   0x2400             MOVS     R4,#+0
+    179            ErrorStatus status = SUCCESS;
+   \       0x20   0x2701             MOVS     R7,#+1
+    180            uint32_t keyaddr    = (uint32_t)Key;
+   \       0x22   0xF8DD 0xA03C      LDR      R10,[SP, #+60]
+    181            uint32_t inputaddr  = (uint32_t)Input;
+   \       0x26   0xF8DD 0x9040      LDR      R9,[SP, #+64]
+    182            uint32_t outputaddr = (uint32_t)Output;
+   \       0x2A   0xF8DD 0x8068      LDR      R8,[SP, #+104]
+    183          
+    184            /* Number of valid bits in last word of the Input data */
+    185            nbvalidbitsdata = 8 * (Ilen % 4);
+   \       0x2E   0xF016 0x0003      ANDS     R0,R6,#0x3
+   \       0x32   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x34   0x00C0             LSLS     R0,R0,#+3
+   \       0x36   0xF8AD 0x0006      STRH     R0,[SP, #+6]
+    186          
+    187            /* Number of valid bits in last word of the Key */
+    188            nbvalidbitskey = 8 * (Keylen % 4);
+   \       0x3A   0xF015 0x0003      ANDS     R0,R5,#0x3
+   \       0x3E   0xB280             UXTH     R0,R0            ;; ZeroExt  R0,R0,#+16,#+16
+   \       0x40   0x00C0             LSLS     R0,R0,#+3
+   \       0x42   0xF8AD 0x0004      STRH     R0,[SP, #+4]
+    189          
+    190            /* HASH peripheral initialization */
+    191            HASH_DeInit();
+   \       0x46   0x.... 0x....      BL       HASH_DeInit
+    192          
+    193            /* HASH Configuration */
+    194            SHA1_HASH_InitStructure.HASH_AlgoSelection = HASH_AlgoSelection_SHA1;
+   \       0x4A   0x2000             MOVS     R0,#+0
+   \       0x4C   0x9002             STR      R0,[SP, #+8]
+    195            SHA1_HASH_InitStructure.HASH_AlgoMode = HASH_AlgoMode_HMAC;
+   \       0x4E   0x2040             MOVS     R0,#+64
+   \       0x50   0x9003             STR      R0,[SP, #+12]
+    196            SHA1_HASH_InitStructure.HASH_DataType = HASH_DataType_8b;
+   \       0x52   0x2020             MOVS     R0,#+32
+   \       0x54   0x9004             STR      R0,[SP, #+16]
+    197            if(Keylen > 64)
+   \       0x56   0x2D41             CMP      R5,#+65
+   \       0x58   0xD303             BCC.N    ??HMAC_SHA1_0
+    198            {
+    199              /* HMAC long Key */
+    200              SHA1_HASH_InitStructure.HASH_HMACKeyType = HASH_HMACKeyType_LongKey;
+   \       0x5A   0xF45F 0x3080      MOVS     R0,#+65536
+   \       0x5E   0x9005             STR      R0,[SP, #+20]
+   \       0x60   0xE001             B.N      ??HMAC_SHA1_1
+    201            }
+    202            else
+    203            {
+    204              /* HMAC short Key */
+    205              SHA1_HASH_InitStructure.HASH_HMACKeyType = HASH_HMACKeyType_ShortKey;
+   \                     ??HMAC_SHA1_0: (+1)
+   \       0x62   0x2000             MOVS     R0,#+0
+   \       0x64   0x9005             STR      R0,[SP, #+20]
+    206            }
+    207            HASH_Init(&SHA1_HASH_InitStructure);
+   \                     ??HMAC_SHA1_1: (+1)
+   \       0x66   0xA802             ADD      R0,SP,#+8
+   \       0x68   0x.... 0x....      BL       HASH_Init
+    208          
+    209            /* Configure the number of valid bits in last word of the Key */
+    210            HASH_SetLastWordValidBitsNbr(nbvalidbitskey);
+   \       0x6C   0xF8BD 0x0004      LDRH     R0,[SP, #+4]
+   \       0x70   0x.... 0x....      BL       HASH_SetLastWordValidBitsNbr
+    211          
+    212            /* Write the Key */
+    213            for(i=0; i<Keylen; i+=4)
+   \       0x74   0xF05F 0x0B00      MOVS     R11,#+0
+   \                     ??HMAC_SHA1_2: (+1)
+   \       0x78   0x45AB             CMP      R11,R5
+   \       0x7A   0xD208             BCS.N    ??HMAC_SHA1_3
+    214            {
+    215              HASH_DataIn(*(uint32_t*)keyaddr);
+   \       0x7C   0xF8DA 0x0000      LDR      R0,[R10, #+0]
+   \       0x80   0x.... 0x....      BL       HASH_DataIn
+    216              keyaddr+=4;
+   \       0x84   0xF11A 0x0A04      ADDS     R10,R10,#+4
+    217            }
+   \       0x88   0xF11B 0x0B04      ADDS     R11,R11,#+4
+   \       0x8C   0xE7F4             B.N      ??HMAC_SHA1_2
+    218          
+    219            /* Start the HASH processor */
+    220            HASH_StartDigest();
+   \                     ??HMAC_SHA1_3: (+1)
+   \       0x8E   0x.... 0x....      BL       HASH_StartDigest
+    221          
+    222            /* wait until the Busy flag is RESET */
+    223            do
+    224            {
+    225              busystatus = HASH_GetFlagStatus(HASH_FLAG_BUSY);
+   \                     ??HMAC_SHA1_4: (+1)
+   \       0x92   0x2008             MOVS     R0,#+8
+   \       0x94   0x.... 0x....      BL       HASH_GetFlagStatus
+   \       0x98   0x0004             MOVS     R4,R0
+    226              counter++;
+   \       0x9A   0x9800             LDR      R0,[SP, #+0]
+   \       0x9C   0x1C40             ADDS     R0,R0,#+1
+   \       0x9E   0x9000             STR      R0,[SP, #+0]
+    227            }while ((counter != SHA1BUSY_TIMEOUT) && (busystatus != RESET));
+   \       0xA0   0x9800             LDR      R0,[SP, #+0]
+   \       0xA2   0xF5B0 0x3F80      CMP      R0,#+65536
+   \       0xA6   0xD001             BEQ.N    ??HMAC_SHA1_5
+   \       0xA8   0x2C00             CMP      R4,#+0
+   \       0xAA   0xD1F2             BNE.N    ??HMAC_SHA1_4
+    228          
+    229            if (busystatus != RESET)
+   \                     ??HMAC_SHA1_5: (+1)
+   \       0xAC   0x2C00             CMP      R4,#+0
+   \       0xAE   0xD002             BEQ.N    ??HMAC_SHA1_6
+    230            {
+    231               status = ERROR;
+   \       0xB0   0x2000             MOVS     R0,#+0
+   \       0xB2   0x0007             MOVS     R7,R0
+   \       0xB4   0xE06E             B.N      ??HMAC_SHA1_7
+    232            }
+    233            else
+    234            {
+    235              /* Configure the number of valid bits in last word of the Input data */
+    236              HASH_SetLastWordValidBitsNbr(nbvalidbitsdata);
+   \                     ??HMAC_SHA1_6: (+1)
+   \       0xB6   0xF8BD 0x0006      LDRH     R0,[SP, #+6]
+   \       0xBA   0x.... 0x....      BL       HASH_SetLastWordValidBitsNbr
+    237          
+    238              /* Write the Input block in the IN FIFO */
+    239              for(i=0; i<Ilen; i+=4)
+   \       0xBE   0x2000             MOVS     R0,#+0
+   \       0xC0   0x4683             MOV      R11,R0
+   \                     ??HMAC_SHA1_8: (+1)
+   \       0xC2   0x45B3             CMP      R11,R6
+   \       0xC4   0xD208             BCS.N    ??HMAC_SHA1_9
+    240              {
+    241                HASH_DataIn(*(uint32_t*)inputaddr);
+   \       0xC6   0xF8D9 0x0000      LDR      R0,[R9, #+0]
+   \       0xCA   0x.... 0x....      BL       HASH_DataIn
+    242                inputaddr+=4;
+   \       0xCE   0xF119 0x0904      ADDS     R9,R9,#+4
+    243              }
+   \       0xD2   0xF11B 0x0B04      ADDS     R11,R11,#+4
+   \       0xD6   0xE7F4             B.N      ??HMAC_SHA1_8
+    244          
+    245              /* Start the HASH processor */
+    246              HASH_StartDigest();
+   \                     ??HMAC_SHA1_9: (+1)
+   \       0xD8   0x.... 0x....      BL       HASH_StartDigest
+    247          
+    248          
+    249              /* wait until the Busy flag is RESET */
+    250              counter =0;
+   \       0xDC   0x2000             MOVS     R0,#+0
+   \       0xDE   0x9000             STR      R0,[SP, #+0]
+    251              do
+    252              {
+    253                busystatus = HASH_GetFlagStatus(HASH_FLAG_BUSY);
+   \                     ??HMAC_SHA1_10: (+1)
+   \       0xE0   0x2008             MOVS     R0,#+8
+   \       0xE2   0x.... 0x....      BL       HASH_GetFlagStatus
+   \       0xE6   0x0004             MOVS     R4,R0
+    254                counter++;
+   \       0xE8   0x9800             LDR      R0,[SP, #+0]
+   \       0xEA   0x1C40             ADDS     R0,R0,#+1
+   \       0xEC   0x9000             STR      R0,[SP, #+0]
+    255              }while ((counter != SHA1BUSY_TIMEOUT) && (busystatus != RESET));
+   \       0xEE   0x9800             LDR      R0,[SP, #+0]
+   \       0xF0   0xF5B0 0x3F80      CMP      R0,#+65536
+   \       0xF4   0xD001             BEQ.N    ??HMAC_SHA1_11
+   \       0xF6   0x2C00             CMP      R4,#+0
+   \       0xF8   0xD1F2             BNE.N    ??HMAC_SHA1_10
+    256          
+    257              if (busystatus != RESET)
+   \                     ??HMAC_SHA1_11: (+1)
+   \       0xFA   0x2C00             CMP      R4,#+0
+   \       0xFC   0xD002             BEQ.N    ??HMAC_SHA1_12
+    258              {
+    259                status = ERROR;
+   \       0xFE   0x2000             MOVS     R0,#+0
+   \      0x100   0x0007             MOVS     R7,R0
+   \      0x102   0xE047             B.N      ??HMAC_SHA1_7
+    260              }
+    261              else
+    262              {  
+    263                /* Configure the number of valid bits in last word of the Key */
+    264                HASH_SetLastWordValidBitsNbr(nbvalidbitskey);
+   \                     ??HMAC_SHA1_12: (+1)
+   \      0x104   0xF8BD 0x0004      LDRH     R0,[SP, #+4]
+   \      0x108   0x.... 0x....      BL       HASH_SetLastWordValidBitsNbr
+    265          
+    266                /* Write the Key */
+    267                keyaddr = (uint32_t)Key;
+   \      0x10C   0x980F             LDR      R0,[SP, #+60]
+   \      0x10E   0x4682             MOV      R10,R0
+    268                for(i=0; i<Keylen; i+=4)
+   \      0x110   0x2000             MOVS     R0,#+0
+   \      0x112   0x4683             MOV      R11,R0
+   \                     ??HMAC_SHA1_13: (+1)
+   \      0x114   0x45AB             CMP      R11,R5
+   \      0x116   0xD208             BCS.N    ??HMAC_SHA1_14
+    269                {
+    270                  HASH_DataIn(*(uint32_t*)keyaddr);
+   \      0x118   0xF8DA 0x0000      LDR      R0,[R10, #+0]
+   \      0x11C   0x.... 0x....      BL       HASH_DataIn
+    271                  keyaddr+=4;
+   \      0x120   0xF11A 0x0A04      ADDS     R10,R10,#+4
+    272                }
+   \      0x124   0xF11B 0x0B04      ADDS     R11,R11,#+4
+   \      0x128   0xE7F4             B.N      ??HMAC_SHA1_13
+    273          
+    274                /* Start the HASH processor */
+    275                HASH_StartDigest();
+   \                     ??HMAC_SHA1_14: (+1)
+   \      0x12A   0x.... 0x....      BL       HASH_StartDigest
+    276          
+    277                /* wait until the Busy flag is RESET */
+    278                counter =0;
+   \      0x12E   0x2000             MOVS     R0,#+0
+   \      0x130   0x9000             STR      R0,[SP, #+0]
+    279                do
+    280                {
+    281                  busystatus = HASH_GetFlagStatus(HASH_FLAG_BUSY);
+   \                     ??HMAC_SHA1_15: (+1)
+   \      0x132   0x2008             MOVS     R0,#+8
+   \      0x134   0x.... 0x....      BL       HASH_GetFlagStatus
+   \      0x138   0x0004             MOVS     R4,R0
+    282                  counter++;
+   \      0x13A   0x9800             LDR      R0,[SP, #+0]
+   \      0x13C   0x1C40             ADDS     R0,R0,#+1
+   \      0x13E   0x9000             STR      R0,[SP, #+0]
+    283                }while ((counter != SHA1BUSY_TIMEOUT) && (busystatus != RESET));
+   \      0x140   0x9800             LDR      R0,[SP, #+0]
+   \      0x142   0xF5B0 0x3F80      CMP      R0,#+65536
+   \      0x146   0xD001             BEQ.N    ??HMAC_SHA1_16
+   \      0x148   0x2C00             CMP      R4,#+0
+   \      0x14A   0xD1F2             BNE.N    ??HMAC_SHA1_15
+    284          
+    285                if (busystatus != RESET)
+   \                     ??HMAC_SHA1_16: (+1)
+   \      0x14C   0x2C00             CMP      R4,#+0
+   \      0x14E   0xD002             BEQ.N    ??HMAC_SHA1_17
+    286                {
+    287                  status = ERROR;
+   \      0x150   0x2000             MOVS     R0,#+0
+   \      0x152   0x0007             MOVS     R7,R0
+   \      0x154   0xE01E             B.N      ??HMAC_SHA1_7
+    288                }
+    289                else
+    290                {
+    291                  /* Read the message digest */
+    292                  HASH_GetDigest(&SHA1_MessageDigest);
+   \                     ??HMAC_SHA1_17: (+1)
+   \      0x156   0xA807             ADD      R0,SP,#+28
+   \      0x158   0x.... 0x....      BL       HASH_GetDigest
+    293                  *(uint32_t*)(outputaddr)  = __REV(SHA1_MessageDigest.Data[0]);
+   \      0x15C   0x9807             LDR      R0,[SP, #+28]
+   \      0x15E   0xBA00             REV      R0,R0
+   \      0x160   0xF8C8 0x0000      STR      R0,[R8, #+0]
+    294                  outputaddr+=4;
+   \      0x164   0xF118 0x0804      ADDS     R8,R8,#+4
+    295                  *(uint32_t*)(outputaddr)  = __REV(SHA1_MessageDigest.Data[1]);
+   \      0x168   0x9808             LDR      R0,[SP, #+32]
+   \      0x16A   0xBA00             REV      R0,R0
+   \      0x16C   0xF8C8 0x0000      STR      R0,[R8, #+0]
+    296                  outputaddr+=4;
+   \      0x170   0xF118 0x0804      ADDS     R8,R8,#+4
+    297                  *(uint32_t*)(outputaddr)  = __REV(SHA1_MessageDigest.Data[2]);
+   \      0x174   0x9809             LDR      R0,[SP, #+36]
+   \      0x176   0xBA00             REV      R0,R0
+   \      0x178   0xF8C8 0x0000      STR      R0,[R8, #+0]
+    298                  outputaddr+=4;
+   \      0x17C   0xF118 0x0804      ADDS     R8,R8,#+4
+    299                  *(uint32_t*)(outputaddr)  = __REV(SHA1_MessageDigest.Data[3]);
+   \      0x180   0x980A             LDR      R0,[SP, #+40]
+   \      0x182   0xBA00             REV      R0,R0
+   \      0x184   0xF8C8 0x0000      STR      R0,[R8, #+0]
+    300                  outputaddr+=4;
+   \      0x188   0xF118 0x0804      ADDS     R8,R8,#+4
+    301                  *(uint32_t*)(outputaddr)  = __REV(SHA1_MessageDigest.Data[4]);
+   \      0x18C   0x980B             LDR      R0,[SP, #+44]
+   \      0x18E   0xBA00             REV      R0,R0
+   \      0x190   0xF8C8 0x0000      STR      R0,[R8, #+0]
+    302                }
+    303              }  
+    304            }
+    305            return status;  
+   \                     ??HMAC_SHA1_7: (+1)
+   \      0x194   0x0038             MOVS     R0,R7
+   \      0x196   0xB2C0             UXTB     R0,R0            ;; ZeroExt  R0,R0,#+24,#+24
+   \      0x198   0xB011             ADD      SP,SP,#+68
+   \      0x19A   0xE8BD 0x8FF0      POP      {R4-R11,PC}      ;; return
+    306          }
+    307          /**
+    308            * @}
+    309            */ 
+    310          
+    311          /**
+    312            * @}
+    313            */ 
+    314          
+    315          /**
+    316            * @}
+    317            */ 
+    318          
+    319          /**
+    320            * @}
+    321            */ 
+    322          
+    323          /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
+
+   Maximum stack usage in bytes:
+
+   .cstack Function
+   ------- --------
+      96   HASH_SHA1
+        96   -> HASH_DataIn
+        96   -> HASH_DeInit
+        96   -> HASH_GetDigest
+        96   -> HASH_GetFlagStatus
+        96   -> HASH_Init
+        96   -> HASH_SetLastWordValidBitsNbr
+        96   -> HASH_StartDigest
+     104   HMAC_SHA1
+       104   -> HASH_DataIn
+       104   -> HASH_DeInit
+       104   -> HASH_GetDigest
+       104   -> HASH_GetFlagStatus
+       104   -> HASH_Init
+       104   -> HASH_SetLastWordValidBitsNbr
+       104   -> HASH_StartDigest
+
+
+   Section sizes:
+
+   Bytes  Function/Label
+   -----  --------------
+     216  HASH_SHA1
+     414  HMAC_SHA1
+
+ 
+ 630 bytes in section .text
+ 
+ 630 bytes of CODE memory
+
+Errors: none
+Warnings: none
