@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+
+        {
+            "name": "Debug STM32F427 (IAR)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/Debug/DriveControllerBoot-PT72-COD.elf", // 指向你的elf文件
+            "servertype": "jlink",              // 根据你的调试器改为 "stlink" 或 "openocd"
+            "device": "STM32F427VI",            // 必须与你的实际芯片型号完全一致
+            "interface": "swd",                 // 调试接口，通常为 swd
+            "runToEntryPoint": "main",          // 启动后自动停在 main 函数
+            "svdFile": "${workspaceFolder}/STM32F427.svd", // 指向SVD文件以查看寄存器
+            "miDebuggerPath": "D:/Program Files (x86)/GNU Arm Embedded Toolchain/10 2021.10/bin/arm-none-eabi-gdb.exe",
+            "toolchainPath": "D:/Program Files (x86)/GNU Arm Embedded Toolchain/10 2021.10", // ← 添加这一行，指向工具链根目录
+            "gdbPath": "D:/Program Files (x86)/GNU Arm Embedded Toolchain/10 2021.10/bin/arm-none-eabi-gdb.exe" // ← 额外保险，部分版本插件使用此字段
+        }
+    ]
+}
