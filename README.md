@@ -1,6 +1,7 @@
 # Eclipse-VSCODE
 1.这个仓库主要用于介绍如何将eclipse工程移植到vscode平台中，目前已验证编译可运行，风险尚未明确
 本次搭建环境为STM32F27芯片(Pin对Pin GD32F450VI芯片)，代码为PT72中Bootloader部分
+注意：eide.yml路径需要根据自己文件路径重新配置，提供的配置为例程绝对路径
 1.VSCODE下载插件
 
 2.下载后重启，点击EIDE
